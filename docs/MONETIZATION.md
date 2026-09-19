@@ -44,19 +44,25 @@ A typical drop: `earlyAccessFrom = Oct 1`, `earlyAccessTier = ELITE`, `published
 `accessTier = PRO`. ELITE members get two weeks head start; PRO members get it on the 15th;
 FREE members see it locked with a 30-second preview.
 
-This is one query predicate, applied in a Prisma extension so **no endpoint can forget it**:
+Visibility and playability are separate, which is what makes the countdown possible. All of it
+lives in `apps/api/src/entitlements/content-access.ts` so **no endpoint can forget it**:
 
 ```ts
-// visible to this user
-OR: [
-  { publishedAt: { lte: now } },
-  { AND: [{ earlyAccessFrom: { lte: now } }, { earlyAccessTier: { in: tiersAtOrBelow(userTier) } }] },
-]
+// visible: announced to everyone, tier-independent
+OR: [{ publishedAt: { lte: now } }, { earlyAccessFrom: { not: null, lte: now } }]
+
+// playable: tier high enough AND (published, or high enough for the early window)
+tierAtLeast(tier, accessTier) && (published || tierAtLeast(tier, earlyAccessTier))
 ```
+
+An early-access window is therefore a **marketing** window: PRO members see the drop, read its
+description, browse its curriculum, and get a date — they just cannot play it yet. Hiding it
+from them instead would remove the only reason to upgrade to ELITE.
 
 The app shows a countdown ("Unlocks in 6 days — or get it now with Elite") on early-access
 items the user cannot yet play. Scarcity plus a visible date converts far better than a
-generic paywall.
+generic paywall. The API distinguishes the two refusals so the app opens the right screen:
+`UPGRADE_REQUIRED` (a paywall fixes it) versus `EARLY_ACCESS_ONLY` (carries `unlocksAt`).
 
 ## 4. Store rules you must design around
 

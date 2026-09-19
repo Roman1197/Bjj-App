@@ -155,19 +155,31 @@ staff grant → active subscription (RevenueCat) → academy seat granted by a p
 one-off program purchase → `FREE`. It is cached in Redis for 60s and invalidated on any
 billing webhook. It is **never** read from a client-supplied claim.
 
-Content visibility rule (single source of truth, enforced in the query layer):
+Content release rule (single source of truth, `entitlements/content-access.ts`):
 
 ```
-visible(user, content) =
+visible(content) =
      content.publishedAt <= now
-  OR (content.earlyAccessFrom <= now AND tier(user) >= content.earlyAccessTier)
+  OR content.earlyAccessFrom <= now          // announced to EVERYONE, tier-independent
 ```
 ```
-playable(user, content) = visible(user, content) AND tier(user) >= content.accessTier
+playable(user, content) =
+     visible(content)
+ AND tier(user) >= content.accessTier
+ AND (content.publishedAt <= now OR tier(user) >= content.earlyAccessTier)
 ```
+
+Visibility deliberately ignores tier: setting `earlyAccessFrom` *announces* a drop to the whole
+audience, so lower tiers see it locked with a countdown, which is the upgrade prompt. Only the
+early-access tier can play it before `publishedAt`. Content with a future `publishedAt` and no
+`earlyAccessFrom` stays fully hidden, so a private scheduled release is still the default.
 
 Locked content is still **listed** (with a lock badge and a preview clip) — that is the
 conversion surface. Only the signed playback token is withheld.
+
+A one-off program purchase satisfies the `accessTier` check but not the clock
+(`isPlayableWithPurchase`): an early-access window is what a subscription tier buys, so a buyer
+waits for publication like everyone else.
 
 ---
 

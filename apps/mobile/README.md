@@ -17,8 +17,10 @@ Point the app at your API in `app.json` → `expo.extra.apiUrl`
 | Path | Purpose |
 |---|---|
 | `app/_layout.tsx` | Query client, session restore from SecureStore, RevenueCat init |
-| `app/(tabs)/index.tsx` | Technique library — filters, infinite scroll, lock badges |
+| `app/(tabs)/index.tsx` | Library — Techniques / Programs toggle, filters, infinite scroll, lock badges |
 | `app/technique/[slug].tsx` | Detail + player; consumes a **playback ticket** or falls back to the free preview |
+| `app/programs/[slug]/index.tsx` | Program detail — curriculum, progress, enrol/continue, lock states |
+| `app/programs/[slug]/lesson/[lessonId].tsx` | Lesson player; reports watch position, prev/next, mark done |
 | `app/paywall.tsx` | RevenueCat packages, restore purchases, store-required legal copy |
 | `app/(tabs)/train.tsx` | Training log + streaks, plus **assignments from your coach** |
 | `app/(tabs)/coach.tsx` | Coach dashboard — who has gone quiet, open assignments, invite code. Tab appears only for `OWNER`/`COACH` |
@@ -41,8 +43,6 @@ imports and bad route paths). They have not been run on a simulator or device ye
 Still to do:
 
 - Sign in with Apple / Google buttons wired to `POST /auth/social` (the endpoint is done)
-- Programs browse + detail screen, and lesson progress reporting. Program assignments
-  currently render but are not tappable, because there is no program screen to open.
 - Coach: edit/cancel an assignment, promote a member to coach (`PATCH .../members` exists),
   attendance
 - Offline downloads, MMKV query-cache persistence, push notification registration
@@ -57,6 +57,8 @@ Still to do:
 3. **Per-athlete progress, always.** A gym-wide assignment is one shared record; the app marks
    progress through the athlete's own completion row so one person finishing never clears it
    for everyone.
+4. **Two kinds of "no".** `UPGRADE_REQUIRED` opens the paywall; `EARLY_ACCESS_ONLY` shows a
+   date, because waiting fixes it and a generic paywall would be a lie.
 
 ## Rules this app follows
 

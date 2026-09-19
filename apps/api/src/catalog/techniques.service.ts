@@ -41,7 +41,7 @@ export class TechniquesService {
     const now = new Date();
 
     const where: Prisma.TechniqueWhereInput = {
-      ...visibleWhere(tier, now),
+      ...visibleWhere(now),
       ...(query.type ? { type: query.type } : {}),
       ...(query.level ? { level: query.level } : {}),
       ...(query.academyId ? { academyId: query.academyId } : {}),
@@ -74,7 +74,7 @@ export class TechniquesService {
     const now = new Date();
 
     const technique = await this.prisma.technique.findFirst({
-      where: { slug, ...visibleWhere(tier, now) },
+      where: { slug, ...visibleWhere(now) },
       select: {
         ...listSelect,
         summary: true,
@@ -87,7 +87,7 @@ export class TechniquesService {
         tags: { select: { tag: { select: { slug: true, name: true } } } },
         author: { select: { id: true, profile: { select: { displayName: true, avatarUrl: true } } } },
         relatedFrom: {
-          where: { to: visibleWhere(tier, now) },
+          where: { to: visibleWhere(now) },
           select: {
             kind: true,
             to: {

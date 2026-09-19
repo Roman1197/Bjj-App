@@ -3,7 +3,7 @@ import type { CreateUploadInput, PlaybackTicket, PreviewTicket, UploadIntent } f
 import { APP_CONFIG } from '../common/config/config.module';
 import type { AppConfig } from '../common/config/config.schema';
 import { PrismaService } from '../common/prisma/prisma.service';
-import { isPlayable, unlocksAt } from '../entitlements/content-access';
+import { isPlayable, isPlayableWithPurchase, unlocksAt } from '../entitlements/content-access';
 import { EntitlementsService } from '../entitlements/entitlements.service';
 import { MEDIA_PROVIDER, type MediaProvider } from './media.provider';
 
@@ -101,23 +101,22 @@ export class MediaService {
     ];
     const freeSampleLesson = video.lessons.some((l) => l.isPreview);
 
-    const purchasedProgram =
-      userId !== null &&
-      (
-        await Promise.all(
-          video.lessons.map((l) =>
-            this.entitlements.canAccessProgram(
-              userId,
-              l.module.program.id,
-              l.module.program.accessTier,
-            ),
-          ),
-        )
-      ).some(Boolean);
+    // A program bought outright unlocks its lessons, but still through the release rule —
+    // isPlayableWithPurchase keeps an early-access window from being bypassed by a purchase.
+    const purchasedProgramIds =
+      userId === null ? [] : (await this.entitlements.summarize(userId)).unlockedProgramIds;
+    const lessonProgramAllowed = video.lessons.some((l) =>
+      isPlayableWithPurchase(
+        l.module.program,
+        tier,
+        purchasedProgramIds.includes(l.module.program.id),
+        now,
+      ),
+    );
 
     const allowed =
       freeSampleLesson ||
-      purchasedProgram ||
+      lessonProgramAllowed ||
       owners.some((owner) => isPlayable(owner, tier, now)) ||
       owners.length === 0; // orphan video (avatar clip, promo) — nothing to gate on
 

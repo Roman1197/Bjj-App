@@ -44,7 +44,13 @@ Every list item carries `accessTier`, `isPlayable` and `unlocksAt`. Locked items
 |---|---|---|
 | GET | `/programs` | **public**. `?academyId=&cursor=&limit=` |
 | GET | `/programs/:slug` | **public**. Full curriculum; locked lessons hide `notes`, keep titles |
-| POST | `/programs/:programId/enroll` | 403 `UPGRADE_REQUIRED` when the tier is insufficient |
+| POST | `/programs/:programId/enroll` | 403 `UPGRADE_REQUIRED` (tier too low) or `EARLY_ACCESS_ONLY` (+`unlocksAt`) |
+| PUT | `/lessons/:lessonId/progress` | Watch position; the server auto-completes at 90% |
+
+`GET /programs/:slug` returns the whole curriculum even when locked — module and lesson titles
+are the sales pitch. Locked lessons keep their title and drop their `notes`; `isPreview` marks
+the free sample inside a paid program. `ProgramDetail` also carries `enrollment` and per-lesson
+`isCompleted`, so the screen renders progress without a second request.
 
 ## Training & progress
 
@@ -53,7 +59,6 @@ Every list item carries `accessTier`, `isPlayable` and `unlocksAt`. Locked items
 | POST | `/training/sessions` | Log a session with drilled-technique entries |
 | GET | `/training/sessions` | `?from=&to=&cursor=&limit=` |
 | GET | `/training/stats` | Totals, week streak, most-drilled |
-| PUT | `/lessons/:lessonId/progress` | Auto-completes at 90% watched |
 
 ## Academies (coach tools)
 

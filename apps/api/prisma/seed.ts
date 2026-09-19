@@ -198,9 +198,160 @@ async function main(): Promise<void> {
     }
   }
 
+  await seedPrograms();
+
   console.log(
     `Seeded ${POSITIONS.length} positions, ${TAGS.length} tags, ${TECHNIQUES.length} techniques, ${catalog.length} products`,
   );
+}
+
+/**
+ * Two programs so every access state on the program screen is reachable locally:
+ * a PRO course with a free sample lesson, and an ELITE course inside an early-access window.
+ */
+async function seedPrograms(): Promise<void> {
+  const techniquesBySlug = new Map(
+    (await prisma.technique.findMany({ select: { id: true, slug: true } })).map((t) => [
+      t.slug,
+      t.id,
+    ]),
+  );
+
+  const programs = [
+    {
+      slug: 'closed-guard-fundamentals',
+      title: 'Closed Guard Fundamentals',
+      subtitle: 'The three attacks every white belt needs',
+      description:
+        'Posture control, then the armbar/triangle/sweep trio that shares one setup. Drill these until they are reflexes.',
+      level: 'FUNDAMENTAL',
+      accessTier: 'PRO',
+      publishedAt: new Date(),
+      earlyAccessFrom: null,
+      modules: [
+        {
+          title: 'Controlling the posture',
+          summary: 'Nothing works until they cannot sit up',
+          lessons: [
+            {
+              title: 'Breaking the posture',
+              technique: 'armbar-from-closed-guard',
+              notes: 'Heels down, knees pinched. Break the posture before you touch a grip.',
+              drillMinutes: 5,
+              isPreview: true, // the free sample that sells the rest
+            },
+            {
+              title: 'Grip fighting from closed guard',
+              technique: 'scissor-sweep',
+              notes: 'Collar and sleeve. Whoever gets the grips first dictates the round.',
+              drillReps: 30,
+              isPreview: false,
+            },
+          ],
+        },
+        {
+          title: 'The attack trio',
+          summary: 'One setup, three finishes',
+          lessons: [
+            {
+              title: 'Armbar',
+              technique: 'armbar-from-closed-guard',
+              notes: 'Cut the angle to 90 degrees. Squeeze the knees, do not cross the feet.',
+              drillReps: 50,
+              isPreview: false,
+            },
+            {
+              title: 'Triangle when they pull the arm out',
+              technique: 'triangle-choke-from-closed-guard',
+              notes: 'Same angle as the armbar. Lock on the knee crease, then curl down.',
+              drillReps: 50,
+              isPreview: false,
+            },
+            {
+              title: 'Scissor sweep when they posture back up',
+              technique: 'scissor-sweep',
+              notes: 'Load their weight onto the shin, chop with the bottom leg.',
+              drillReps: 40,
+              isPreview: false,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      slug: 'modern-leg-entanglements',
+      title: 'Modern Leg Entanglements',
+      subtitle: 'Ashi garami entries, control and finishes',
+      description:
+        'Safety rules first, then the knee-line control that makes every heel hook work. Advanced material — tap early.',
+      level: 'ADVANCED',
+      // The canonical drop from docs/MONETIZATION.md: a PRO program that ELITE gets two weeks
+      // early. PRO members see it announced with a countdown, which is the upgrade prompt.
+      accessTier: 'PRO',
+      publishedAt: new Date(Date.now() + 14 * 86_400_000),
+      earlyAccessFrom: new Date(),
+      modules: [
+        {
+          title: 'Entries and safety',
+          summary: null,
+          lessons: [
+            {
+              title: 'Why the knee line comes first',
+              technique: 'heel-hook-from-ashi-garami',
+              notes: 'Control the knee before the heel. Rotate, never yank.',
+              drillMinutes: 10,
+              isPreview: false,
+            },
+          ],
+        },
+      ],
+    },
+  ] as const;
+
+  for (const program of programs) {
+    const existing = await prisma.program.findUnique({
+      where: { slug: program.slug },
+      select: { id: true },
+    });
+    // Re-runnable without duplicating modules: skip a program that is already seeded.
+    if (existing) continue;
+
+    await prisma.program.create({
+      data: {
+        slug: program.slug,
+        title: program.title,
+        subtitle: program.subtitle,
+        description: program.description,
+        level: program.level as never,
+        accessTier: program.accessTier as never,
+        status: 'PUBLISHED',
+        publishedAt: program.publishedAt,
+        earlyAccessFrom: program.earlyAccessFrom,
+        earlyAccessTier: 'ELITE',
+        modules: {
+          create: program.modules.map((module, moduleIndex) => ({
+            title: module.title,
+            summary: module.summary,
+            sortOrder: moduleIndex,
+            lessons: {
+              create: module.lessons.map((lesson, lessonIndex) => ({
+                title: lesson.title,
+                notes: lesson.notes,
+                drillReps: 'drillReps' in lesson ? lesson.drillReps : null,
+                drillMinutes: 'drillMinutes' in lesson ? lesson.drillMinutes : null,
+                isPreview: lesson.isPreview,
+                sortOrder: lessonIndex,
+                techniqueId: techniquesBySlug.get(lesson.technique) ?? null,
+              })),
+            },
+          })),
+        },
+      },
+    });
+  }
+
+  const lessonCount = await prisma.lesson.count();
+  console.log(`Seeded ${programs.length} programs (${lessonCount} lessons)`);
 }
 
 main()

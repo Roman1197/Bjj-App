@@ -13,19 +13,33 @@ export class ApiError extends Error {
     super(message);
   }
 
+  private get code(): string | null {
+    if (this.status !== 403 || typeof this.body !== 'object' || this.body === null) return null;
+    return (this.body as { code?: string }).code ?? null;
+  }
+
   /** True when the API refused because the user needs a higher tier — open the paywall. */
   get needsUpgrade(): boolean {
-    return (
-      this.status === 403 &&
-      typeof this.body === 'object' &&
-      this.body !== null &&
-      (this.body as { code?: string }).code === 'UPGRADE_REQUIRED'
-    );
+    return this.code === 'UPGRADE_REQUIRED';
+  }
+
+  /**
+   * True when the tier is already sufficient but the content is still inside an early-access
+   * window. An upgrade to the early-access tier fixes it; otherwise only waiting does, so the
+   * app shows a countdown rather than a generic paywall.
+   */
+  get isEarlyAccessOnly(): boolean {
+    return this.code === 'EARLY_ACCESS_ONLY';
   }
 
   get requiredTier(): 'PRO' | 'ELITE' | null {
     const tier = (this.body as { requiredTier?: string } | null)?.requiredTier;
     return tier === 'PRO' || tier === 'ELITE' ? tier : null;
+  }
+
+  /** ISO date the content opens, when the refusal was about timing. */
+  get unlocksAt(): string | null {
+    return (this.body as { unlocksAt?: string } | null)?.unlocksAt ?? null;
   }
 }
 

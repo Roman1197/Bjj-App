@@ -13,6 +13,8 @@ import type {
   Page,
   PlaybackTicket,
   PreviewTicket,
+  LessonProgressInput,
+  ProgramDetail,
   ProgramListItem,
   RosterEntry,
   RosterQuery,
@@ -28,6 +30,7 @@ export const queryKeys = {
   entitlements: ['me', 'entitlements'] as const,
   techniques: (filters: Partial<TechniqueQuery>) => ['techniques', filters] as const,
   technique: (slug: string) => ['technique', slug] as const,
+  program: (slug: string) => ['program', slug] as const,
   assignments: ['assignments'] as const,
   trainingStats: ['training', 'stats'] as const,
 };
@@ -61,6 +64,44 @@ export function usePrograms(academyId?: string) {
       const params = new URLSearchParams({ limit: '50' });
       if (academyId) params.set('academyId', academyId);
       return api<Page<ProgramListItem>>(`/programs?${params.toString()}`);
+    },
+  });
+}
+
+export function useProgram(slug: string) {
+  return useQuery({
+    queryKey: queryKeys.program(slug),
+    queryFn: () => api<ProgramDetail>(`/programs/${slug}`),
+  });
+}
+
+/** Enrolling is what makes a program show up in the athlete's progress and the coach's view. */
+export function useEnroll(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (programId: string) =>
+      api<{ id: string; startedAt: string }>(`/programs/${programId}/enroll`, { method: 'POST' }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.program(slug) });
+    },
+  });
+}
+
+/**
+ * Reports watch position, and the server decides completion (90% watched) — the client only
+ * says what happened, never what it unlocked.
+ */
+export function useLessonProgress(programSlug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { lessonId: string } & LessonProgressInput) =>
+      api<{ completed: boolean }>(`/lessons/${input.lessonId}/progress`, {
+        method: 'PUT',
+        body: { secondsWatched: input.secondsWatched, completed: input.completed },
+      }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.program(programSlug) });
+      void client.invalidateQueries({ queryKey: queryKeys.assignments });
     },
   });
 }

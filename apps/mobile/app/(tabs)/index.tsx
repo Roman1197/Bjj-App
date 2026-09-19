@@ -2,7 +2,10 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TechniqueType } from '@bjj/shared';
-import { useTechniques } from '../../src/api/queries';
+import { usePrograms, useTechniques } from '../../src/api/queries';
+import { EmptyState } from '../../src/components/EmptyState';
+import { ProgramCard } from '../../src/components/ProgramCard';
+import { Segmented } from '../../src/components/Segmented';
 import { TechniqueCard } from '../../src/components/TechniqueCard';
 import { colors, radius, spacing } from '../../src/theme/tokens';
 
@@ -15,7 +18,27 @@ const FILTERS: Array<{ label: string; type?: TechniqueType }> = [
   { label: 'Drills', type: 'DRILL' },
 ];
 
+const MODES = [
+  { value: 'techniques', label: 'Techniques' },
+  { value: 'programs', label: 'Programs' },
+] as const;
+
+type Mode = (typeof MODES)[number]['value'];
+
 export default function LibraryScreen() {
+  const [mode, setMode] = useState<Mode>('techniques');
+
+  return (
+    <View style={styles.screen}>
+      <View style={styles.modeRow}>
+        <Segmented options={MODES} value={mode} onChange={setMode} />
+      </View>
+      {mode === 'techniques' ? <TechniqueList /> : <ProgramList />}
+    </View>
+  );
+}
+
+function TechniqueList() {
   const router = useRouter();
   const [active, setActive] = useState(0);
   const filter = FILTERS[active];
@@ -27,7 +50,7 @@ export default function LibraryScreen() {
   const items = data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <View style={styles.screen}>
+    <>
       <FlatList
         horizontal
         data={FILTERS}
@@ -63,15 +86,42 @@ export default function LibraryScreen() {
             if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
           }}
           onEndReachedThreshold={0.5}
-          ListEmptyComponent={<Text style={styles.empty}>Nothing here yet.</Text>}
+          ListEmptyComponent={<EmptyState title="Nothing here yet" />}
         />
       )}
-    </View>
+    </>
+  );
+}
+
+function ProgramList() {
+  const router = useRouter();
+  const { data, isLoading, isFetching, refetch } = usePrograms();
+
+  if (isLoading) return <ActivityIndicator style={styles.loader} color={colors.accent} />;
+
+  return (
+    <FlatList
+      data={data?.items ?? []}
+      keyExtractor={(p) => p.id}
+      contentContainerStyle={styles.list}
+      refreshing={isFetching}
+      onRefresh={() => void refetch()}
+      renderItem={({ item }) => (
+        <ProgramCard program={item} onPress={() => router.push(`/programs/${item.slug}`)} />
+      )}
+      ListEmptyComponent={
+        <EmptyState
+          title="No programs yet"
+          body="Structured courses from your coaches will show up here."
+        />
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
+  modeRow: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
   chipRow: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
   chip: {
     paddingHorizontal: spacing.md,
@@ -84,7 +134,6 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
   chipText: { color: colors.textMuted, fontSize: 14, fontWeight: '600' },
   chipTextActive: { color: '#fff' },
-  list: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
+  list: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.xl },
   loader: { marginTop: spacing.xl },
-  empty: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
 });

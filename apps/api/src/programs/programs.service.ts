@@ -1,9 +1,13 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { tierAtLeast, type Page, type ProgramListItem } from '@bjj/shared';
+import { type Page, type ProgramDetail, type ProgramListItem } from '@bjj/shared';
 import { buildPage, cursorArgs, takeWithProbe } from '../common/pagination';
 import { PrismaService } from '../common/prisma/prisma.service';
-import { isPlayable, unlocksAt, visibleProgramWhere } from '../entitlements/content-access';
+import {
+  isPlayableWithPurchase,
+  unlocksAt,
+  visibleProgramWhere,
+} from '../entitlements/content-access';
 import { EntitlementsService } from '../entitlements/entitlements.service';
 
 @Injectable()
@@ -23,7 +27,7 @@ export class ProgramsService {
     const now = new Date();
 
     const where: Prisma.ProgramWhereInput = {
-      ...visibleProgramWhere(summary.tier, now),
+      ...visibleProgramWhere(now),
       ...(query.academyId ? { academyId: query.academyId } : {}),
     };
 
@@ -63,8 +67,12 @@ export class ProgramsService {
         accessTier: p.accessTier,
         moduleCount: p._count.modules,
         coach: p.author?.profile?.displayName ?? null,
-        isUnlocked:
-          isPlayable(p, summary.tier, now) || summary.unlockedProgramIds.includes(p.id),
+        isUnlocked: isPlayableWithPurchase(
+          p,
+          summary.tier,
+          summary.unlockedProgramIds.includes(p.id),
+          now,
+        ),
         unlocksAt: unlocksAt(p, summary.tier, now),
       })),
     };
@@ -74,14 +82,14 @@ export class ProgramsService {
    * Detail is always readable for a visible program — the curriculum IS the sales pitch.
    * Individual lessons carry `isUnlocked`, and only unlocked ones yield a playback ticket.
    */
-  async detail(slug: string, userId: string | null) {
+  async detail(slug: string, userId: string | null): Promise<ProgramDetail> {
     const summary = userId
       ? await this.entitlements.summarize(userId)
       : { tier: 'FREE' as const, unlockedProgramIds: [] as string[] };
     const now = new Date();
 
     const program = await this.prisma.program.findFirst({
-      where: { slug, ...visibleProgramWhere(summary.tier, now) },
+      where: { slug, ...visibleProgramWhere(now) },
       select: {
         id: true,
         slug: true,
@@ -114,6 +122,7 @@ export class ProgramsService {
                 drillReps: true,
                 drillMinutes: true,
                 isPreview: true,
+
                 videoId: true,
                 video: { select: { durationSeconds: true, thumbnailUrl: true } },
                 technique: { select: { slug: true, name: true, type: true } },
@@ -126,15 +135,30 @@ export class ProgramsService {
 
     if (!program) throw new NotFoundException('Program not found');
 
-    const programUnlocked =
-      tierAtLeast(summary.tier, program.accessTier) ||
-      summary.unlockedProgramIds.includes(program.id);
+    // Must go through the release rule, not a bare tier comparison: a PRO program inside an
+    // ELITE-only early-access window is NOT yet unlocked for a PRO member.
+    const programUnlocked = isPlayableWithPurchase(
+      program,
+      summary.tier,
+      summary.unlockedProgramIds.includes(program.id),
+      now,
+    );
 
-    const enrollment = userId
+    const enrollmentRow = userId
       ? await this.prisma.enrollment.findUnique({
           where: { userId_programId: { userId, programId: program.id } },
           select: { startedAt: true, completedAt: true, lastLessonId: true },
         })
+      : null;
+
+    // Dates cross the wire as ISO strings; make that explicit rather than leaning on
+    // JSON.stringify to quietly convert them.
+    const enrollment = enrollmentRow
+      ? {
+          startedAt: enrollmentRow.startedAt.toISOString(),
+          completedAt: enrollmentRow.completedAt?.toISOString() ?? null,
+          lastLessonId: enrollmentRow.lastLessonId,
+        }
       : null;
 
     const completedLessonIds = userId
@@ -183,6 +207,7 @@ export class ProgramsService {
           technique: l.technique,
           videoId: l.videoId,
           isUnlocked: programUnlocked || l.isPreview,
+          isPreview: l.isPreview,
           // Coaching notes are part of what's being sold; don't leak them on locked lessons.
           notes: programUnlocked || l.isPreview ? l.notes : null,
           isCompleted: completedLessonIds.has(l.id),
@@ -194,17 +219,41 @@ export class ProgramsService {
   async enroll(programId: string, userId: string) {
     const program = await this.prisma.program.findUnique({
       where: { id: programId },
-      select: { id: true, accessTier: true, status: true },
+      select: {
+        id: true,
+        accessTier: true,
+        status: true,
+        publishedAt: true,
+        earlyAccessFrom: true,
+        earlyAccessTier: true,
+      },
     });
     if (!program || program.status !== 'PUBLISHED') throw new NotFoundException('Program not found');
 
-    const allowed = await this.entitlements.canAccessProgram(userId, program.id, program.accessTier);
+    const summary = await this.entitlements.summarize(userId);
+    const allowed = isPlayableWithPurchase(
+      program,
+      summary.tier,
+      summary.unlockedProgramIds.includes(program.id),
+    );
     if (!allowed) {
-      throw new ForbiddenException({
-        message: 'Upgrade required',
-        code: 'UPGRADE_REQUIRED',
-        requiredTier: program.accessTier,
-      });
+      // Distinguish the two reasons: an upgrade fixes one, only time fixes the other. The app
+      // opens a paywall for UPGRADE_REQUIRED and shows a countdown for EARLY_ACCESS_ONLY.
+      const opensAt = unlocksAt(program, summary.tier);
+      throw new ForbiddenException(
+        opensAt !== null
+          ? {
+              message: 'Not released yet',
+              code: 'EARLY_ACCESS_ONLY',
+              requiredTier: program.earlyAccessTier,
+              unlocksAt: opensAt,
+            }
+          : {
+              message: 'Upgrade required',
+              code: 'UPGRADE_REQUIRED',
+              requiredTier: program.accessTier,
+            },
+      );
     }
 
     return this.prisma.enrollment.upsert({

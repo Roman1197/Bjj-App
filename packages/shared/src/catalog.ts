@@ -90,3 +90,75 @@ export interface ProgramListItem {
   isUnlocked: boolean;
   unlocksAt: string | null;
 }
+
+/** One lesson inside a program. Locked lessons keep their title but lose the coaching notes. */
+export interface ProgramLesson {
+  id: string;
+  title: string;
+  drillReps: number | null;
+  drillMinutes: number | null;
+  durationSeconds: number | null;
+  thumbnailUrl: string | null;
+  technique: { slug: string; name: string; type: TechniqueType } | null;
+  videoId: string | null;
+  isUnlocked: boolean;
+  /** A free sample inside a paid program — playable by anyone, and the main upgrade hook. */
+  isPreview: boolean;
+  notes: string | null;
+  isCompleted: boolean;
+}
+
+/** Named ...View to avoid shadowing Prisma's ProgramModule model inside the API. */
+export interface ProgramModuleView {
+  id: string;
+  title: string;
+  summary: string | null;
+  lessons: ProgramLesson[];
+}
+
+export interface ProgramDetail {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  description: string | null;
+  coverUrl: string | null;
+  level: Level;
+  ruleset: Ruleset;
+  accessTier: AccessTier;
+  isUnlocked: boolean;
+  unlocksAt: string | null;
+  /** Set when the program can also be bought outright, separate from a subscription. */
+  standaloneSku: string | null;
+  coach: { id: string; displayName: string; avatarUrl: string | null } | null;
+  enrollment: {
+    startedAt: string;
+    completedAt: string | null;
+    lastLessonId: string | null;
+  } | null;
+  modules: ProgramModuleView[];
+}
+
+/** Flat progress figures the UI shows without walking the module tree itself. */
+export function programProgress(program: ProgramDetail): {
+  completed: number;
+  total: number;
+  ratio: number;
+} {
+  const lessons = program.modules.flatMap((m) => m.lessons);
+  const completed = lessons.filter((l) => l.isCompleted).length;
+  return {
+    completed,
+    total: lessons.length,
+    ratio: lessons.length > 0 ? completed / lessons.length : 0,
+  };
+}
+
+/**
+ * The lesson a "Continue" button should open: the first one not yet completed that the user
+ * can actually play. Falls back to the first playable lesson, so the button is never dead.
+ */
+export function nextLesson(program: ProgramDetail): ProgramLesson | null {
+  const playable = program.modules.flatMap((m) => m.lessons).filter((l) => l.isUnlocked);
+  return playable.find((l) => !l.isCompleted) ?? playable[0] ?? null;
+}

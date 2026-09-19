@@ -37,11 +37,12 @@ export default function TrainScreen() {
               key={assignment.id}
               assignment={assignment}
               busy={updateStatus.isPending && updateStatus.variables?.assignmentId === assignment.id}
-              // No program detail screen yet, so only technique assignments open.
-              onOpen={
-                assignment.content.kind === 'technique'
-                  ? () => router.push(`/technique/${assignment.content.slug}`)
-                  : undefined
+              onOpen={() =>
+                router.push(
+                  assignment.content.kind === 'technique'
+                    ? `/technique/${assignment.content.slug}`
+                    : `/programs/${assignment.content.slug}`,
+                )
               }
               onComplete={() =>
                 updateStatus.mutate({ assignmentId: assignment.id, status: 'COMPLETED' })

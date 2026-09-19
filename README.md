@@ -63,15 +63,16 @@ pnpm test
 The backend is real and running: 38 endpoints, a 33-table schema with reviewed migrations,
 auth with rotating refresh tokens and replay detection, per-academy authorization, Redis-backed
 rate limits, the RevenueCat webhook with idempotency, and signed video playback. `pnpm
-typecheck` and `pnpm test` are green (32 tests), and the flows have been exercised against a
-live Postgres and Redis: register → browse → subscribe → unlock → expire → re-lock, and
-coach → roster → assign → athlete completes → cohort count moves.
+typecheck` and `pnpm test` are green (46 tests), and the flows have been exercised against a
+live Postgres and Redis: register → browse → subscribe → unlock → expire → re-lock;
+coach → roster → assign → athlete completes → cohort count moves; and
+browse a program → enrol → watch a lesson → progress lands.
 
-The Expo app covers the athlete screens (library, technique detail with player and paywall CTA,
-training log, assignments from your coach, profile, paywall, sign-in) and the **coach screens**
-(dashboard, roster, athlete detail, assignment list, assign flow, create academy). It
-typechecks and bundles, but has not been run on a simulator yet. See
+The Expo app covers the athlete screens (library with techniques and programs, technique detail,
+program detail and lesson player, training log, assignments from your coach, profile, paywall,
+sign-in) and the coach screens (dashboard, roster, athlete detail, assignment list, assign flow,
+create academy). It typechecks and bundles, but has not been run on a simulator yet. See
 [apps/mobile/README.md](apps/mobile/README.md) for what's still to do.
 
-Not built yet: content admin UI, Stripe web/gym checkout, push delivery, offline downloads,
-program browse/detail screens. [docs/ROADMAP.md](docs/ROADMAP.md) puts these in order.
+Not built yet: content admin UI, Stripe web/gym checkout, push delivery, offline downloads.
+[docs/ROADMAP.md](docs/ROADMAP.md) puts these in order.

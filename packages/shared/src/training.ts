@@ -62,3 +62,19 @@ export const createAssignmentSchema = z
 export type CreateAssignmentInput = z.infer<typeof createAssignmentSchema>;
 
 export const updateAssignmentSchema = z.object({ status: AssignmentStatus });
+
+/**
+ * An assignment as the athlete sees it. `myStatus` is this athlete's own progress, read from
+ * their AssignmentCompletion row — a gym-wide assignment is one shared record, so progress
+ * can never live on the assignment itself.
+ */
+export interface AthleteAssignment {
+  id: string;
+  message: string | null;
+  dueAt: string | null;
+  isOverdue: boolean;
+  myStatus: AssignmentStatus;
+  scope: 'personal' | 'academy';
+  coach: { displayName: string; avatarUrl: string | null };
+  content: { kind: 'technique' | 'program'; slug: string; title: string };
+}

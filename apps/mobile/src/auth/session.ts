@@ -49,3 +49,16 @@ export const useSession = create<SessionState>((set) => ({
 export function useTier(): 'FREE' | 'PRO' | 'ELITE' {
   return useSession((s) => s.me?.entitlement.tier ?? 'FREE');
 }
+
+/**
+ * Academies where this user is an owner or coach. Coach UI is gated on this being non-empty,
+ * and every coach screen is scoped to one of these ids — the API re-checks the membership per
+ * request, so hiding the tab is convenience, not access control.
+ */
+export function useCoachAcademies(): Array<{ id: string; name: string; slug: string }> {
+  return useSession((s) =>
+    (s.me?.academies ?? [])
+      .filter((a) => a.role === 'OWNER' || a.role === 'COACH')
+      .map(({ id, name, slug }) => ({ id, name, slug })),
+  );
+}

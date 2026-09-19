@@ -61,16 +61,29 @@ Every list item carries `accessTier`, `isPlayable` and `unlocksAt`. Locked items
 |---|---|---|
 | POST | `/academies` | — (creator becomes `OWNER`) |
 | POST | `/academies/join` | — (invite code; grants a seat if the gym's plan has one free) |
-| GET | `/academies/:academyId/roster` | `OWNER`, `COACH` |
+| GET | `/academies/:academyId` | `OWNER`, `COACH` — header + **invite code** + seat usage |
+| GET | `/academies/:academyId/roster` | `OWNER`, `COACH` — `?sort=activity\|name\|belt\|joined&inactiveOnly=` |
+| GET | `/academies/:academyId/athletes` | `OWNER`, `COACH` — thin list for the assign picker |
+| GET | `/academies/:academyId/athletes/:athleteId` | `OWNER`, `COACH` — training, programs, assignments |
+| GET | `/academies/:academyId/assignments` | `OWNER`, `COACH` — `?status=open\|completed\|all` with cohort completion |
 | PATCH | `/academies/:academyId/members` | `OWNER` |
+
+The invite code is a join credential, so `GET /academies/:academyId` is coach-only — an athlete
+member gets 403, not a redacted body. `roster` defaults to `sort=activity`, which puts the
+**least** active athletes first: the roster exists to spot who stopped showing up.
 
 ## Assignments
 
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/assignments` | Coach-only, and only for athletes in an academy they coach |
-| GET | `/assignments` | The athlete's open list (personal + gym-wide) |
-| PATCH | `/assignments/:assignmentId` | Athlete updates their own status |
+| GET | `/assignments` | The athlete's open list (personal + gym-wide), with their own `myStatus` |
+| PATCH | `/assignments/:assignmentId` | The athlete marks **their own** progress |
+
+A gym-wide assignment is one shared `Assignment` row, so `PATCH` writes an
+`AssignmentCompletion` row for the calling athlete and never the shared record — otherwise the
+first athlete to finish would mark the homework done for the entire gym. Coach-facing
+completion (`7/24 done`) is counted from those rows.
 
 ## Media
 

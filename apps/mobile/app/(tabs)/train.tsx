@@ -1,11 +1,21 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useLogSession, useTrainingStats } from '../../src/api/queries';
+import {
+  useAthleteAssignments,
+  useLogSession,
+  useTrainingStats,
+  useUpdateAssignmentStatus,
+} from '../../src/api/queries';
+import { AssignmentCard } from '../../src/components/AssignmentCard';
 import { colors, radius, spacing } from '../../src/theme/tokens';
 
 /** The daily-return screen: log a session in three taps, see the streak grow. */
 export default function TrainScreen() {
+  const router = useRouter();
   const { data: stats } = useTrainingStats();
+  const { data: assignments } = useAthleteAssignments();
+  const updateStatus = useUpdateAssignmentStatus();
   const logSession = useLogSession();
   const [minutes, setMinutes] = useState('60');
   const [rounds, setRounds] = useState('5');
@@ -18,6 +28,28 @@ export default function TrainScreen() {
         <Stat label="This week" value={stats?.sessionsThisWeek ?? 0} />
         <Stat label="Total hours" value={Math.round((stats?.totalMinutes ?? 0) / 60)} />
       </View>
+
+      {(assignments?.length ?? 0) > 0 && (
+        <>
+          <Text style={styles.sectionTitle}>From your coach</Text>
+          {assignments?.map((assignment) => (
+            <AssignmentCard
+              key={assignment.id}
+              assignment={assignment}
+              busy={updateStatus.isPending && updateStatus.variables?.assignmentId === assignment.id}
+              // No program detail screen yet, so only technique assignments open.
+              onOpen={
+                assignment.content.kind === 'technique'
+                  ? () => router.push(`/technique/${assignment.content.slug}`)
+                  : undefined
+              }
+              onComplete={() =>
+                updateStatus.mutate({ assignmentId: assignment.id, status: 'COMPLETED' })
+              }
+            />
+          ))}
+        </>
+      )}
 
       <Text style={styles.sectionTitle}>Log today's session</Text>
 

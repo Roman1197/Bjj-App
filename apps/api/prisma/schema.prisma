@@ -56,6 +56,7 @@ model User {
   favorites       Favorite[]
   assignedTo      Assignment[]       @relation("AssignmentAthlete")
   assignedBy      Assignment[]       @relation("AssignmentCoach")
+  assignmentCompletions AssignmentCompletion[]
   subscriptions   Subscription[]
   purchases       Purchase[]
   entitlements    Entitlement[]
@@ -554,13 +555,35 @@ model Assignment {
   technique   Technique?       @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
   message     String?
   dueAt       DateTime?
+  /// The coach's own lifecycle for the assignment (they can cancel it).
+  /// Per-athlete progress lives in AssignmentCompletion, NOT here.
   status      AssignmentStatus @default(ASSIGNED)
   completedAt DateTime?
   createdAt   DateTime         @default(now())
 
+  completions AssignmentCompletion[]
+
   @@index([athleteId, status])
   @@index([academyId, dueAt])
   @@index([coachId, createdAt])
+}
+
+/// One row per (assignment, athlete). A gym-wide assignment is a single Assignment row shared
+/// by every member, so per-athlete progress cannot live on it: without this table, one athlete
+/// marking the homework done would mark it done for the whole gym.
+model AssignmentCompletion {
+  id           String           @id @default(uuid(7))
+  assignmentId String
+  assignment   Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status       AssignmentStatus @default(IN_PROGRESS)
+  completedAt  DateTime?
+  updatedAt    DateTime         @updatedAt
+
+  @@unique([assignmentId, userId])
+  @@index([userId, status])
+  @@index([assignmentId, status])
 }
 
 // ───────────────────────────── Commerce ───────────────────────────────

@@ -20,7 +20,13 @@ Point the app at your API in `app.json` → `expo.extra.apiUrl`
 | `app/(tabs)/index.tsx` | Technique library — filters, infinite scroll, lock badges |
 | `app/technique/[slug].tsx` | Detail + player; consumes a **playback ticket** or falls back to the free preview |
 | `app/paywall.tsx` | RevenueCat packages, restore purchases, store-required legal copy |
-| `app/(tabs)/train.tsx` | Training log + streaks — the daily-return surface |
+| `app/(tabs)/train.tsx` | Training log + streaks, plus **assignments from your coach** |
+| `app/(tabs)/coach.tsx` | Coach dashboard — who has gone quiet, open assignments, invite code. Tab appears only for `OWNER`/`COACH` |
+| `app/coach/roster/[academyId].tsx` | Full roster, sortable, filterable to inactive athletes |
+| `app/coach/athlete/[academyId]/[athleteId].tsx` | One athlete: training history, program progress, their assignments |
+| `app/coach/assignments/[academyId].tsx` | Assignments set, with cohort completion bars |
+| `app/coach/assign.tsx` | Assign a technique or program to one athlete or the whole gym |
+| `app/coach/create-academy.tsx` | Create an academy (makes you its `OWNER`) |
 | `src/api/client.ts` | Fetch wrapper with **single-flight** refresh-token rotation |
 | `src/api/queries.ts` | TanStack Query hooks, typed from `@bjj/shared` |
 | `src/billing/purchases.ts` | Purchase → wait for the server to confirm the entitlement |
@@ -28,14 +34,29 @@ Point the app at your API in `app.json` → `expo.extra.apiUrl`
 
 ## Status
 
-This is a **working scaffold**, not a finished app. The screens above are real and typecheck
-clean against the live API contract (`pnpm --filter @bjj/mobile typecheck`), but they have not
-been run on a simulator or device yet, and these are still to do:
+The screens above are real, typecheck clean against the live API contract, and the whole app
+**bundles** (`expo export --platform ios` produces a Hermes bundle, which is what catches broken
+imports and bad route paths). They have not been run on a simulator or device yet.
+
+Still to do:
 
 - Sign in with Apple / Google buttons wired to `POST /auth/social` (the endpoint is done)
-- Coach screens: roster, assignment creation, per-athlete progress
-- Programs browse/detail and lesson progress reporting
+- Programs browse + detail screen, and lesson progress reporting. Program assignments
+  currently render but are not tappable, because there is no program screen to open.
+- Coach: edit/cancel an assignment, promote a member to coach (`PATCH .../members` exists),
+  attendance
 - Offline downloads, MMKV query-cache persistence, push notification registration
+
+## Coach UI rules
+
+1. **Least active first.** The roster's default sort surfaces who has stopped showing up, not
+   who trains most. A coach opens this to find the person about to quit.
+2. **Hiding the Coach tab is convenience, not security.** Every coach endpoint re-checks the
+   caller's membership in *that* academy on every request, so a hidden tab is a nicety and the
+   API is the boundary.
+3. **Per-athlete progress, always.** A gym-wide assignment is one shared record; the app marks
+   progress through the athlete's own completion row so one person finishing never clears it
+   for everyone.
 
 ## Rules this app follows
 

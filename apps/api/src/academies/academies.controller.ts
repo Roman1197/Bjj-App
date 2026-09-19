@@ -1,7 +1,26 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  rosterQuerySchema,
+  type AcademyDetail,
+  type AssignableAthlete,
+  type AthleteDetail,
+  type RosterEntry,
+  type RosterQuery,
+} from '@bjj/shared';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../auth/types';
-import { ZodBody } from '../common/pipes/zod-validation.pipe';
+import { ZodBody, ZodQuery } from '../common/pipes/zod-validation.pipe';
 import {
   AcademiesService,
   changeRoleSchema,
@@ -32,10 +51,40 @@ export class AcademiesController {
     return this.academies.joinByInviteCode(user.id, body.inviteCode);
   }
 
+  /** Coach-only: the response carries the invite code, which is effectively a join credential. */
+  @AcademyRoles('OWNER', 'COACH')
+  @Get(':academyId')
+  detail(
+    @Param('academyId', ParseUUIDPipe) academyId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<AcademyDetail> {
+    return this.academies.detail(academyId, user.id);
+  }
+
   @AcademyRoles('OWNER', 'COACH')
   @Get(':academyId/roster')
-  roster(@Param('academyId', ParseUUIDPipe) academyId: string) {
-    return this.academies.roster(academyId);
+  roster(
+    @Param('academyId', ParseUUIDPipe) academyId: string,
+    @Query(new ZodQuery(rosterQuerySchema)) query: RosterQuery,
+  ): Promise<RosterEntry[]> {
+    return this.academies.roster(academyId, query);
+  }
+
+  @AcademyRoles('OWNER', 'COACH')
+  @Get(':academyId/athletes')
+  assignableAthletes(
+    @Param('academyId', ParseUUIDPipe) academyId: string,
+  ): Promise<AssignableAthlete[]> {
+    return this.academies.assignableAthletes(academyId);
+  }
+
+  @AcademyRoles('OWNER', 'COACH')
+  @Get(':academyId/athletes/:athleteId')
+  athleteDetail(
+    @Param('academyId', ParseUUIDPipe) academyId: string,
+    @Param('athleteId', ParseUUIDPipe) athleteId: string,
+  ): Promise<AthleteDetail> {
+    return this.academies.athleteDetail(academyId, athleteId);
   }
 
   @AcademyRoles('OWNER')

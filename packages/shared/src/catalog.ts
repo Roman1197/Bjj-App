@@ -74,3 +74,19 @@ export const upsertTechniqueSchema = z.object({
   earlyAccessTier: AccessTier.default('ELITE'),
 });
 export type UpsertTechniqueInput = z.infer<typeof upsertTechniqueSchema>;
+
+/** Program list projection — what the browse grid and the coach's assign picker render. */
+export interface ProgramListItem {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  coverUrl: string | null;
+  level: Level;
+  ruleset: Ruleset;
+  accessTier: AccessTier;
+  moduleCount: number;
+  coach: string | null;
+  isUnlocked: boolean;
+  unlocksAt: string | null;
+}

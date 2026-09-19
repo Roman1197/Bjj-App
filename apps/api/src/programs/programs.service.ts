@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { tierAtLeast } from '@bjj/shared';
+import { tierAtLeast, type Page, type ProgramListItem } from '@bjj/shared';
 import { buildPage, cursorArgs, takeWithProbe } from '../common/pagination';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { isPlayable, unlocksAt, visibleProgramWhere } from '../entitlements/content-access';
@@ -13,7 +13,10 @@ export class ProgramsService {
     private readonly entitlements: EntitlementsService,
   ) {}
 
-  async list(query: { cursor?: string; limit: number; academyId?: string }, userId: string | null) {
+  async list(
+    query: { cursor?: string; limit: number; academyId?: string },
+    userId: string | null,
+  ): Promise<Page<ProgramListItem>> {
     const summary = userId
       ? await this.entitlements.summarize(userId)
       : { tier: 'FREE' as const, unlockedProgramIds: [] as string[] };

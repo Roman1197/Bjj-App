@@ -1,10 +1,21 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  AcademyDetail,
+  AssignableAthlete,
+  AssignmentStatus,
+  AthleteAssignment,
+  AthleteDetail,
+  CoachAssignment,
+  CoachAssignmentQuery,
+  CreateAssignmentInput,
   CreateTrainingSessionInput,
   MeResponse,
   Page,
   PlaybackTicket,
   PreviewTicket,
+  ProgramListItem,
+  RosterEntry,
+  RosterQuery,
   TechniqueDetail,
   TechniqueListItem,
   TechniqueQuery,
@@ -39,6 +50,18 @@ export function useTechniques(filters: Partial<TechniqueQuery> = {}) {
       return api<Page<TechniqueListItem>>(`/techniques?${params.toString()}`);
     },
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+  });
+}
+
+/** Programs the caller can see. Used by browse and by the coach's assign picker. */
+export function usePrograms(academyId?: string) {
+  return useQuery({
+    queryKey: ['programs', academyId ?? 'all'],
+    queryFn: () => {
+      const params = new URLSearchParams({ limit: '50' });
+      if (academyId) params.set('academyId', academyId);
+      return api<Page<ProgramListItem>>(`/programs?${params.toString()}`);
+    },
   });
 }
 
@@ -81,6 +104,91 @@ export function useLogSession() {
       api('/training/sessions', { method: 'POST', body: input }),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: queryKeys.trainingStats });
+    },
+  });
+}
+
+// ─────────────────────────────── Coach ────────────────────────────────
+
+export const coachKeys = {
+  academy: (academyId: string) => ['academy', academyId] as const,
+  roster: (academyId: string, query: RosterQuery) => ['academy', academyId, 'roster', query] as const,
+  athletes: (academyId: string) => ['academy', academyId, 'athletes'] as const,
+  athlete: (academyId: string, athleteId: string) =>
+    ['academy', academyId, 'athlete', athleteId] as const,
+  assignments: (academyId: string, status: CoachAssignmentQuery['status']) =>
+    ['academy', academyId, 'assignments', status] as const,
+};
+
+export function useAcademyDetail(academyId: string) {
+  return useQuery({
+    queryKey: coachKeys.academy(academyId),
+    queryFn: () => api<AcademyDetail>(`/academies/${academyId}`),
+  });
+}
+
+export function useRoster(academyId: string, query: RosterQuery) {
+  return useQuery({
+    queryKey: coachKeys.roster(academyId, query),
+    queryFn: () => {
+      const params = new URLSearchParams({
+        sort: query.sort,
+        inactiveOnly: String(query.inactiveOnly),
+      });
+      return api<RosterEntry[]>(`/academies/${academyId}/roster?${params.toString()}`);
+    },
+    // A coach refreshes this between rounds; keep it from feeling stale.
+    staleTime: 30_000,
+  });
+}
+
+export function useAssignableAthletes(academyId: string) {
+  return useQuery({
+    queryKey: coachKeys.athletes(academyId),
+    queryFn: () => api<AssignableAthlete[]>(`/academies/${academyId}/athletes`),
+  });
+}
+
+export function useAthleteDetail(academyId: string, athleteId: string) {
+  return useQuery({
+    queryKey: coachKeys.athlete(academyId, athleteId),
+    queryFn: () => api<AthleteDetail>(`/academies/${academyId}/athletes/${athleteId}`),
+  });
+}
+
+export function useCoachAssignments(academyId: string, status: CoachAssignmentQuery['status']) {
+  return useQuery({
+    queryKey: coachKeys.assignments(academyId, status),
+    queryFn: () => api<CoachAssignment[]>(`/academies/${academyId}/assignments?status=${status}`),
+  });
+}
+
+export function useCreateAssignment(academyId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateAssignmentInput) =>
+      api<{ id: string }>('/assignments', { method: 'POST', body: input }),
+    onSuccess: () => {
+      // Both the assignment list and the roster's open-assignment counts are now stale.
+      void client.invalidateQueries({ queryKey: ['academy', academyId] });
+    },
+  });
+}
+
+export function useAthleteAssignments() {
+  return useQuery({
+    queryKey: queryKeys.assignments,
+    queryFn: () => api<AthleteAssignment[]>('/assignments'),
+  });
+}
+
+export function useUpdateAssignmentStatus() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { assignmentId: string; status: AssignmentStatus }) =>
+      api(`/assignments/${input.assignmentId}`, { method: 'PATCH', body: { status: input.status } }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: queryKeys.assignments });
     },
   });
 }

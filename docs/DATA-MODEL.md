@@ -60,6 +60,12 @@ paywall copy are server-driven and changeable without an app release.
 `expiresAt`. Every gate in the codebase reads only `Entitlement`. Adding a payment source
 means writing to that table and nothing else.
 
+`AssignmentCompletion` is one row per (assignment, athlete). A gym-wide assignment is a single
+`Assignment` row shared by every member, so per-athlete progress cannot live on it: without
+this table, one athlete marking the homework done would mark it done for the whole gym, and a
+coach could never see "7 of 24 finished". `Assignment.status` remains the *coach's* lifecycle
+for the assignment itself; athletes only ever write `AssignmentCompletion`.
+
 `ProcessedEvent` is webhook idempotency: stores retry, and a double-applied `RENEWAL` would
 silently extend a subscription for free.
 
@@ -76,6 +82,7 @@ and it's still locked", you answer in thirty seconds instead of thirty minutes.
 | `Subscription(currentPeriodEnd)` | the nightly expiry sweep |
 | `TrainingSession(userId, date)` | training log and streak computation |
 | `Assignment(athleteId, status)` / `(academyId, dueAt)` | the athlete's "this week" list |
+| `AssignmentCompletion(assignmentId, status)` | cohort completion counts on the coach's list |
 
 When the catalog passes a few thousand items, add a GIN index on tags and a trigram index on
 `name` before reaching for a separate search engine.

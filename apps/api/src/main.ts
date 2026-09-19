@@ -1,3 +1,6 @@
+// Loads apps/api/.env in local development. It never overrides variables already set, so a
+// deployed environment's real secrets always win and a missing .env is simply a no-op.
+import 'dotenv/config';
 import 'reflect-metadata';
 import helmet from '@fastify/helmet';
 import { Logger, VersioningType } from '@nestjs/common';

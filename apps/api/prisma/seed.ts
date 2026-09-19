@@ -2,6 +2,7 @@
  * Seeds the taxonomy and a small, realistic catalog so a fresh clone has something to show.
  * Idempotent — safe to re-run. `pnpm --filter @bjj/api seed`
  */
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();

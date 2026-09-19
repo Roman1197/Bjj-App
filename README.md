@@ -1,0 +1,74 @@
+# BJJ App
+
+A Brazilian Jiu-Jitsu training platform for **iOS and Android** with its own backend —
+a searchable technique library (submissions, sweeps, passes, escapes, drills), structured
+programs, training logs, and coach tools for academies. Built to be monetized from day one
+through subscription tiers, **early access** windows, and premium programs.
+
+## What's in here
+
+```
+apps/api          NestJS + Fastify + PostgreSQL/Prisma + Redis
+apps/mobile       Expo (React Native) app — athlete and coach in one binary
+packages/shared   Zod schemas + types shared by app and API (the contract)
+infra             docker-compose, API Dockerfile, deploy notes
+docs              architecture, data model, monetization, security, roadmap, ADRs
+```
+
+## Read this first
+
+| Document | What it answers |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The stack, the topology, and why each piece was chosen |
+| [docs/MONETIZATION.md](docs/MONETIZATION.md) | Tiers, early-access mechanics, store rules, RevenueCat wiring |
+| [docs/DATA-MODEL.md](docs/DATA-MODEL.md) | Why the tables look like they do |
+| [docs/API.md](docs/API.md) | Every endpoint |
+| [docs/SECURITY.md](docs/SECURITY.md) | Auth, rate limits, webhooks, GDPR, kids' classes |
+| [docs/VIDEO-PIPELINE.md](docs/VIDEO-PIPELINE.md) | Upload, signed playback, cost control |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What to build in what order, and what to skip |
+| [docs/adr/](docs/adr/) | The four decisions that shape everything else |
+
+## Quick start
+
+```bash
+pnpm install
+pnpm db:up                                        # postgres + redis via docker compose
+cp apps/api/.env.example apps/api/.env            # set JWT_SECRET at minimum
+pnpm --filter @bjj/shared build
+pnpm --filter @bjj/api exec prisma migrate deploy
+pnpm --filter @bjj/api seed                       # 12 positions, 6 techniques, 4 products
+pnpm --filter @bjj/api dev                        # http://localhost:3000/v1/health
+pnpm --filter @bjj/mobile dev                     # then press i or a
+```
+
+```bash
+pnpm typecheck    # shared + api + mobile
+pnpm test
+```
+
+## The three rules this architecture is built on
+
+1. **The server decides what unlocks.** The access token carries no entitlement claim. Every
+   paid video needs a short-lived signed playback token the API only issues after checking the
+   database, so a patched client gains nothing. See [ADR 0002](docs/adr/0002-entitlements-server-side.md).
+2. **Locked content is shown, not hidden.** A premium technique appears in the catalog with a
+   lock badge, a free 30-second preview, and a countdown when it's in an early-access window.
+   That listing is the conversion surface; hiding it just hides your product.
+3. **One contract.** Request and response shapes live once, as Zod schemas in
+   `packages/shared`. The API validates with them, the app infers its types from them, and a
+   breaking change fails CI instead of a shipped binary.
+
+## Status
+
+The backend is real and running: 34 endpoints, a 32-table schema with a reviewed initial
+migration, auth with rotating refresh tokens and replay detection, per-academy authorization,
+Redis-backed rate limits, the RevenueCat webhook with idempotency, and signed video playback.
+`pnpm typecheck` and `pnpm test` are green, and the whole flow — register → browse → subscribe
+→ unlock → expire → re-lock — has been exercised against a live Postgres and Redis.
+
+The Expo app is a typechecked scaffold of the main screens (library, technique detail with
+player and paywall CTA, training log, profile, paywall, sign-in). It has not been run on a
+simulator yet. See [apps/mobile/README.md](apps/mobile/README.md) for what's still to do.
+
+Not built yet: content admin UI, Stripe web/gym checkout, push delivery, offline downloads,
+coach screens in the app. [docs/ROADMAP.md](docs/ROADMAP.md) puts these in order.

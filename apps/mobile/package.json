@@ -1,0 +1,36 @@
+{
+  "name": "@bjj/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "dev": "expo start",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@bjj/shared": "workspace:*",
+    "@react-native-async-storage/async-storage": "2.1.0",
+    "@tanstack/react-query": "^5.64.1",
+    "expo": "~54.0.0",
+    "expo-apple-authentication": "~7.1.2",
+    "expo-constants": "~17.0.4",
+    "expo-linking": "~7.0.4",
+    "expo-router": "~4.0.17",
+    "expo-secure-store": "~14.0.1",
+    "expo-status-bar": "~2.0.1",
+    "expo-video": "~2.0.3",
+    "react": "18.3.1",
+    "react-native": "0.76.6",
+    "react-native-mmkv": "^3.1.0",
+    "react-native-purchases": "^8.5.0",
+    "react-native-safe-area-context": "4.12.0",
+    "react-native-screens": "~4.4.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/react": "~18.3.18",
+    "typescript": "5.7.3"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "BJJ Drills",
+    "slug": "bjj-drills",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "bjjdrills",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "app.bjjdrills.mobile",
+      "supportsTablet": true,
+      "usesAppleSignIn": true,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "app.bjjdrills.mobile",
+      "adaptiveIcon": { "backgroundColor": "#0B0B0F" }
+    },
+    "plugins": ["expo-router", "expo-secure-store", "expo-apple-authentication", "expo-video"],
+    "experiments": { "typedRoutes": true },
+    "extra": {
+      "apiUrl": "http://localhost:3000/v1",
+      "revenueCatIosKey": "",
+      "revenueCatAndroidKey": ""
+    }
+  }
+}

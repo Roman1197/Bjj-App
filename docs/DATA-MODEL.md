@@ -1,0 +1,81 @@
+# Data Model
+
+Authoritative definition: [`apps/api/prisma/schema.prisma`](../apps/api/prisma/schema.prisma).
+This page explains *why* the tables look the way they do.
+
+## Conventions
+
+- **UUIDv7 primary keys** — time-sortable (so `ORDER BY id DESC` is "newest first" and a
+  single `id` is a valid keyset cursor) and non-enumerable (nobody can walk your catalog).
+- **Money in minor units** (`amountCents: Int`) with an ISO-4217 `currency`. Never floats.
+- **Hard delete for user data** (GDPR, `DELETE /me` cascades), **soft delete for content**
+  (`Technique.deletedAt`) so training history keeps its references.
+- Every filter combination the app ships has a matching index.
+
+## People
+
+`User` holds only credentials and platform role; everything human lives in `Profile`
+(belt, stripes, weight, timezone). Splitting them means the hot auth path reads a narrow row,
+and a profile change never touches the credential table.
+
+`RefreshToken` stores an HMAC of the token (not Argon2 — it's looked up by hash, and the token
+is already 256 bits of CSPRNG output) plus a `familyId`. Reuse of a consumed token revokes the
+whole family: that is how stolen-token replay is detected.
+
+## Academies
+
+Roles are **per academy** (`AcademyMembership.role`), never global. A coach at one gym has no
+authority at another, and the `AcademyRoleGuard` enforces it on every academy-scoped route.
+`seatActive` marks members covered by a gym's paid plan — the B2B revenue path.
+
+## Content
+
+`Technique` is the atom, and `TechniqueRelation` is what makes this more than a video list:
+`SETUP_FOR`, `COUNTER_TO`, `VARIATION_OF`, `FOLLOW_UP`, `ESCAPE_FROM`. That graph powers
+"what leads here" and "what beats this", which is the feature people describe when they
+recommend a BJJ app to a training partner.
+
+`aliases` is a text array because the same move has four names depending on who taught it
+("juji gatame", "cross armbar"), and search must find all of them.
+
+Release control lives on the content row itself — `accessTier`, `publishedAt`,
+`earlyAccessFrom`, `earlyAccessTier` — so the visibility rule is one composable predicate
+(`entitlements/content-access.ts`) rather than logic scattered across endpoints.
+
+## Curriculum
+
+`Program → ProgramModule → Lesson`. A lesson points at a `Technique` *and* can carry its own
+video and coaching notes, because the same armbar appears in a fundamentals course and in a
+competition course with different instruction. `Lesson.isPreview` is the free sample inside a
+paid program.
+
+## Commerce
+
+`Product → Price` mirrors the SKUs in App Store Connect / Play Console / Stripe, so prices and
+paywall copy are server-driven and changeable without an app release.
+
+`Subscription` and `Purchase` record *what the store told us*. `Entitlement` records
+*what the user may open* — one row per grant, with `source` (`SUBSCRIPTION`, `PURCHASE`,
+`ACADEMY_SEAT`, `STAFF_GRANT`, `PROMO`), an optional `programId` for one-off unlocks, and
+`expiresAt`. Every gate in the codebase reads only `Entitlement`. Adding a payment source
+means writing to that table and nothing else.
+
+`ProcessedEvent` is webhook idempotency: stores retry, and a double-applied `RENEWAL` would
+silently extend a subscription for free.
+
+`AuditLog` records every entitlement change and role change. When a customer emails "I paid
+and it's still locked", you answer in thirty seconds instead of thirty minutes.
+
+## Indexing notes
+
+| Index | Query it serves |
+|---|---|
+| `Technique(type, positionId, publishedAt)` | the catalog screen's main filter |
+| `Technique(status, accessTier, publishedAt)` | visibility predicate on every list |
+| `Entitlement(userId, expiresAt)` | effective-tier resolution, once per request |
+| `Subscription(currentPeriodEnd)` | the nightly expiry sweep |
+| `TrainingSession(userId, date)` | training log and streak computation |
+| `Assignment(athleteId, status)` / `(academyId, dueAt)` | the athlete's "this week" list |
+
+When the catalog passes a few thousand items, add a GIN index on tags and a trigram index on
+`name` before reaching for a separate search engine.

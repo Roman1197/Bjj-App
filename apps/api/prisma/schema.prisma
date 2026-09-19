@@ -1,0 +1,710 @@
+// BJJ App — data model
+// Conventions:
+//   - UUIDv7 primary keys (time-sortable, non-enumerable)
+//   - every table carries createdAt/updatedAt
+//   - money in minor units (cents) as Int, currency as ISO-4217
+//   - soft delete only where history matters (content), hard delete for user data (GDPR)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────── People ───────────────────────────────
+
+enum PlatformRole {
+  USER
+  CREATOR // may publish content
+  ADMIN
+}
+
+enum Belt {
+  WHITE
+  BLUE
+  PURPLE
+  BROWN
+  BLACK
+  CORAL
+  RED
+}
+
+model User {
+  id           String       @id @default(uuid(7))
+  email        String       @unique
+  emailVerified Boolean     @default(false)
+  passwordHash String? // null for social-only accounts
+  role         PlatformRole @default(USER)
+  isActive     Boolean      @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  profile         Profile?
+  oauthAccounts   OAuthAccount[]
+  refreshTokens   RefreshToken[]
+  devices         Device[]
+  memberships     AcademyMembership[]
+  enrollments     Enrollment[]
+  lessonProgress  LessonProgress[]
+  sessions        TrainingSession[]
+  notes           Note[]
+  collections     Collection[]
+  favorites       Favorite[]
+  assignedTo      Assignment[]       @relation("AssignmentAthlete")
+  assignedBy      Assignment[]       @relation("AssignmentCoach")
+  subscriptions   Subscription[]
+  purchases       Purchase[]
+  entitlements    Entitlement[]
+  authoredContent Technique[]        @relation("TechniqueAuthor")
+  authoredPrograms Program[]         @relation("ProgramAuthor")
+  auditLogs       AuditLog[]
+
+  @@index([createdAt])
+}
+
+model Profile {
+  id            String    @id @default(uuid(7))
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName   String
+  avatarUrl     String?
+  bio           String?
+  belt          Belt      @default(WHITE)
+  stripes       Int       @default(0)
+  trainingSince DateTime?
+  weightKg      Float?
+  prefersGi     Boolean   @default(true)
+  countryCode   String?   @db.Char(2)
+  timezone      String    @default("UTC")
+  locale        String    @default("en")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model OAuthAccount {
+  id             String   @id @default(uuid(7))
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider       String // "apple" | "google"
+  providerUserId String
+  createdAt      DateTime @default(now())
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+}
+
+/// Opaque refresh token, stored hashed. Single use + rotation; `familyId` lets us revoke a
+/// whole chain when a consumed token is replayed (token theft detection).
+model RefreshToken {
+  id         String    @id @default(uuid(7))
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  familyId   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  revokedAt  DateTime?
+  userAgent  String?
+  ip         String?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, familyId])
+  @@index([expiresAt])
+}
+
+model Device {
+  id             String   @id @default(uuid(7))
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expoPushToken  String   @unique
+  platform       String // "ios" | "android"
+  appVersion     String?
+  lastSeenAt     DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ────────────────────────────── Academies ─────────────────────────────
+
+enum AcademyRole {
+  OWNER
+  COACH
+  ATHLETE
+}
+
+model Academy {
+  id          String   @id @default(uuid(7))
+  slug        String   @unique
+  name        String
+  description String?
+  logoUrl     String?
+  city        String?
+  countryCode String?  @db.Char(2)
+  inviteCode  String   @unique
+  seatLimit   Int      @default(0) // >0 when on a paid gym plan
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberships   AcademyMembership[]
+  programs      Program[]
+  techniques    Technique[]
+  assignments   Assignment[]
+  subscriptions Subscription[]
+}
+
+model AcademyMembership {
+  id        String      @id @default(uuid(7))
+  academyId String
+  academy   Academy     @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      AcademyRole @default(ATHLETE)
+  /// true while the gym's paid plan covers this member (grants PRO downstream)
+  seatActive Boolean    @default(false)
+  joinedAt  DateTime    @default(now())
+  leftAt    DateTime?
+
+  @@unique([academyId, userId])
+  @@index([userId, role])
+  @@index([academyId, role])
+}
+
+// ─────────────────────────────── Content ──────────────────────────────
+
+enum TechniqueType {
+  SUBMISSION
+  SWEEP
+  PASS
+  ESCAPE
+  TAKEDOWN
+  GUARD
+  CONTROL
+  TRANSITION
+  DRILL
+  CONCEPT
+}
+
+enum Level {
+  FUNDAMENTAL
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum Ruleset {
+  GI
+  NOGI
+  BOTH
+}
+
+enum AccessTier {
+  FREE
+  PRO
+  ELITE
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Starting position a technique is performed from (closed guard, mount, back, standing…).
+model Position {
+  id          String      @id @default(uuid(7))
+  slug        String      @unique
+  name        String
+  description String?
+  /// top-level grouping: "guard" | "top" | "standing" | "back"
+  family      String
+  sortOrder   Int         @default(0)
+  techniques  Technique[]
+}
+
+model Tag {
+  id         String         @id @default(uuid(7))
+  slug       String         @unique
+  name       String
+  kind       String         @default("general") // "competition" | "bodytype" | "style" | "general"
+  techniques TechniqueTag[]
+}
+
+model Technique {
+  id          String        @id @default(uuid(7))
+  slug        String        @unique
+  name        String
+  aliases     String[]      @default([]) // "juji-gatame", "cross armbar"
+  type        TechniqueType
+  level       Level         @default(FUNDAMENTAL)
+  ruleset     Ruleset       @default(BOTH)
+  summary     String?
+  /// long-form breakdown in markdown: steps, details, common mistakes
+  body        String?
+  keyDetails  String[]      @default([])
+  commonMistakes String[]   @default([])
+
+  positionId String?
+  position   Position? @relation(fields: [positionId], references: [id], onDelete: SetNull)
+
+  authorId  String?
+  author    User?    @relation("TechniqueAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  academyId String?
+  academy   Academy? @relation(fields: [academyId], references: [id], onDelete: SetNull)
+
+  videoId String?
+  video   Video?  @relation(fields: [videoId], references: [id], onDelete: SetNull)
+
+  // ── access & release control (see docs/MONETIZATION.md) ──
+  status          ContentStatus @default(DRAFT)
+  accessTier      AccessTier    @default(FREE)
+  publishedAt     DateTime?
+  earlyAccessFrom DateTime?
+  earlyAccessTier AccessTier    @default(ELITE)
+
+  viewCount Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  tags         TechniqueTag[]
+  relatedFrom  TechniqueRelation[] @relation("RelationFrom")
+  relatedTo    TechniqueRelation[] @relation("RelationTo")
+  lessons      Lesson[]
+  notes        Note[]
+  favorites    Favorite[]
+  collectionItems CollectionItem[]
+  assignments  Assignment[]
+  sessionEntries TrainingSessionEntry[]
+
+  @@index([type, positionId, publishedAt])
+  @@index([status, accessTier, publishedAt])
+  @@index([academyId])
+}
+
+model TechniqueTag {
+  techniqueId String
+  technique   Technique @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
+  tagId       String
+  tag         Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([techniqueId, tagId])
+  @@index([tagId])
+}
+
+enum RelationKind {
+  SETUP_FOR
+  COUNTER_TO
+  VARIATION_OF
+  FOLLOW_UP
+  ESCAPE_FROM
+}
+
+/// The technique graph — "what leads to this", "what beats this".
+/// This is the part that makes the app more than a video list.
+model TechniqueRelation {
+  id     String       @id @default(uuid(7))
+  fromId String
+  from   Technique    @relation("RelationFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId   String
+  to     Technique    @relation("RelationTo", fields: [toId], references: [id], onDelete: Cascade)
+  kind   RelationKind
+  note   String?
+
+  @@unique([fromId, toId, kind])
+  @@index([toId, kind])
+}
+
+enum VideoStatus {
+  PENDING
+  PROCESSING
+  READY
+  ERRORED
+}
+
+model Video {
+  id         String      @id @default(uuid(7))
+  provider   String      @default("cloudflare") // "cloudflare" | "mux"
+  providerId String      @unique // upload uid
+  playbackId String?
+  status     VideoStatus @default(PENDING)
+  durationSeconds Int?
+  thumbnailUrl    String?
+  /// public, unsigned teaser rendition — the top of the conversion funnel
+  previewUrl            String?
+  previewStartSeconds   Int @default(0)
+  previewDurationSeconds Int @default(30)
+  captionsUrl String?
+  uploadedById String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  techniques Technique[]
+  lessons    Lesson[]
+
+  @@index([status])
+}
+
+// ────────────────────────────── Curriculum ────────────────────────────
+
+model Program {
+  id          String @id @default(uuid(7))
+  slug        String @unique
+  title       String
+  subtitle    String?
+  description String?
+  coverUrl    String?
+  level       Level  @default(FUNDAMENTAL)
+  ruleset     Ruleset @default(BOTH)
+
+  authorId  String?
+  author    User?    @relation("ProgramAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  academyId String?
+  academy   Academy? @relation(fields: [academyId], references: [id], onDelete: SetNull)
+
+  status          ContentStatus @default(DRAFT)
+  accessTier      AccessTier    @default(PRO)
+  publishedAt     DateTime?
+  earlyAccessFrom DateTime?
+  earlyAccessTier AccessTier    @default(ELITE)
+  /// when set, the program can also be bought outright (one-off unlock)
+  standaloneProductId String?
+  standaloneProduct   Product? @relation(fields: [standaloneProductId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  modules     ProgramModule[]
+  enrollments Enrollment[]
+  assignments Assignment[]
+
+  @@index([status, accessTier, publishedAt])
+}
+
+model ProgramModule {
+  id        String  @id @default(uuid(7))
+  programId String
+  program   Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  title     String
+  summary   String?
+  sortOrder Int     @default(0)
+  lessons   Lesson[]
+
+  @@index([programId, sortOrder])
+}
+
+model Lesson {
+  id       String        @id @default(uuid(7))
+  moduleId String
+  module   ProgramModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title    String
+  /// coaching notes / drilling instructions for this lesson specifically
+  notes       String?
+  drillReps   Int?
+  drillMinutes Int?
+  sortOrder   Int     @default(0)
+  /// free sample lesson inside a paid program
+  isPreview   Boolean @default(false)
+
+  techniqueId String?
+  technique   Technique? @relation(fields: [techniqueId], references: [id], onDelete: SetNull)
+  videoId     String?
+  video       Video?     @relation(fields: [videoId], references: [id], onDelete: SetNull)
+
+  progress LessonProgress[]
+
+  @@index([moduleId, sortOrder])
+}
+
+model Enrollment {
+  id          String    @id @default(uuid(7))
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programId   String
+  program     Program   @relation(fields: [programId], references: [id], onDelete: Cascade)
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  lastLessonId String?
+
+  @@unique([userId, programId])
+  @@index([userId, completedAt])
+}
+
+model LessonProgress {
+  id             String    @id @default(uuid(7))
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId       String
+  lesson         Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  secondsWatched Int       @default(0)
+  completedAt    DateTime?
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([userId, lessonId])
+  @@index([userId, completedAt])
+}
+
+// ───────────────────────── Training & personal ────────────────────────
+
+model TrainingSession {
+  id          String   @id @default(uuid(7))
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date        DateTime
+  minutes     Int
+  ruleset     Ruleset  @default(GI)
+  rounds      Int      @default(0)
+  intensity   Int? // 1-5 RPE
+  academyId   String?
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  entries TrainingSessionEntry[]
+
+  @@index([userId, date])
+}
+
+model TrainingSessionEntry {
+  id          String          @id @default(uuid(7))
+  sessionId   String
+  session     TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  techniqueId String?
+  technique   Technique?      @relation(fields: [techniqueId], references: [id], onDelete: SetNull)
+  label       String? // free text when it isn't in the library yet
+  reps        Int?
+  note        String?
+
+  @@index([sessionId])
+}
+
+model Note {
+  id          String    @id @default(uuid(7))
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  techniqueId String
+  technique   Technique @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
+  body        String
+  /// timestamp in the video this note refers to
+  atSeconds   Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId, techniqueId])
+}
+
+model Favorite {
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  techniqueId String
+  technique   Technique @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@id([userId, techniqueId])
+  @@index([techniqueId])
+}
+
+model Collection {
+  id        String           @id @default(uuid(7))
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  isPublic  Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  items     CollectionItem[]
+
+  @@index([userId])
+}
+
+model CollectionItem {
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  techniqueId  String
+  technique    Technique  @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
+  sortOrder    Int        @default(0)
+  addedAt      DateTime   @default(now())
+
+  @@id([collectionId, techniqueId])
+}
+
+// ───────────────────────────── Coaching ───────────────────────────────
+
+enum AssignmentStatus {
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+}
+
+/// Coach → athlete homework. Either athleteId (one person) or academyId (whole gym).
+model Assignment {
+  id          String           @id @default(uuid(7))
+  coachId     String
+  coach       User             @relation("AssignmentCoach", fields: [coachId], references: [id], onDelete: Cascade)
+  athleteId   String?
+  athlete     User?            @relation("AssignmentAthlete", fields: [athleteId], references: [id], onDelete: Cascade)
+  academyId   String?
+  academy     Academy?         @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  programId   String?
+  program     Program?         @relation(fields: [programId], references: [id], onDelete: Cascade)
+  techniqueId String?
+  technique   Technique?       @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
+  message     String?
+  dueAt       DateTime?
+  status      AssignmentStatus @default(ASSIGNED)
+  completedAt DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@index([athleteId, status])
+  @@index([academyId, dueAt])
+  @@index([coachId, createdAt])
+}
+
+// ───────────────────────────── Commerce ───────────────────────────────
+
+enum ProductKind {
+  SUBSCRIPTION
+  PROGRAM
+  ACADEMY_SEATS
+}
+
+model Product {
+  id          String      @id @default(uuid(7))
+  sku         String      @unique // maps to App Store / Play / Stripe product ids
+  kind        ProductKind
+  name        String
+  description String?
+  /// tier this product grants while active
+  grantsTier  AccessTier  @default(PRO)
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+
+  prices        Price[]
+  subscriptions Subscription[]
+  purchases     Purchase[]
+  programs      Program[]
+}
+
+model Price {
+  id            String  @id @default(uuid(7))
+  productId     String
+  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// "app_store" | "play_store" | "stripe"
+  platform      String
+  platformPriceId String
+  amountCents   Int
+  currency      String  @db.Char(3)
+  interval      String? // "month" | "year" | null for one-off
+  isActive      Boolean @default(true)
+
+  @@unique([platform, platformPriceId])
+  @@index([productId])
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  GRACE_PERIOD
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+model Subscription {
+  id        String  @id @default(uuid(7))
+  userId    String?
+  user      User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// set instead of userId for gym (seat) plans bought by an academy
+  academyId String?
+  academy   Academy? @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  /// "app_store" | "play_store" | "stripe"
+  provider           String
+  providerSubscriptionId String @unique
+  status             SubscriptionStatus
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  gracePeriodEndsAt  DateTime?
+  cancelAtPeriodEnd  Boolean  @default(false)
+  canceledAt         DateTime?
+  seats              Int      @default(1)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([userId, status])
+  @@index([academyId, status])
+  @@index([currentPeriodEnd])
+}
+
+model Purchase {
+  id                String   @id @default(uuid(7))
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId         String
+  product           Product  @relation(fields: [productId], references: [id])
+  provider          String
+  providerPurchaseId String  @unique
+  amountCents       Int
+  currency          String   @db.Char(3)
+  refundedAt        DateTime?
+  createdAt         DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum EntitlementSource {
+  SUBSCRIPTION
+  PURCHASE
+  ACADEMY_SEAT
+  STAFF_GRANT
+  PROMO
+}
+
+/// The single table every gate reads. One row per (user, scope) grant, from any payment source.
+model Entitlement {
+  id        String            @id @default(uuid(7))
+  userId    String
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tier      AccessTier
+  source    EntitlementSource
+  /// null = account-wide tier; set = unlock for one program only
+  programId String?
+  sourceRef String? // subscription/purchase id that created this grant
+  startsAt  DateTime          @default(now())
+  expiresAt DateTime? // null = perpetual (one-off purchase, staff grant)
+  revokedAt DateTime?
+  createdAt DateTime          @default(now())
+
+  @@index([userId, expiresAt])
+  @@index([userId, programId])
+}
+
+/// Webhook idempotency: every provider event id is recorded before it is applied.
+model ProcessedEvent {
+  id          String   @id @default(uuid(7))
+  provider    String
+  eventId     String
+  type        String
+  processedAt DateTime @default(now())
+
+  @@unique([provider, eventId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid(7))
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String // "entitlement.grant", "content.publish", "membership.role_change"
+  subject   String? // "user:<id>", "technique:<id>"
+  metadata  Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([subject, createdAt])
+  @@index([actorId, createdAt])
+}

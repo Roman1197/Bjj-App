@@ -57,6 +57,9 @@ model User {
   assignedTo      Assignment[]       @relation("AssignmentAthlete")
   assignedBy      Assignment[]       @relation("AssignmentCoach")
   assignmentCompletions AssignmentCompletion[]
+  coachedClasses  ClassSession[]     @relation("ClassCoach")
+  attendance      Attendance[]       @relation("AttendanceAthlete")
+  attendanceMarked Attendance[]      @relation("AttendanceMarker")
   subscriptions   Subscription[]
   purchases       Purchase[]
   entitlements    Entitlement[]
@@ -156,6 +159,7 @@ model Academy {
   techniques    Technique[]
   assignments   Assignment[]
   subscriptions Subscription[]
+  classes       ClassSession[]
 }
 
 model AcademyMembership {
@@ -584,6 +588,61 @@ model AssignmentCompletion {
   @@unique([assignmentId, userId])
   @@index([userId, status])
   @@index([assignmentId, status])
+}
+
+// ──────────────────────────── Attendance ──────────────────────────────
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  EXCUSED
+}
+
+/// One occurrence of a class the academy actually held — distinct from TrainingSession, which
+/// is what an athlete logs for themselves. A coach marks attendance against this.
+///
+/// There is deliberately no recurring-schedule model yet: a coach creates the class they are
+/// standing in front of. A weekly timetable (with its holidays and one-off changes) is a
+/// feature of its own, and guessing at it would produce phantom classes nobody attended.
+model ClassSession {
+  id              String   @id @default(uuid(7))
+  academyId       String
+  academy         Academy  @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  /// The coach who ran it. Nullable so deleting a coach's account keeps the academy's history.
+  coachId         String?
+  coach           User?    @relation("ClassCoach", fields: [coachId], references: [id], onDelete: SetNull)
+  title           String
+  startsAt        DateTime
+  durationMinutes Int      @default(60)
+  ruleset         Ruleset  @default(GI)
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  attendance Attendance[]
+
+  @@index([academyId, startsAt])
+}
+
+/// One row per (class, athlete). NO ROW MEANS "not marked", not "absent" — a coach who only
+/// ticks the people in the room must not silently create absence records for everyone else,
+/// which would wreck attendance rates. ABSENT and EXCUSED are explicit, deliberate records.
+model Attendance {
+  id             String           @id @default(uuid(7))
+  classSessionId String
+  classSession   ClassSession     @relation(fields: [classSessionId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User             @relation("AttendanceAthlete", fields: [userId], references: [id], onDelete: Cascade)
+  status         AttendanceStatus
+  /// Who marked it — attendance is a record about a person made by someone else, so it is audited.
+  markedById     String?
+  markedBy       User?            @relation("AttendanceMarker", fields: [markedById], references: [id], onDelete: SetNull)
+  markedAt       DateTime         @default(now())
+
+  @@unique([classSessionId, userId])
+  @@index([userId, status])
+  @@index([classSessionId, status])
 }
 
 // ───────────────────────────── Commerce ───────────────────────────────

@@ -55,3 +55,13 @@ export type RelationKind = z.infer<typeof RelationKind>;
 
 export const AssignmentStatus = z.enum(['ASSIGNED', 'IN_PROGRESS', 'COMPLETED', 'SKIPPED']);
 export type AssignmentStatus = z.infer<typeof AssignmentStatus>;
+
+export const AttendanceStatus = z.enum(['PRESENT', 'LATE', 'ABSENT', 'EXCUSED']);
+export type AttendanceStatus = z.infer<typeof AttendanceStatus>;
+
+/** Statuses that count as having trained. LATE still made the class. */
+export const ATTENDED_STATUSES: AttendanceStatus[] = ['PRESENT', 'LATE'];
+
+export function countsAsAttended(status: AttendanceStatus | null): boolean {
+  return status !== null && ATTENDED_STATUSES.includes(status);
+}

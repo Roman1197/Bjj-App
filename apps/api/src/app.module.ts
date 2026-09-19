@@ -16,6 +16,7 @@ import { HealthModule } from './health/health.module';
 import { MediaModule } from './media/media.module';
 import { AcademiesModule } from './academies/academies.module';
 import { AssignmentsModule } from './assignments/assignments.module';
+import { AttendanceModule } from './attendance/attendance.module';
 import { ProgramsModule } from './programs/programs.module';
 import { ProgressModule } from './progress/progress.module';
 import { UsersModule } from './users/users.module';
@@ -44,6 +45,7 @@ import { UsersModule } from './users/users.module';
     ProgramsModule,
     ProgressModule,
     AssignmentsModule,
+    AttendanceModule,
     MediaModule,
     BillingModule,
     HealthModule,

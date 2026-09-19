@@ -49,6 +49,26 @@ video and coaching notes, because the same armbar appears in a fundamentals cour
 competition course with different instruction. `Lesson.isPreview` is the free sample inside a
 paid program.
 
+## Attendance
+
+`ClassSession` is a class the academy **held**; `TrainingSession` is what an athlete logged for
+themselves. Keeping them separate matters: a coach marking you present is a record *about* you
+made by someone else, and silently writing rows into your personal training log from their tap
+would corrupt data you own.
+
+`Attendance` is one row per (class, athlete), and **no row means "not marked", not "absent"**. A
+coach who ticks only the people in the room must not generate absence records for everyone else
+— that would wreck every attendance rate in the gym. `ABSENT` and `EXCUSED` are deliberate,
+explicit records, and `markedById` is stored because attendance is authored by someone.
+
+`EXCUSED` leaves the class out of the denominator entirely, so an injured athlete cleared to be
+away does not watch their rate decay. It also neither breaks nor extends a streak.
+
+There is deliberately no recurring-schedule model. A coach creates the class they are standing
+in front of. A weekly timetable — with its holidays, cancellations and one-off changes — is a
+feature of its own, and generating classes from a guessed pattern would produce phantom classes
+nobody attended and rates computed against them.
+
 ## Commerce
 
 `Product → Price` mirrors the SKUs in App Store Connect / Play Console / Stripe, so prices and
@@ -83,6 +103,8 @@ and it's still locked", you answer in thirty seconds instead of thirty minutes.
 | `TrainingSession(userId, date)` | training log and streak computation |
 | `Assignment(athleteId, status)` / `(academyId, dueAt)` | the athlete's "this week" list |
 | `AssignmentCompletion(assignmentId, status)` | cohort completion counts on the coach's list |
+| `ClassSession(academyId, startsAt)` | the coach's class list and attendance windows |
+| `Attendance(userId, status)` / `(classSessionId, status)` | per-athlete rates and per-class headcounts |
 
 When the catalog passes a few thousand items, add a GIN index on tags and a trigram index on
 `name` before reaching for a separate search engine.

@@ -134,14 +134,21 @@ function CoachDashboard({
       </View>
 
       <View style={styles.actionRow}>
+        {/* Taking the register is the most frequent coach action, so it leads. */}
         <Pressable
           style={[styles.action, styles.actionPrimary]}
+          onPress={() => router.push(`/coach/attendance/${academyId}`)}
+        >
+          <Text style={styles.actionPrimaryText}>Take attendance</Text>
+        </Pressable>
+        <Pressable
+          style={styles.action}
           onPress={() => router.push(`/coach/assign?academyId=${academyId}`)}
         >
-          <Text style={styles.actionPrimaryText}>Set an assignment</Text>
+          <Text style={styles.actionText}>Assign</Text>
         </Pressable>
         <Pressable style={styles.action} onPress={() => router.push(`/coach/roster/${academyId}`)}>
-          <Text style={styles.actionText}>Full roster</Text>
+          <Text style={styles.actionText}>Roster</Text>
         </Pressable>
       </View>
 

@@ -10,6 +10,7 @@ import type {
   RosterEntry,
   RosterQuery,
 } from '@bjj/shared';
+import { AttendanceService } from '../attendance/attendance.service';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { EntitlementsService } from '../entitlements/entitlements.service';
 import { assignmentTitle, isOverdue, OPEN_STATUSES } from '../assignments/assignment-view';
@@ -41,6 +42,7 @@ export class AcademiesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly entitlements: EntitlementsService,
+    private readonly attendance: AttendanceService,
   ) {}
 
   async create(ownerId: string, input: z.infer<typeof createAcademySchema>) {
@@ -253,8 +255,15 @@ export class AcademiesService {
     }
 
     const since = new Date(Date.now() - THIRTY_DAYS_MS);
-    const [totals, recentTotals, recentSessions, assignments, enrollments, completedLessons] =
-      await Promise.all([
+    const [
+      totals,
+      recentTotals,
+      recentSessions,
+      assignments,
+      enrollments,
+      completedLessons,
+      attendance,
+    ] = await Promise.all([
         this.prisma.trainingSession.aggregate({
           where: { userId: athleteId },
           _count: { _all: true },
@@ -316,6 +325,7 @@ export class AcademiesService {
           where: { userId: athleteId, completedAt: { not: null } },
           select: { lesson: { select: { module: { select: { programId: true } } } } },
         }),
+        this.attendance.summaryFor(academyId, athleteId),
       ]);
 
     const completedByProgram = new Map<string, number>();
@@ -341,6 +351,7 @@ export class AcademiesService {
         lastTrainedAt: totals._max.date?.toISOString() ?? null,
         lessonsCompleted: completedLessons.length,
       },
+      attendance,
       recentSessions: recentSessions.map((s) => ({
         id: s.id,
         date: s.date.toISOString(),

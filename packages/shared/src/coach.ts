@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AcademyRole, AssignmentStatus, Belt, Ruleset } from './enums.js';
+import type { AttendanceSummary } from './attendance.js';
 
 /** Academy header a coach sees: identity, the invite code to share, and seat usage. */
 export interface AcademyDetail {
@@ -65,6 +66,8 @@ export interface AthleteDetail {
     lastTrainedAt: string | null;
     lessonsCompleted: number;
   };
+  /** Attendance at the academy's classes over the last 90 days. */
+  attendance: AttendanceSummary;
   recentSessions: Array<{
     id: string;
     date: string;

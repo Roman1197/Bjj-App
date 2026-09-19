@@ -77,6 +77,24 @@ The invite code is a join credential, so `GET /academies/:academyId` is coach-on
 member gets 403, not a redacted body. `roster` defaults to `sort=activity`, which puts the
 **least** active athletes first: the roster exists to spot who stopped showing up.
 
+## Attendance (coach tools)
+
+| Method | Path | Required academy role |
+|---|---|---|
+| POST | `/academies/:academyId/classes` | `OWNER`, `COACH` — all fields optional; titles itself from the time of day |
+| GET | `/academies/:academyId/classes` | `OWNER`, `COACH` — `?from=&to=&limit=` with headcounts |
+| GET | `/academies/:academyId/classes/:classId` | `OWNER`, `COACH` — the register: class + every roster member's status |
+| PUT | `/academies/:academyId/classes/:classId/attendance` | `OWNER`, `COACH` — bulk, idempotent |
+| DELETE | `/academies/:academyId/classes/:classId` | `OWNER`, `COACH` — attendance cascades, audit row survives |
+
+Athletes cannot reach any of this, not even to mark themselves: self-reported attendance is not
+attendance. A `ClassSession` is a class the academy **held**, distinct from a `TrainingSession`,
+which is what an athlete logs for themselves.
+
+`PUT .../attendance` takes `{ entries: [{ userId, status }] }` where `status` is
+`PRESENT | LATE | ABSENT | EXCUSED`, or `null` to clear the record. It only accepts athletes who
+are members of that academy. The app sends only what changed, so re-saving is free.
+
 ## Assignments
 
 | Method | Path | Notes |

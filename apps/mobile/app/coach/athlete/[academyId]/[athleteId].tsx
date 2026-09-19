@@ -50,6 +50,29 @@ export default function AthleteScreen() {
         <Stat label="Total hours" value={String(hours)} />
       </View>
 
+      <View style={styles.statRow}>
+        <Stat
+          label="Class attendance"
+          value={
+            data.attendance.classesHeld === 0
+              ? '—'
+              : `${Math.round(data.attendance.rate * 100)}%`
+          }
+        />
+        <Stat
+          label="Classes attended"
+          value={`${data.attendance.attended}/${data.attendance.classesHeld}`}
+        />
+        <Stat label="Class streak" value={String(data.attendance.streak)} />
+      </View>
+
+      {data.attendance.excused > 0 && (
+        <Text style={styles.excusedNote}>
+          {data.attendance.excused} excused{' '}
+          {data.attendance.excused === 1 ? 'class' : 'classes'} — not counted against their rate.
+        </Text>
+      )}
+
       <Pressable
         style={styles.assignButton}
         onPress={() => router.push(`/coach/assign?academyId=${academyId}&athleteId=${athleteId}`)}
@@ -167,6 +190,7 @@ const styles = StyleSheet.create({
   },
   statValue: { color: colors.text, fontSize: 16, fontWeight: '800' },
   statLabel: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
+  excusedNote: { color: colors.textMuted, fontSize: 12, marginTop: spacing.sm },
   assignButton: {
     backgroundColor: colors.accent,
     borderRadius: radius.md,

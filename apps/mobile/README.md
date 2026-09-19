@@ -27,6 +27,8 @@ Point the app at your API in `app.json` → `expo.extra.apiUrl`
 | `app/coach/roster/[academyId].tsx` | Full roster, sortable, filterable to inactive athletes |
 | `app/coach/athlete/[academyId]/[athleteId].tsx` | One athlete: training history, program progress, their assignments |
 | `app/coach/assignments/[academyId].tsx` | Assignments set, with cohort completion bars |
+| `app/coach/attendance/[academyId]/index.tsx` | Classes held; start a gi / no-gi / open-mat class in one tap |
+| `app/coach/attendance/[academyId]/[classId].tsx` | The register — tap a name to mark present, long-press for late/absent/excused |
 | `app/coach/assign.tsx` | Assign a technique or program to one athlete or the whole gym |
 | `app/coach/create-academy.tsx` | Create an academy (makes you its `OWNER`) |
 | `src/api/client.ts` | Fetch wrapper with **single-flight** refresh-token rotation |
@@ -43,8 +45,9 @@ imports and bad route paths). They have not been run on a simulator or device ye
 Still to do:
 
 - Sign in with Apple / Google buttons wired to `POST /auth/social` (the endpoint is done)
-- Coach: edit/cancel an assignment, promote a member to coach (`PATCH .../members` exists),
-  attendance
+- Coach: edit/cancel an assignment, promote a member to coach (`PATCH .../members` exists)
+- A recurring class timetable, so the register does not need a class created each time
+- Athlete-facing view of their own attendance (the coach-facing side is done)
 - Offline downloads, MMKV query-cache persistence, push notification registration
 
 ## Coach UI rules
@@ -59,6 +62,8 @@ Still to do:
    for everyone.
 4. **Two kinds of "no".** `UPGRADE_REQUIRED` opens the paywall; `EARLY_ACCESS_ONLY` shows a
    date, because waiting fixes it and a generic paywall would be a lie.
+5. **Never lose the register.** The attendance screen batches taps and saves once, but also
+   flushes on unmount — a coach who hits back mid-class must not lose the room.
 
 ## Rules this app follows
 

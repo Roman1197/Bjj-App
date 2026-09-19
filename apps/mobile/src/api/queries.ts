@@ -2,11 +2,15 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import type {
   AcademyDetail,
   AssignableAthlete,
+  AttendanceStatus,
   AssignmentStatus,
   AthleteAssignment,
   AthleteDetail,
+  ClassAttendance,
+  ClassSessionSummary,
   CoachAssignment,
   CoachAssignmentQuery,
+  CreateClassInput,
   CreateAssignmentInput,
   CreateTrainingSessionInput,
   MeResponse,
@@ -14,6 +18,7 @@ import type {
   PlaybackTicket,
   PreviewTicket,
   LessonProgressInput,
+  MarkAttendanceInput,
   ProgramDetail,
   ProgramListItem,
   RosterEntry,
@@ -159,6 +164,9 @@ export const coachKeys = {
     ['academy', academyId, 'athlete', athleteId] as const,
   assignments: (academyId: string, status: CoachAssignmentQuery['status']) =>
     ['academy', academyId, 'assignments', status] as const,
+  classes: (academyId: string) => ['academy', academyId, 'classes'] as const,
+  classAttendance: (academyId: string, classId: string) =>
+    ['academy', academyId, 'classes', classId] as const,
 };
 
 export function useAcademyDetail(academyId: string) {
@@ -233,3 +241,67 @@ export function useUpdateAssignmentStatus() {
     },
   });
 }
+
+// ───────────────────────────── Attendance ─────────────────────────────
+
+export function useClasses(academyId: string) {
+  return useQuery({
+    queryKey: coachKeys.classes(academyId),
+    queryFn: () => api<ClassSessionSummary[]>(`/academies/${academyId}/classes`),
+  });
+}
+
+export function useClassAttendance(academyId: string, classId: string) {
+  return useQuery({
+    queryKey: coachKeys.classAttendance(academyId, classId),
+    queryFn: () => api<ClassAttendance>(`/academies/${academyId}/classes/${classId}`),
+    // The register is the live state of the room — don't serve a stale one from cache.
+    staleTime: 0,
+  });
+}
+
+export function useCreateClass(academyId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateClassInput) =>
+      api<{ id: string; title: string; startsAt: string }>(`/academies/${academyId}/classes`, {
+        method: 'POST',
+        body: input,
+      }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: coachKeys.classes(academyId) });
+    },
+  });
+}
+
+/**
+ * Bulk save for one class. The screen sends only what changed, so a coach who re-taps the
+ * same name twice costs nothing.
+ */
+export function useMarkAttendance(academyId: string, classId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: MarkAttendanceInput) =>
+      api<{ marked: number; cleared: number }>(
+        `/academies/${academyId}/classes/${classId}/attendance`,
+        { method: 'PUT', body: input },
+      ),
+    onSuccess: () => {
+      // The register, the class list's headcounts and every athlete's attendance rate moved.
+      void client.invalidateQueries({ queryKey: ['academy', academyId] });
+    },
+  });
+}
+
+export function useDeleteClass(academyId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (classId: string) =>
+      api(`/academies/${academyId}/classes/${classId}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: coachKeys.classes(academyId) });
+    },
+  });
+}
+
+export type { AttendanceStatus };

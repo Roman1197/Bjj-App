@@ -30,16 +30,41 @@ docs              architecture, data model, monetization, security, roadmap, ADR
 
 ## Quick start
 
+You need Node 22+, pnpm, and Docker (for Postgres and Redis).
+
 ```bash
-pnpm install
+pnpm install                                      # also generates the Prisma client
 pnpm db:up                                        # postgres + redis via docker compose
 cp apps/api/.env.example apps/api/.env            # set JWT_SECRET at minimum
-pnpm --filter @bjj/shared build
+pnpm --filter @bjj/shared build                   # the API and app import types from here
 pnpm --filter @bjj/api exec prisma migrate deploy
-pnpm --filter @bjj/api seed                       # 12 positions, 6 techniques, 4 products
+pnpm --filter @bjj/api seed                       # positions, techniques, 2 programs, products
 pnpm --filter @bjj/api dev                        # http://localhost:3000/v1/health
-pnpm --filter @bjj/mobile dev                     # then press i or a
 ```
+
+Then, in a second terminal:
+
+```bash
+pnpm --filter @bjj/mobile dev                     # press i / a, or scan the QR with Expo Go
+```
+
+**On a physical phone**, set `expo.extra.apiUrl` in `apps/mobile/app.json` to your machine's LAN
+address (`http://192.168.x.x:3000/v1`) — `localhost` on the phone means the phone itself.
+
+No Docker? Any Postgres 16 and Redis will do; point `DATABASE_URL` and `REDIS_URL` at them.
+
+### Sign in with the seeded data
+
+Register any email in the app, then give yourself a paid tier to see the locked content unlock:
+
+```sql
+-- psql: grant ELITE for 30 days (this is what the RevenueCat webhook does)
+INSERT INTO "Entitlement" (id, "userId", tier, source, "startsAt", "expiresAt", "createdAt")
+SELECT gen_random_uuid(), id, 'ELITE', 'STAFF_GRANT', now(), now() + interval '30 days', now()
+FROM "User" WHERE email = 'you@example.com';
+```
+
+Create an academy in the app to unlock the Coach tab.
 
 ```bash
 pnpm typecheck    # shared + api + mobile

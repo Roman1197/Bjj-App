@@ -14,6 +14,7 @@ import { AttendanceService } from '../attendance/attendance.service';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { EntitlementsService } from '../entitlements/entitlements.service';
 import { assignmentTitle, isOverdue, OPEN_STATUSES } from '../assignments/assignment-view';
+import { countOpenPerAthlete } from '../assignments/open-assignments';
 import { sortRoster } from './roster';
 
 export const createAcademySchema = z.object({
@@ -165,18 +166,22 @@ export class AcademiesService {
         where: { userId: { in: userIds } },
         _max: { date: true },
       }),
-      this.prisma.assignment.groupBy({
-        by: ['athleteId'],
-        where: { athleteId: { in: userIds }, status: { in: OPEN_STATUSES } },
-        _count: { _all: true },
+      this.prisma.assignment.findMany({
+        where: {
+          status: { in: OPEN_STATUSES },
+          // Gym-wide assignments have no athleteId and are owed by every member.
+          OR: [{ athleteId: { in: userIds } }, { academyId }],
+        },
+        select: {
+          athleteId: true,
+          completions: { where: { userId: { in: userIds } }, select: { userId: true, status: true } },
+        },
       }),
     ]);
 
     const recentByUser = new Map(recent.map((r) => [r.userId, r]));
     const lastByUser = new Map(lastSessions.map((r) => [r.userId, r._max.date]));
-    const openByUser = new Map(
-      openAssignments.flatMap((r) => (r.athleteId ? [[r.athleteId, r._count._all] as const] : [])),
-    );
+    const openByUser = countOpenPerAthlete(openAssignments, userIds);
 
     const entries: RosterEntry[] = members.map((m) => ({
       userId: m.user.id,

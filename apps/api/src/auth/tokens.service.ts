@@ -24,6 +24,8 @@ interface IssueContext {
 
 @Injectable()
 export class TokensService {
+  private decoyHashPromise: Promise<string> | null = null;
+
   constructor(
     private readonly jwt: JwtService,
     private readonly prisma: PrismaService,
@@ -34,15 +36,26 @@ export class TokensService {
     return argon2.hash(password, ARGON2_OPTS);
   }
 
+  /**
+   * Verifies against a REAL decoy hash when the account has none (social-only, or no such
+   * user), so an unknown email costs the same Argon2 work as a wrong password. A hand-written
+   * fake hash made this pointless: argon2.verify rejected it as malformed in microseconds,
+   * leaving exactly the timing difference the decoy exists to hide.
+   */
   async verifyPassword(hash: string | null, password: string): Promise<boolean> {
-    // Always run a verification so a missing hash costs the same time as a wrong password.
-    const target = hash ?? '$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHR2YWx1ZQ$invalidinvalidinvalidinvalidinvalidinvalidaa';
+    const target = hash ?? (await this.decoyHash());
     try {
       const ok = await argon2.verify(target, password);
       return hash !== null && ok;
     } catch {
       return false;
     }
+  }
+
+  /** Hashed once per process from random bytes, so nothing can ever match it. */
+  private decoyHash(): Promise<string> {
+    this.decoyHashPromise ??= argon2.hash(randomBytes(32).toString('hex'), ARGON2_OPTS);
+    return this.decoyHashPromise;
   }
 
   async issue(

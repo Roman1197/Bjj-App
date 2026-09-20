@@ -26,10 +26,12 @@ export class ProgramsService {
       : { tier: 'FREE' as const, unlockedProgramIds: [] as string[] };
     const now = new Date();
 
-    const where: Prisma.ProgramWhereInput = {
-      ...visibleProgramWhere(now),
-      ...(query.academyId ? { academyId: query.academyId } : {}),
-    };
+    // AND-composed for the same reason as the technique list: visibleProgramWhere owns an `OR`,
+    // and any future filter that also uses one would silently replace the visibility gate.
+    const conditions: Prisma.ProgramWhereInput[] = [visibleProgramWhere(now)];
+    if (query.academyId) conditions.push({ academyId: query.academyId });
+
+    const where: Prisma.ProgramWhereInput = { AND: conditions };
 
     const rows = await this.prisma.program.findMany({
       where,

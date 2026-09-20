@@ -7,9 +7,7 @@ import type {
 } from '@bjj/shared';
 import { buildPage, cursorArgs, takeWithProbe } from '../common/pagination';
 import { PrismaService } from '../common/prisma/prisma.service';
-
-/** A lesson counts as done at 90% watched — chasing the last few seconds annoys users. */
-const COMPLETION_RATIO = 0.9;
+import { resolveProgress } from './lesson-progress';
 
 @Injectable()
 export class ProgressService {
@@ -127,33 +125,42 @@ export class ProgressService {
   }
 
   async updateLessonProgress(userId: string, lessonId: string, input: LessonProgressInput) {
-    const lesson = await this.prisma.lesson.findUnique({
-      where: { id: lessonId },
-      select: {
-        id: true,
-        video: { select: { durationSeconds: true } },
-        module: { select: { programId: true } },
-      },
-    });
+    const [lesson, stored] = await Promise.all([
+      this.prisma.lesson.findUnique({
+        where: { id: lessonId },
+        select: {
+          id: true,
+          video: { select: { durationSeconds: true } },
+          module: { select: { programId: true } },
+        },
+      }),
+      this.prisma.lessonProgress.findUnique({
+        where: { userId_lessonId: { userId, lessonId } },
+        select: { secondsWatched: true, completedAt: true },
+      }),
+    ]);
     if (!lesson) throw new NotFoundException('Lesson not found');
 
-    const duration = lesson.video?.durationSeconds ?? null;
-    const completed =
-      input.completed ||
-      (duration !== null && input.secondsWatched >= duration * COMPLETION_RATIO);
+    // The furthest point reached wins: `set` alone let a rewind, or a stale report from the
+    // app's reporting interval, erase progress the athlete had already earned.
+    const { secondsWatched, completed } = resolveProgress(
+      input,
+      stored,
+      lesson.video?.durationSeconds ?? null,
+    );
 
     await this.prisma.lessonProgress.upsert({
       where: { userId_lessonId: { userId, lessonId } },
       create: {
         userId,
         lessonId,
-        secondsWatched: input.secondsWatched,
+        secondsWatched,
         completedAt: completed ? new Date() : null,
       },
       update: {
-        // Never move the watched marker backwards — seeking back shouldn't lose progress.
-        secondsWatched: { set: input.secondsWatched },
-        ...(completed ? { completedAt: new Date() } : {}),
+        secondsWatched,
+        // completedAt is sticky — resolveProgress already carried a stored completion forward.
+        ...(completed && stored?.completedAt == null ? { completedAt: new Date() } : {}),
       },
     });
 

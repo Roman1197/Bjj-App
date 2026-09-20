@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import type { AuthTokens, MeResponse } from '@bjj/shared';
 
@@ -54,11 +55,19 @@ export function useTier(): 'FREE' | 'PRO' | 'ELITE' {
  * Academies where this user is an owner or coach. Coach UI is gated on this being non-empty,
  * and every coach screen is scoped to one of these ids — the API re-checks the membership per
  * request, so hiding the tab is convenience, not access control.
+ *
+ * The selector returns the stored array as-is and the filtering happens in useMemo. Deriving
+ * inside the selector built a new array on every store read, so any unrelated store change
+ * re-rendered every consumer, and effects depending on the result re-ran on every render.
  */
 export function useCoachAcademies(): Array<{ id: string; name: string; slug: string }> {
-  return useSession((s) =>
-    (s.me?.academies ?? [])
-      .filter((a) => a.role === 'OWNER' || a.role === 'COACH')
-      .map(({ id, name, slug }) => ({ id, name, slug })),
+  const academies = useSession((s) => s.me?.academies);
+
+  return useMemo(
+    () =>
+      (academies ?? [])
+        .filter((a) => a.role === 'OWNER' || a.role === 'COACH')
+        .map(({ id, name, slug }) => ({ id, name, slug })),
+    [academies],
   );
 }

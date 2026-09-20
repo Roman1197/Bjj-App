@@ -81,3 +81,23 @@ export interface AttendanceSummary {
   /** Consecutive most-recent academy classes attended. */
   streak: number;
 }
+
+/** Local, unsaved edits on the register, keyed by athlete. null = explicitly cleared. */
+export type AttendanceEdits = Record<string, AttendanceStatus | null>;
+
+/**
+ * What the register still has to send: the edits that actually differ from the server's state.
+ *
+ * Tapping a name back to the value it already had is not a change, so this keeps a coach's
+ * fidgeting from generating writes, and makes the save button's count honest.
+ */
+export function pendingAttendanceEntries(
+  rows: Array<Pick<AttendanceRow, 'userId' | 'status'>>,
+  edits: AttendanceEdits,
+): Array<{ userId: string; status: AttendanceStatus | null }> {
+  return rows.flatMap((row) => {
+    if (!(row.userId in edits)) return [];
+    const next = edits[row.userId] ?? null;
+    return next === row.status ? [] : [{ userId: row.userId, status: next }];
+  });
+}

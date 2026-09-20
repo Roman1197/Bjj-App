@@ -1,4 +1,4 @@
-import { tierAtLeast, type AccessTier } from '@bjj/shared';
+import { tierAtLeast, tiersAtOrBelow, type AccessTier } from '@bjj/shared';
 import type { Prisma } from '@prisma/client';
 
 /**
@@ -36,6 +36,22 @@ export function visibleProgramWhere(now: Date = new Date()): Prisma.ProgramWhere
   return {
     status: 'PUBLISHED',
     OR: [{ publishedAt: { lte: now } }, { earlyAccessFrom: { not: null, lte: now } }],
+  };
+}
+
+/**
+ * `where` fragment for content this tier can actually PLAY. Mirrors isPlayable, and is meant to
+ * be AND-ed with visibleWhere: when a row is visible but unpublished, visibility already proved
+ * its early-access window is open, so only the tier comparison is left here.
+ */
+export function playableWhere(
+  tier: AccessTier,
+  now: Date = new Date(),
+): Prisma.TechniqueWhereInput {
+  const allowed = tiersAtOrBelow(tier);
+  return {
+    accessTier: { in: allowed },
+    OR: [{ publishedAt: { lte: now } }, { earlyAccessTier: { in: allowed } }],
   };
 }
 

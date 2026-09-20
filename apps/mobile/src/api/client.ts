@@ -51,7 +51,9 @@ export class ApiError extends Error {
 let refreshInFlight: Promise<string | null> | null = null;
 
 async function refreshAccessToken(): Promise<string | null> {
-  refreshInFlight ??= (async () => {
+  // Capture the promise in a local: the shared slot is cleared in the `finally` below, so
+  // returning the field itself would be a race waiting to happen.
+  const inFlight = (refreshInFlight ??= (async () => {
     try {
       const { refreshToken } = await tokenStore.read();
       if (!refreshToken) return null;
@@ -73,9 +75,9 @@ async function refreshAccessToken(): Promise<string | null> {
     } finally {
       refreshInFlight = null;
     }
-  })();
+  })());
 
-  return refreshInFlight;
+  return inFlight;
 }
 
 export async function api<T>(

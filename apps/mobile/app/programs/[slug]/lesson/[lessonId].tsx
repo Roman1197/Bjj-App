@@ -37,40 +37,50 @@ export default function LessonScreen() {
     p.loop = false;
   });
 
-  // Keep the latest watch position in a ref so the unmount reporter does not need to be
-  // re-created (and re-fire) on every tick.
+  /**
+   * Everything the reporter touches lives in a ref, so its effects can carry NO dependencies.
+   * `reportProgress` and `player` get fresh identities on every render, so depending on them
+   * tore down the interval and re-fired the unmount report on each one.
+   */
   const watchedRef = useRef(0);
   const lessonIdRef = useRef(lessonId);
+  const playerRef = useRef(player);
+  const mutateRef = useRef(reportProgress.mutate);
   lessonIdRef.current = lessonId;
+  playerRef.current = player;
+  mutateRef.current = reportProgress.mutate;
 
-  const report = useCallback(
-    (completed: boolean) => {
-      const seconds = Math.floor(watchedRef.current);
-      if (seconds <= 0 && !completed) return;
-      reportProgress.mutate({ lessonId: lessonIdRef.current, secondsWatched: seconds, completed });
-    },
-    [reportProgress],
-  );
+  /** Reads the live position first, so "mark as done" before the first tick isn't 0 seconds. */
+  const report = useCallback((completed: boolean) => {
+    const live = playerRef.current?.currentTime ?? 0;
+    watchedRef.current = Math.max(watchedRef.current, Number.isFinite(live) ? live : 0);
+    const seconds = Math.floor(watchedRef.current);
+    if (seconds <= 0 && !completed) return;
+    mutateRef.current({ lessonId: lessonIdRef.current, secondsWatched: seconds, completed });
+  }, []);
 
   useEffect(() => {
-    if (playbackUrl === null) return;
+    if (playbackUrl === null) return undefined;
 
     const timer = setInterval(() => {
-      watchedRef.current = Math.max(watchedRef.current, player.currentTime);
-      if (player.playing) report(false);
+      if (playerRef.current?.playing) report(false);
     }, REPORT_INTERVAL_MS);
 
     return () => clearInterval(timer);
-    // `report` is stable via useCallback; player identity changes with the source.
-  }, [player, playbackUrl, report]);
+  }, [playbackUrl, report]);
 
-  // Leaving the screen must not lose the last few seconds of watching.
+  // Leaving the screen must not lose the last few seconds of watching. Mount-only.
   useEffect(
     () => () => {
       report(false);
     },
     [report],
   );
+
+  // A new lesson starts its own watch position; otherwise Next carried the old one over.
+  useEffect(() => {
+    watchedRef.current = 0;
+  }, [lessonId]);
 
   if (isLoading) return <ActivityIndicator style={styles.loader} color={colors.accent} />;
 

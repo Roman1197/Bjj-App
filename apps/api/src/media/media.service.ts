@@ -1,5 +1,11 @@
-import { ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import type { CreateUploadInput, PlaybackTicket, PreviewTicket, UploadIntent } from '@bjj/shared';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import type {
+  AccessTier,
+  CreateUploadInput,
+  PlaybackTicket,
+  PreviewTicket,
+  UploadIntent,
+} from '@bjj/shared';
 import { APP_CONFIG } from '../common/config/config.module';
 import type { AppConfig } from '../common/config/config.schema';
 import { PrismaService } from '../common/prisma/prisma.service';
@@ -122,19 +128,22 @@ export class MediaService {
 
     if (!allowed) {
       const blocking = owners[0];
+      const opensAt = blocking ? unlocksAt(blocking, tier, now) : null;
       return {
         videoId: video.id,
         previewUrl: video.previewUrl,
-        requiredTier: blocking && blocking.accessTier !== 'FREE' ? blocking.accessTier : 'PRO',
-        unlocksAt: blocking ? unlocksAt(blocking, tier, now) : null,
+        // When the block is the clock rather than the tier, the tier that opens it now is the
+        // early-access one — saying "PRO" to a PRO member would be nonsense.
+        requiredTier: requiredTierFor(blocking, opensAt !== null),
+        unlocksAt: opensAt,
       };
     }
 
-    if (!userId) throw new ForbiddenException('Sign in to watch');
-
     const signed = await this.provider.signPlayback({
       playbackId: video.playbackId,
-      userId,
+      // Free content is playable without an account, which is what the public catalogue
+      // promises. There is no identity to bind the token to, and nothing to trace.
+      userId: userId ?? 'anonymous',
       ttlSeconds: this.config.PLAYBACK_TICKET_TTL_SECONDS,
       tier,
     });
@@ -169,4 +178,18 @@ export class MediaService {
       this.logger.warn(`Webhook for unknown video asset ${input.providerId}`);
     }
   }
+}
+
+/**
+ * Which tier the viewer needs, for the paywall copy. PreviewTicket only ever offers a paid
+ * tier, so a FREE-tier owner blocked by nothing sensible falls back to PRO rather than
+ * claiming a free item needs paying for.
+ */
+function requiredTierFor(
+  blocking: { accessTier: AccessTier; earlyAccessTier: AccessTier } | undefined,
+  blockedByClock: boolean,
+): 'PRO' | 'ELITE' {
+  if (!blocking) return 'PRO';
+  const tier = blockedByClock ? blocking.earlyAccessTier : blocking.accessTier;
+  return tier === 'ELITE' ? 'ELITE' : 'PRO';
 }

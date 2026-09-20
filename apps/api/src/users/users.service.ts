@@ -77,11 +77,17 @@ export class UsersService {
   }
 
   async updateProfile(userId: string, input: UpdateProfileInput): Promise<void> {
+    const { trainingSince, ...rest } = input;
+
     await this.prisma.profile.update({
       where: { userId },
       data: {
-        ...input,
-        trainingSince: input.trainingSince ? new Date(input.trainingSince) : undefined,
+        ...rest,
+        // null clears the date, undefined leaves it alone. A truthiness check conflated the
+        // two, so an athlete could never unset a training start date they got wrong.
+        ...(trainingSince === undefined
+          ? {}
+          : { trainingSince: trainingSince === null ? null : new Date(trainingSince) }),
       },
     });
   }

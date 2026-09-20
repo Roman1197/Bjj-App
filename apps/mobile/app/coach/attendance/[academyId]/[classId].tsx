@@ -9,7 +9,12 @@ import {
   Text,
   View,
 } from 'react-native';
-import type { AttendanceRow, AttendanceStatus } from '@bjj/shared';
+import {
+  pendingAttendanceEntries,
+  type AttendanceEdits,
+  type AttendanceRow,
+  type AttendanceStatus,
+} from '@bjj/shared';
 import { useClassAttendance, useMarkAttendance } from '../../../../src/api/queries';
 import { Avatar } from '../../../../src/components/Avatar';
 import { BeltChip } from '../../../../src/components/BeltChip';
@@ -17,21 +22,23 @@ import { EmptyState } from '../../../../src/components/EmptyState';
 import { shortDate } from '../../../../src/lib/time';
 import { colors, radius, spacing } from '../../../../src/theme/tokens';
 
-/** Local edits, keyed by athlete. undefined = untouched; null = explicitly cleared. */
-type Edits = Record<string, AttendanceStatus | null>;
-
 export default function RegisterScreen() {
   const { academyId, classId } = useLocalSearchParams<{ academyId: string; classId: string }>();
   const { data, isLoading, isError, refetch } = useClassAttendance(academyId, classId);
   const mark = useMarkAttendance(academyId, classId);
 
-  const [edits, setEdits] = useState<Edits>({});
-
-  // Kept in a ref so the unmount flush does not need to be rebuilt on every tap.
-  const editsRef = useRef<Edits>({});
-  editsRef.current = edits;
-
+  const [edits, setEdits] = useState<AttendanceEdits>({});
   const rows = data?.rows ?? [];
+
+  // The unmount flush reads everything through refs so its effect can have NO dependencies.
+  // Depending on `rows` or `mark` re-ran the cleanup on every render, which fired a save on
+  // every single tap — exactly the batching this screen exists to do.
+  const editsRef = useRef<AttendanceEdits>({});
+  const rowsRef = useRef<AttendanceRow[]>([]);
+  const saveRef = useRef(mark.mutate);
+  editsRef.current = edits;
+  rowsRef.current = rows;
+  saveRef.current = mark.mutate;
 
   /** Server status overlaid with local edits — what the row should show right now. */
   const statusOf = useCallback(
@@ -40,17 +47,7 @@ export default function RegisterScreen() {
     [edits],
   );
 
-  const pending = useMemo(
-    () =>
-      rows.flatMap((row) => {
-        if (!(row.userId in edits)) return [];
-        const next = edits[row.userId] ?? null;
-        // Tapping back to the saved value is not a change.
-        if (next === row.status) return [];
-        return [{ userId: row.userId, status: next }];
-      }),
-    [rows, edits],
-  );
+  const pending = useMemo(() => pendingAttendanceEntries(rows, edits), [rows, edits]);
 
   const save = useCallback(
     (entries: Array<{ userId: string; status: AttendanceStatus | null }>) => {
@@ -60,19 +57,14 @@ export default function RegisterScreen() {
     [mark],
   );
 
-  // Safety net: a coach who hits back mid-register must not lose the room.
-  useEffect(() => {
-    const currentRows = rows;
-    return () => {
-      const unsaved = currentRows.flatMap((row) => {
-        if (!(row.userId in editsRef.current)) return [];
-        const next = editsRef.current[row.userId] ?? null;
-        return next === row.status ? [] : [{ userId: row.userId, status: next }];
-      });
-      if (unsaved.length > 0) mark.mutate({ entries: unsaved });
-    };
-    // Only re-arm when the underlying roster changes, not on every tap.
-  }, [rows, mark]);
+  // Safety net for a coach who hits back mid-register. Mount-only: see the refs above.
+  useEffect(
+    () => () => {
+      const unsaved = pendingAttendanceEntries(rowsRef.current, editsRef.current);
+      if (unsaved.length > 0) saveRef.current({ entries: unsaved });
+    },
+    [],
+  );
 
   if (isLoading) return <ActivityIndicator style={styles.loader} color={colors.accent} />;
 

@@ -10,7 +10,12 @@ import type {
 import { buildPage, cursorArgs, takeWithProbe } from '../common/pagination';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { EntitlementsService } from '../entitlements/entitlements.service';
-import { isPlayable, unlocksAt, visibleWhere } from '../entitlements/content-access';
+import {
+  isPlayable,
+  playableWhere,
+  unlocksAt,
+  visibleWhere,
+} from '../entitlements/content-access';
 
 const listSelect = {
   id: true,
@@ -40,22 +45,27 @@ export class TechniquesService {
     const tier = await this.entitlements.effectiveTier(userId);
     const now = new Date();
 
-    const where: Prisma.TechniqueWhereInput = {
-      ...visibleWhere(now),
-      ...(query.type ? { type: query.type } : {}),
-      ...(query.level ? { level: query.level } : {}),
-      ...(query.academyId ? { academyId: query.academyId } : {}),
-      ...(query.positionSlug ? { position: { slug: query.positionSlug } } : {}),
-      ...(query.tag ? { tags: { some: { tag: { slug: query.tag } } } } : {}),
-      // GI/NOGI content plus anything marked BOTH
-      ...(query.ruleset && query.ruleset !== 'BOTH'
-        ? { ruleset: { in: [query.ruleset, 'BOTH'] } }
-        : {}),
-      ...(query.q ? { OR: searchClauses(query.q) } : {}),
-      // "playableOnly" is a filter, never the default: locked items shown with a lock badge
-      // are the conversion surface.
-      ...(query.playableOnly ? { accessTier: { in: tiersUpTo(tier) } } : {}),
-    };
+    // Composed with AND, never spread into one object: visibleWhere and the search clause BOTH
+    // use `OR`, and spreading let the search overwrite the visibility gate — which leaked
+    // unpublished content into search results.
+    const conditions: Prisma.TechniqueWhereInput[] = [visibleWhere(now)];
+
+    if (query.type) conditions.push({ type: query.type });
+    if (query.level) conditions.push({ level: query.level });
+    if (query.academyId) conditions.push({ academyId: query.academyId });
+    if (query.positionSlug) conditions.push({ position: { slug: query.positionSlug } });
+    if (query.tag) conditions.push({ tags: { some: { tag: { slug: query.tag } } } });
+    // GI/NOGI content plus anything marked BOTH
+    if (query.ruleset && query.ruleset !== 'BOTH') {
+      conditions.push({ ruleset: { in: [query.ruleset, 'BOTH'] } });
+    }
+    if (query.q) conditions.push({ OR: searchClauses(query.q) });
+    // "playableOnly" is a filter, never the default: locked items shown with a lock badge are
+    // the conversion surface. It has to honour the release clock too, or the filter would
+    // return early-access items this tier still cannot play.
+    if (query.playableOnly) conditions.push(playableWhere(tier, now));
+
+    const where: Prisma.TechniqueWhereInput = { AND: conditions };
 
     const rows = await this.prisma.technique.findMany({
       where,
@@ -186,9 +196,4 @@ function orderFor(sort: TechniqueQuery['sort']): Prisma.TechniqueOrderByWithRela
       // UUIDv7 ids are time-ordered, so this is "newest first" without touching publishedAt.
       return [{ id: 'desc' }];
   }
-}
-
-function tiersUpTo(tier: AccessTier): AccessTier[] {
-  const rank: Record<AccessTier, number> = { FREE: 0, PRO: 1, ELITE: 2 };
-  return (['FREE', 'PRO', 'ELITE'] as AccessTier[]).filter((t) => rank[t] <= rank[tier]);
 }

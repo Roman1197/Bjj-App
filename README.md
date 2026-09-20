@@ -50,6 +50,16 @@ pnpm smoke             # ~70 checks over HTTP, on throwaway accounts it creates 
 
 `pnpm test` tests the rules; `pnpm smoke` tests that they survive Nest, Prisma, Postgres and
 Redis. Point it elsewhere with `SMOKE_API_URL=https://staging.example.com/v1 pnpm smoke`.
+
+And when it will not start at all:
+
+```bash
+pnpm doctor            # says what is wrong and what to run; needs nothing installed
+```
+
+It checks your toolchain, whether Docker is actually running, whether your checkout is behind,
+what each container is doing, which ports are taken by something else, and what the API says —
+then names the root cause rather than the three symptoms it causes.
 Registration is rate-limited to 5 attempts per 15 minutes per IP, so back-to-back runs will
 trip the limiter — `pnpm stack:reset`, or wait it out.
 

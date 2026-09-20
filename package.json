@@ -18,7 +18,8 @@
     "stack:down": "docker compose -f infra/docker-compose.yml down",
     "stack:reset": "docker compose -f infra/docker-compose.yml down -v",
     "phone": "node scripts/dev-phone.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "devDependencies": {
     "prettier": "3.4.2",

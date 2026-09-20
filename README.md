@@ -30,28 +30,45 @@ docs              architecture, data model, monetization, security, roadmap, ADR
 
 ## Quick start
 
-You need Node 22+, pnpm, and Docker (for Postgres and Redis).
+### The whole backend in one command
+
+With Docker running on your computer:
+
+```bash
+pnpm stack:up          # postgres + redis + migrations + seed + API on :3000
+```
+
+That builds the API image, waits for the databases, runs the migrations and the seed once,
+then starts the API. `pnpm stack:down` stops it; `pnpm stack:reset` also wipes the data.
+
+### Then the app, on your phone
+
+The app runs through Expo Go on your phone — it is not part of the Docker stack, because a
+phone cannot reach a container by `localhost`.
+
+```bash
+pnpm install
+pnpm --filter @bjj/shared build
+pnpm --filter @bjj/mobile dev      # scan the QR with Expo Go, or press i / a for a simulator
+```
+
+**Point the app at your computer.** In `apps/mobile/app.json` set `expo.extra.apiUrl` to your
+computer's LAN address — `http://192.168.x.x:3000/v1`. On the phone, `localhost` is the phone.
+Find the address with `ipconfig getifaddr en0` (macOS) or `hostname -I` (Linux). Both devices
+must be on the same wifi.
+
+### Without Docker
 
 ```bash
 pnpm install                                      # also generates the Prisma client
-pnpm db:up                                        # postgres + redis via docker compose
 cp apps/api/.env.example apps/api/.env            # set JWT_SECRET at minimum
-pnpm --filter @bjj/shared build                   # the API and app import types from here
+pnpm --filter @bjj/shared build
 pnpm --filter @bjj/api exec prisma migrate deploy
-pnpm --filter @bjj/api seed                       # positions, techniques, 2 programs, products
+pnpm --filter @bjj/api seed
 pnpm --filter @bjj/api dev                        # http://localhost:3000/v1/health
 ```
 
-Then, in a second terminal:
-
-```bash
-pnpm --filter @bjj/mobile dev                     # press i / a, or scan the QR with Expo Go
-```
-
-**On a physical phone**, set `expo.extra.apiUrl` in `apps/mobile/app.json` to your machine's LAN
-address (`http://192.168.x.x:3000/v1`) — `localhost` on the phone means the phone itself.
-
-No Docker? Any Postgres 16 and Redis will do; point `DATABASE_URL` and `REDIS_URL` at them.
+Any Postgres 16 and Redis will do; point `DATABASE_URL` and `REDIS_URL` at them.
 
 ### Sign in with the seeded data
 

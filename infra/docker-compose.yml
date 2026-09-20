@@ -1,4 +1,13 @@
-# Local development dependencies. `pnpm db:up` / `pnpm db:down`
+# The whole stack in one command, from the repo root:
+#
+#   docker compose -f infra/docker-compose.yml up --build      (or: pnpm stack:up)
+#
+# Brings up Postgres and Redis, runs the migrations and the seed once, then starts the API on
+# http://localhost:3000. To use it from a phone on the same wifi, set expo.extra.apiUrl in
+# apps/mobile/app.json to http://<your-computer's-LAN-IP>:3000/v1 — on the phone, "localhost"
+# means the phone.
+name: bjj
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -25,6 +34,48 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Runs once and exits. Keeping migrations out of the API's start-up is what stops two
+  # replicas racing each other through the same migration.
+  migrate:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    image: bjj-api
+    container_name: bjj-migrate
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://bjj:bjj@postgres:5432/bjj?schema=public
+    # The seed is re-runnable, so `up` twice is safe.
+    command: >
+      sh -c "node_modules/.bin/prisma migrate deploy &&
+             node_modules/.bin/ts-node prisma/seed.ts"
+    restart: 'no'
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    image: bjj-api
+    container_name: bjj-api
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://bjj:bjj@postgres:5432/bjj?schema=public
+      REDIS_URL: redis://redis:6379
+      # Local-only default so the stack starts with no setup. Override for anything real:
+      #   JWT_SECRET=$(openssl rand -base64 48) docker compose -f infra/docker-compose.yml up
+      JWT_SECRET: ${JWT_SECRET:-local-development-only-change-me-before-you-ship}
+      API_URL: ${API_URL:-http://localhost:3000}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    # 0.0.0.0 so the phone on your wifi can reach it, not just the host.
+    ports: ['3000:3000']
+    restart: unless-stopped
 
 volumes:
   bjj-pgdata:

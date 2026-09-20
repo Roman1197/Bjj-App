@@ -1,8 +1,37 @@
 # Infrastructure
 
-## Local
+## The full stack in Docker
+
 ```bash
-pnpm db:up                                   # postgres + redis
+pnpm stack:up        # build + postgres + redis + migrate + seed + API on :3000
+pnpm stack:down      # stop
+pnpm stack:reset     # stop and delete the database volume
+```
+
+Four services. `migrate` runs once and exits — migrations deliberately do not run from the
+API's start-up, so two replicas can never race through the same migration. `api` waits for it
+via `service_completed_successfully`, and for both databases to report healthy.
+
+`JWT_SECRET` has a local-only default so the stack starts with no setup. Override it for
+anything that leaves your machine:
+
+```bash
+JWT_SECRET=$(openssl rand -base64 48) pnpm stack:up
+```
+
+The seed is re-runnable, so `up` twice is safe. For a real deployment, run
+`prisma migrate deploy` as a release step and drop the seed.
+
+### Reaching it from a phone
+
+The API publishes on `0.0.0.0:3000`, so any device on your wifi can reach it at
+`http://<your-computer's-LAN-IP>:3000/v1`. Put that in `apps/mobile/app.json` under
+`expo.extra.apiUrl`. The app itself runs through Expo Go on the phone, not in Docker.
+
+## Databases only
+
+```bash
+pnpm db:up                                   # postgres + redis, nothing else
 cp apps/api/.env.example apps/api/.env       # fill JWT_SECRET at minimum
 pnpm --filter @bjj/shared build
 pnpm --filter @bjj/api exec prisma migrate dev

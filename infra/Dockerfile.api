@@ -1,34 +1,42 @@
-# Multi-stage build for the API. Built from the repo root:
+# Multi-stage build for the API. Built from the REPO ROOT, not from infra/:
 #   docker build -f infra/Dockerfile.api -t bjj-api .
 FROM node:22-alpine AS base
-RUN corepack enable && apk add --no-cache openssl
+# openssl + libc6-compat are what Prisma's query engine needs on Alpine.
+RUN corepack enable && apk add --no-cache openssl libc6-compat
 WORKDIR /repo
 
 FROM base AS deps
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
+# The schema must be present BEFORE install: apps/api has a postinstall that runs
+# `prisma generate`, which fails the whole install if it cannot find schema.prisma.
+COPY apps/api/prisma apps/api/prisma
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS build
 COPY tsconfig.base.json turbo.json ./
 COPY packages/shared packages/shared
 COPY apps/api apps/api
-RUN pnpm --filter @bjj/shared build \
- && pnpm --filter @bjj/api exec prisma generate \
- && pnpm --filter @bjj/api build
+RUN pnpm --filter @bjj/shared build && pnpm --filter @bjj/api build
 
 FROM base AS runtime
 ENV NODE_ENV=production
+# pnpm's node_modules are symlinks into .pnpm, so the tree is copied at the same paths it
+# was built at — moving it would break every link.
 COPY --from=build /repo/node_modules node_modules
 COPY --from=build /repo/packages/shared packages/shared
 COPY --from=build /repo/apps/api/dist apps/api/dist
 COPY --from=build /repo/apps/api/node_modules apps/api/node_modules
 COPY --from=build /repo/apps/api/prisma apps/api/prisma
 COPY --from=build /repo/apps/api/package.json apps/api/package.json
+# ts-node runs the seed from this image, and it resolves tsconfig.json from the working
+# directory — which extends the one at the repo root.
+COPY --from=build /repo/apps/api/tsconfig.json apps/api/tsconfig.json
+COPY --from=build /repo/tsconfig.base.json tsconfig.base.json
 
-# Never run as root, and never run migrations from the app process — the deploy pipeline
-# runs `prisma migrate deploy` as a separate release step so N instances don't race.
+# Never run as root, and never run migrations from the app process — the `migrate` service in
+# docker-compose.yml runs them once, before any API container starts.
 USER node
 WORKDIR /repo/apps/api
 EXPOSE 3000

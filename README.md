@@ -41,6 +41,18 @@ pnpm stack:up          # postgres + redis + migrations + seed + API on :3000
 That builds the API image, waits for the databases, runs the migrations and the seed once,
 then starts the API. `pnpm stack:down` stops it; `pnpm stack:reset` also wipes the data.
 
+To check it end to end — sign-up, the paywall, the early-access countdown, assignments,
+attendance — against the stack you just started:
+
+```bash
+pnpm smoke             # ~70 checks over HTTP, on throwaway accounts it creates itself
+```
+
+`pnpm test` tests the rules; `pnpm smoke` tests that they survive Nest, Prisma, Postgres and
+Redis. Point it elsewhere with `SMOKE_API_URL=https://staging.example.com/v1 pnpm smoke`.
+Registration is rate-limited to 5 attempts per 15 minutes per IP, so back-to-back runs will
+trip the limiter — `pnpm stack:reset`, or wait it out.
+
 ### Then the app, on your phone
 
 Two ways, both needing your phone on the same wifi.
@@ -74,6 +86,7 @@ pnpm --filter @bjj/mobile dev      # scan the QR, or press i / a for a simulator
 | App loads, then "Could not reach the API at http://…" | The message names the URL it tried. `curl` that URL from your computer: if it works there but not on the phone, it is the network, not the API |
 | `pnpm phone` picks the wrong address | `LAN_IP=192.168.x.x pnpm phone` |
 | Your edits do not show up | Known bind-mount limitation on macOS and Windows. Restart the `expo` container, or run Expo natively |
+| Metro exits at start-up with `TypeError: fetch failed` | Expo's CLI checks your dependency versions against `api.expo.dev` and gives up if it cannot reach it. `EXPO_OFFLINE=1 pnpm phone` skips that check |
 
 **No IP to configure.** The app derives the API address from the dev server your phone already
 connected to, so `pnpm stack:up` on the computer and Expo Go on the phone is the whole setup.

@@ -95,6 +95,10 @@ services:
       # `pnpm phone` detects it; setting it by hand works too.
       REACT_NATIVE_PACKAGER_HOSTNAME: ${LAN_IP:-}
       EXPO_NO_TELEMETRY: '1'
+      # Expo's CLI checks your dependency versions against api.expo.dev on every start, and it
+      # exits if that call fails — so a flaky connection, or none, stops Metro from starting at
+      # all. EXPO_OFFLINE=1 skips the check:  EXPO_OFFLINE=1 pnpm phone
+      EXPO_OFFLINE: ${EXPO_OFFLINE:-}
     ports: ['8081:8081']
     # Expo's CLI expects a terminal; without one it will not render the QR code.
     tty: true

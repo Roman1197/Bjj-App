@@ -26,8 +26,7 @@ apps/mobile/screenshots/bundle.js
 **/*.log
 .DS_Store
 
-# The API image has no use for the phone app, so a change to a mobile screen does not
-# invalidate the API's build cache. infra/ is deliberately NOT ignored: the Dockerfile lives
-# there, and excluding a Dockerfile's own directory is a needless edge case to court.
-apps/mobile
+# apps/mobile is NOT ignored: the Expo image builds from it. infra/ is not ignored either —
+# the Dockerfiles live there, and excluding a Dockerfile's own directory is a needless edge
+# case to court. node_modules above is what actually matters.
 docs

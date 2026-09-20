@@ -77,5 +77,34 @@ services:
     ports: ['3000:3000']
     restart: unless-stopped
 
+  # Metro, for loading the app onto a phone. Not in the default stack — it is heavier than the
+  # backend and unwanted when you run Expo natively, so it sits behind a profile:
+  #   pnpm phone      (detects your LAN IP and starts everything)
+  expo:
+    profiles: ['phone']
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.expo
+    image: bjj-expo
+    container_name: bjj-expo
+    depends_on:
+      api: { condition: service_started }
+    environment:
+      # The address Expo advertises to the phone. It MUST be the host's LAN IP — a phone
+      # cannot route to a container's address — so compose cannot work it out for itself.
+      # `pnpm phone` detects it; setting it by hand works too.
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${LAN_IP:-}
+      EXPO_NO_TELEMETRY: '1'
+    ports: ['8081:8081']
+    # Expo's CLI expects a terminal; without one it will not render the QR code.
+    tty: true
+    stdin_open: true
+    volumes:
+      # Source only, so edits reload. node_modules stays the container's own: the host's holds
+      # binaries built for the host's platform and would break this image.
+      - ../apps/mobile/app:/repo/apps/mobile/app
+      - ../apps/mobile/src:/repo/apps/mobile/src
+      - ../apps/mobile/app.json:/repo/apps/mobile/app.json
+
 volumes:
   bjj-pgdata:

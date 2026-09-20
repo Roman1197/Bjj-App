@@ -43,13 +43,26 @@ then starts the API. `pnpm stack:down` stops it; `pnpm stack:reset` also wipes t
 
 ### Then the app, on your phone
 
-The app runs through Expo Go on your phone — it is not part of the Docker stack, because a
-phone cannot reach a container by `localhost`.
+Two ways, both needing your phone on the same wifi.
+
+**Everything in Docker**, including the Metro dev server — nothing to install on your machine
+but Docker:
 
 ```bash
-pnpm install
-pnpm --filter @bjj/shared build
-pnpm --filter @bjj/mobile dev      # scan the QR with Expo Go, or press i / a for a simulator
+pnpm phone       # the stack + Metro, with your LAN address detected for you
+```
+
+Scan the QR with Expo Go. This is the least setup, but file watching across a bind mount is
+unreliable on macOS and Windows, so **hot reload may not pick up your edits** — restart the
+`expo` container when that happens.
+
+**Expo on your machine** (the backend still in Docker). More reliable for day-to-day work,
+because Metro watches your files directly:
+
+```bash
+pnpm stack:up                      # backend only
+pnpm install && pnpm --filter @bjj/shared build
+pnpm --filter @bjj/mobile dev      # scan the QR, or press i / a for a simulator
 ```
 
 **No IP to configure.** The app derives the API address from the dev server your phone already

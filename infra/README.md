@@ -28,6 +28,25 @@ The API publishes on `0.0.0.0:3000`, so any device on your wifi can reach it. Th
 this out for itself — it reuses the host the phone used to reach the Expo dev server — so
 there is no address to configure. The app runs through Expo Go on the phone, not in Docker.
 
+## Metro in Docker, for a phone
+
+`pnpm phone` adds an `expo` service (compose profile `phone`) that runs the dev server, so a
+phone can load the app without Node on the host.
+
+It needs one thing compose cannot work out: `REACT_NATIVE_PACKAGER_HOSTNAME`, the address Expo
+advertises to the phone. That must be the **host's** LAN IP — a phone cannot route to a
+container's address — so `scripts/dev-phone.mjs` detects it and passes it in. Docker's own
+bridge interfaces are skipped, since they look reachable from the host and are not from a
+phone. Override with `LAN_IP=192.168.x.x pnpm phone`.
+
+Only `app/`, `src/` and `app.json` are mounted. `node_modules` stays the container's own — the
+host's holds binaries built for the host's platform, and mounting them over the image's is the
+same mistake the `.dockerignore` exists to prevent.
+
+Caveat: Metro's file watching across a bind mount is unreliable on macOS and Windows, so hot
+reload may miss edits. Running Expo natively against the Dockerised backend avoids that, and
+is the better default for day-to-day work.
+
 ## Databases only
 
 ```bash

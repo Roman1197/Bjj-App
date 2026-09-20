@@ -18,6 +18,11 @@ services:
       POSTGRES_DB: bjj
     ports: ['5432:5432']
     volumes: ['bjj-pgdata:/var/lib/postgresql/data']
+    # Without this, a Docker restart (or a reboot) brings the API back on its own
+    # `unless-stopped` policy while the database stays down, and the API crash-loops on
+    # Prisma's P1001 until someone runs `up` again. depends_on does not help: the daemon
+    # restarts containers individually, and only `compose up` reads the dependency graph.
+    restart: unless-stopped
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U bjj']
       interval: 5s
@@ -29,6 +34,7 @@ services:
     container_name: bjj-redis
     command: ['redis-server', '--save', '', '--appendonly', 'no']
     ports: ['6379:6379']
+    restart: unless-stopped
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 5s

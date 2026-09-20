@@ -24,9 +24,9 @@ The seed is re-runnable, so `up` twice is safe. For a real deployment, run
 
 ### Reaching it from a phone
 
-The API publishes on `0.0.0.0:3000`, so any device on your wifi can reach it at
-`http://<your-computer's-LAN-IP>:3000/v1`. Put that in `apps/mobile/app.json` under
-`expo.extra.apiUrl`. The app itself runs through Expo Go on the phone, not in Docker.
+The API publishes on `0.0.0.0:3000`, so any device on your wifi can reach it. The app works
+this out for itself — it reuses the host the phone used to reach the Expo dev server — so
+there is no address to configure. The app runs through Expo Go on the phone, not in Docker.
 
 ## Databases only
 

@@ -16,6 +16,10 @@ await esbuild.build({
   jsx: 'automatic',
   loader: { '.js': 'jsx' },
   define: { 'process.env.NODE_ENV': '"development"', __DEV__: 'true', global: 'globalThis' },
+  // React Native and Metro both provide a `process` shim, and Metro inlines EXPO_PUBLIC_* at
+  // build time. A bare browser bundle has neither, so any process.env read throws. Shim it
+  // once rather than chasing each variable with a `define`.
+  banner: { js: 'globalThis.process ||= { env: {} }; globalThis.process.env ||= {};' },
   alias: {
     // One copy of React, or every hook throws "Invalid hook call".
     react: resolve(app, 'node_modules/react'),

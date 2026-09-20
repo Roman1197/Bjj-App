@@ -1,8 +1,16 @@
 import Constants from 'expo-constants';
 import type { AuthTokens } from '@bjj/shared';
 import { tokenStore, useSession } from '../auth/session';
+import { resolveBaseUrl } from './base-url';
 
-const BASE_URL = (Constants.expoConfig?.extra?.apiUrl as string) ?? 'http://localhost:3000/v1';
+const extra = Constants.expoConfig?.extra ?? {};
+
+const BASE_URL = resolveBaseUrl({
+  // EXPO_PUBLIC_* is inlined at build time, so this is how a real deployment points at its API.
+  explicit: process.env.EXPO_PUBLIC_API_URL ?? (extra.apiUrl as string | undefined),
+  hostUri: Constants.expoConfig?.hostUri,
+  apiPort: Number(extra.apiPort ?? 3000),
+});
 
 export class ApiError extends Error {
   constructor(
@@ -35,6 +43,11 @@ export class ApiError extends Error {
   get requiredTier(): 'PRO' | 'ELITE' | null {
     const tier = (this.body as { requiredTier?: string } | null)?.requiredTier;
     return tier === 'PRO' || tier === 'ELITE' ? tier : null;
+  }
+
+  /** True when the request never reached the server at all. */
+  get isUnreachable(): boolean {
+    return this.status === 0;
   }
 
   /** ISO date the content opens, when the refusal was about timing. */
@@ -80,6 +93,9 @@ async function refreshAccessToken(): Promise<string | null> {
   return inFlight;
 }
 
+/** The URL the app settled on, so a screen or a log can say where it is pointing. */
+export const apiBaseUrl = BASE_URL;
+
 export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown; retryOn401?: boolean } = {},
@@ -87,14 +103,25 @@ export async function api<T>(
   const { method = 'GET', body, retryOn401 = true } = options;
   const { accessToken } = await tokenStore.read();
 
-  const response = await fetch(`${BASE_URL}${path}`, {
-    method,
-    headers: {
-      ...(body ? { 'content-type': 'application/json' } : {}),
-      ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
-    },
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      method,
+      headers: {
+        ...(body ? { 'content-type': 'application/json' } : {}),
+        ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+  } catch (cause) {
+    // fetch fails with a bare "Network request failed" on a phone, which says nothing about
+    // the two things that are actually wrong 99% of the time.
+    throw new ApiError(
+      0,
+      { code: 'NETWORK_UNREACHABLE', cause: String(cause) },
+      `Could not reach the API at ${BASE_URL}. Check it is running, and that this device is on the same network as the computer running it.`,
+    );
+  }
 
   if (response.status === 401 && retryOn401) {
     const fresh = await refreshAccessToken();

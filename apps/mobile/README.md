@@ -9,8 +9,10 @@ pnpm --filter @bjj/shared build     # the app imports types from here
 pnpm --filter @bjj/mobile dev       # then press i / a, or scan with Expo Go
 ```
 
-Point the app at your API in `app.json` → `expo.extra.apiUrl`
-(use your machine's LAN IP, not `localhost`, when running on a physical phone).
+The API address resolves itself: in development the app reuses the host your phone used to
+reach the Expo dev server (`Constants.expoConfig.hostUri`) with the API's port, so there is no
+LAN IP to paste anywhere. `EXPO_PUBLIC_API_URL` overrides it for staging or production, and
+`expo.extra.apiPort` changes the port. See `src/api/base-url.ts`.
 
 ## What's here
 

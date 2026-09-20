@@ -52,10 +52,19 @@ pnpm --filter @bjj/shared build
 pnpm --filter @bjj/mobile dev      # scan the QR with Expo Go, or press i / a for a simulator
 ```
 
-**Point the app at your computer.** In `apps/mobile/app.json` set `expo.extra.apiUrl` to your
-computer's LAN address — `http://192.168.x.x:3000/v1`. On the phone, `localhost` is the phone.
-Find the address with `ipconfig getifaddr en0` (macOS) or `hostname -I` (Linux). Both devices
-must be on the same wifi.
+**No IP to configure.** The app derives the API address from the dev server your phone already
+connected to, so `pnpm stack:up` on the computer and Expo Go on the phone is the whole setup.
+Both devices do need to be on the same wifi.
+
+Override it when you need to — a staging API, or the API on a different port:
+
+```bash
+EXPO_PUBLIC_API_URL=https://api.example.com/v1 pnpm --filter @bjj/mobile dev
+```
+
+If the app says it cannot reach the API, the message names the exact URL it tried — usually
+either the stack is not running or the phone is on a different network (guest wifi is the
+common culprit).
 
 ### Without Docker
 

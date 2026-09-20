@@ -11,16 +11,27 @@
       "bundleIdentifier": "app.bjjdrills.mobile",
       "supportsTablet": true,
       "usesAppleSignIn": true,
-      "config": { "usesNonExemptEncryption": false }
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "app.bjjdrills.mobile",
-      "adaptiveIcon": { "backgroundColor": "#0B0B0F" }
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0B0F"
+      }
     },
-    "plugins": ["expo-router", "expo-secure-store", "expo-apple-authentication", "expo-video"],
-    "experiments": { "typedRoutes": true },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-apple-authentication",
+      "expo-video"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
     "extra": {
-      "apiUrl": "http://localhost:3000/v1",
+      "apiPort": 3000,
       "revenueCatIosKey": "",
       "revenueCatAndroidKey": ""
     }

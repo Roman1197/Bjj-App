@@ -17,16 +17,16 @@ docs              architecture, data model, monetization, security, roadmap, ADR
 
 ## Read this first
 
-| Document | What it answers |
-|---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The stack, the topology, and why each piece was chosen |
-| [docs/MONETIZATION.md](docs/MONETIZATION.md) | Tiers, early-access mechanics, store rules, RevenueCat wiring |
-| [docs/DATA-MODEL.md](docs/DATA-MODEL.md) | Why the tables look like they do |
-| [docs/API.md](docs/API.md) | Every endpoint |
-| [docs/SECURITY.md](docs/SECURITY.md) | Auth, rate limits, webhooks, GDPR, kids' classes |
-| [docs/VIDEO-PIPELINE.md](docs/VIDEO-PIPELINE.md) | Upload, signed playback, cost control |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | What to build in what order, and what to skip |
-| [docs/adr/](docs/adr/) | The four decisions that shape everything else |
+| Document                                         | What it answers                                               |
+| ------------------------------------------------ | ------------------------------------------------------------- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)     | The stack, the topology, and why each piece was chosen        |
+| [docs/MONETIZATION.md](docs/MONETIZATION.md)     | Tiers, early-access mechanics, store rules, RevenueCat wiring |
+| [docs/DATA-MODEL.md](docs/DATA-MODEL.md)         | Why the tables look like they do                              |
+| [docs/API.md](docs/API.md)                       | Every endpoint                                                |
+| [docs/SECURITY.md](docs/SECURITY.md)             | Auth, rate limits, webhooks, GDPR, kids' classes              |
+| [docs/VIDEO-PIPELINE.md](docs/VIDEO-PIPELINE.md) | Upload, signed playback, cost control                         |
+| [docs/ROADMAP.md](docs/ROADMAP.md)               | What to build in what order, and what to skip                 |
+| [docs/adr/](docs/adr/)                           | The four decisions that shape everything else                 |
 
 ## Quick start
 
@@ -78,6 +78,20 @@ Scan the QR with Expo Go. This is the least setup, but file watching across a bi
 unreliable on macOS and Windows, so **hot reload may not pick up your edits** — restart the
 `expo` container when that happens.
 
+It prints the address it chose, the runners-up it rejected, and a health URL to try from the
+phone's browser before you scan anything:
+
+```
+  Serving to your phone on 192.168.1.42  (interface: Wi-Fi)
+  API    http://192.168.1.42:3000/v1
+  Metro  exp://192.168.1.42:8081   <- scan the QR with Expo Go
+  Test it from the phone's browser first:  http://192.168.1.42:3000/v1/health
+```
+
+If that health URL returns `{"status":"ok",...}` on the phone, the network is fine and
+anything still broken is Expo's end. If it hangs, stop and fix the network first — on Windows
+that is almost always the firewall (below).
+
 **Expo on your machine** (the backend still in Docker). More reliable for day-to-day work,
 because Metro watches your files directly:
 
@@ -87,16 +101,43 @@ pnpm install && pnpm --filter @bjj/shared build
 pnpm --filter @bjj/mobile dev      # scan the QR, or press i / a for a simulator
 ```
 
+### On Windows, do these two things first
+
+**Run it from PowerShell, not from WSL.** WSL2 sits behind its own NAT, so the address found
+in there is one only Windows can reach — never the phone. `pnpm phone` warns when it detects
+WSL, but the fix is to run it from PowerShell, where Docker Desktop publishes the ports to the
+Windows host. (Windows 11 mirrored networking mode is the exception.)
+
+**Open the firewall.** Windows silently drops inbound 3000 and 8081, which looks exactly like
+"phone on the wrong network". In PowerShell _as Administrator_, once:
+
+```powershell
+New-NetFirewallRule -DisplayName "BJJ API 3000"   -Direction Inbound -LocalPort 3000 -Protocol TCP -Action Allow -Profile Private
+New-NetFirewallRule -DisplayName "BJJ Metro 8081" -Direction Inbound -LocalPort 8081 -Protocol TCP -Action Allow -Profile Private
+```
+
+Those rules apply to the `Private` profile, so your wifi has to be classified as private:
+
+```powershell
+Get-NetConnectionProfile                                                  # NetworkCategory?
+Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private # if it says Public
+```
+
+PowerShell has no `VAR=value command` syntax, so the environment overrides in this README are
+written `$env:LAN_IP="192.168.1.42"; pnpm phone` there.
+
 ### If the phone will not load it
 
-| What you see | Usually |
-|---|---|
-| Expo Go says the project needs a different SDK | Update Expo Go from the store — this app is on SDK 54 |
-| QR scans, then "could not connect to the development server" | Phone on a different network. Guest wifi and band-splitting APs are the usual culprits; some routers also block client-to-client traffic |
-| App loads, then "Could not reach the API at http://…" | The message names the URL it tried. `curl` that URL from your computer: if it works there but not on the phone, it is the network, not the API |
-| `pnpm phone` picks the wrong address | `LAN_IP=192.168.x.x pnpm phone` |
-| Your edits do not show up | Known bind-mount limitation on macOS and Windows. Restart the `expo` container, or run Expo natively |
-| Metro exits at start-up with `TypeError: fetch failed` | Expo's CLI checks your dependency versions against `api.expo.dev` and gives up if it cannot reach it. `EXPO_OFFLINE=1 pnpm phone` skips that check |
+| What you see                                                               | Usually                                                                                                                                                                                        |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Expo Go says the project needs a different SDK                             | Update Expo Go from the store — this app is on SDK 54                                                                                                                                          |
+| QR scans, then "could not connect to the development server"               | On Windows, the firewall — see above. Otherwise the phone is on a different network: guest wifi and band-splitting APs are the usual culprits, and some routers block client-to-client traffic |
+| App loads, then "Could not reach the API at http://…"                      | The message names the URL it tried. `curl` that URL from your computer: if it works there but not on the phone, it is the network, not the API                                                 |
+| `pnpm phone` picks the wrong address                                       | It prints the runners-up it found; pick one with `LAN_IP=192.168.x.x pnpm phone` (PowerShell: `$env:LAN_IP="192.168.x.x"; pnpm phone`)                                                         |
+| The address it picked is `192.168.56.x` or similar, and nothing reaches it | A VirtualBox or VMware host-only adapter. Those are filtered now, so update your checkout; set `LAN_IP` if one still slips through                                                             |
+| Run from WSL and the phone cannot reach anything                           | WSL2's NAT. Run `pnpm phone` from PowerShell instead                                                                                                                                           |
+| Your edits do not show up                                                  | Known bind-mount limitation on macOS and Windows. Restart the `expo` container, or run Expo natively                                                                                           |
+| Metro exits at start-up with `TypeError: fetch failed`                     | Expo's CLI checks your dependency versions against `api.expo.dev` and gives up if it cannot reach it. `EXPO_OFFLINE=1 pnpm phone` skips that check                                             |
 
 **No IP to configure.** The app derives the API address from the dev server your phone already
 connected to, so `pnpm stack:up` on the computer and Expo Go on the phone is the whole setup.

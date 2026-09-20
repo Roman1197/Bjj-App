@@ -1,0 +1,33 @@
+# Everything here is sent to the Docker daemon before the build starts, and anything not
+# excluded can also be COPYd over files the image installed for itself.
+#
+# node_modules is the important one. It is ~950MB, and it holds platform-specific binaries
+# (Prisma's query engine, argon2, esbuild). Copying a macOS or Windows host's modules into a
+# Linux image overwrites the ones installed inside it, and the API then dies on a binary it
+# cannot execute. The image installs its own dependencies; never ship the host's.
+**/node_modules
+.git
+.gitignore
+
+# Build output — the image builds its own.
+**/dist
+**/build
+.turbo
+**/.turbo
+
+# Local-only and generated
+**/.env
+**/.env.*
+!**/.env.example
+**/.expo
+apps/mobile/screenshots/shots*
+apps/mobile/screenshots/bundle.js
+**/coverage
+**/*.log
+.DS_Store
+
+# The API image has no use for the phone app, so a change to a mobile screen does not
+# invalidate the API's build cache. infra/ is deliberately NOT ignored: the Dockerfile lives
+# there, and excluding a Dockerfile's own directory is a needless edge case to court.
+apps/mobile
+docs

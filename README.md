@@ -65,6 +65,16 @@ pnpm install && pnpm --filter @bjj/shared build
 pnpm --filter @bjj/mobile dev      # scan the QR, or press i / a for a simulator
 ```
 
+### If the phone will not load it
+
+| What you see | Usually |
+|---|---|
+| Expo Go says the project needs a different SDK | Update Expo Go from the store — this app is on SDK 54 |
+| QR scans, then "could not connect to the development server" | Phone on a different network. Guest wifi and band-splitting APs are the usual culprits; some routers also block client-to-client traffic |
+| App loads, then "Could not reach the API at http://…" | The message names the URL it tried. `curl` that URL from your computer: if it works there but not on the phone, it is the network, not the API |
+| `pnpm phone` picks the wrong address | `LAN_IP=192.168.x.x pnpm phone` |
+| Your edits do not show up | Known bind-mount limitation on macOS and Windows. Restart the `expo` container, or run Expo natively |
+
 **No IP to configure.** The app derives the API address from the dev server your phone already
 connected to, so `pnpm stack:up` on the computer and Expo Go on the phone is the whole setup.
 Both devices do need to be on the same wifi.

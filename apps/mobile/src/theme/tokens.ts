@@ -12,4 +12,11 @@ export const colors = {
 } as const;
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
+
+/**
+ * Minimum size for anything tappable. Apple asks for 44pt, Material for 48dp; 44 is the floor.
+ * Rendering the screens showed segmented controls and the assignment "Done" button at 31px —
+ * fine with a mouse, a miss with a thumb on a gym floor.
+ */
+export const TAP_TARGET = 44;
 export const radius = { sm: 8, md: 12, lg: 20 } as const;

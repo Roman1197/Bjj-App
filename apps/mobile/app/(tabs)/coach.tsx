@@ -16,7 +16,7 @@ import { useCoachAcademies } from '../../src/auth/session';
 import { EmptyState } from '../../src/components/EmptyState';
 import { RosterRow } from '../../src/components/RosterRow';
 import { Segmented } from '../../src/components/Segmented';
-import { colors, radius, spacing } from '../../src/theme/tokens';
+import { colors, radius, spacing, TAP_TARGET } from '../../src/theme/tokens';
 
 /**
  * Coach home. Answers the three questions a coach actually has when they open the app:
@@ -133,14 +133,15 @@ function CoachDashboard({
         />
       </View>
 
+      {/* Taking the register is the most frequent coach action, so it leads on its own row —
+          three across left "Take attendance" touching its edges at 390px and clipping below. */}
+      <Pressable
+        style={[styles.action, styles.actionPrimary]}
+        onPress={() => router.push(`/coach/attendance/${academyId}`)}
+      >
+        <Text style={styles.actionPrimaryText}>Take attendance</Text>
+      </Pressable>
       <View style={styles.actionRow}>
-        {/* Taking the register is the most frequent coach action, so it leads. */}
-        <Pressable
-          style={[styles.action, styles.actionPrimary]}
-          onPress={() => router.push(`/coach/attendance/${academyId}`)}
-        >
-          <Text style={styles.actionPrimaryText}>Take attendance</Text>
-        </Pressable>
         <Pressable
           style={styles.action}
           onPress={() => router.push(`/coach/assign?academyId=${academyId}`)}
@@ -234,8 +235,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
+    minHeight: TAP_TARGET,
     paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   actionPrimary: { backgroundColor: colors.accent, borderColor: colors.accent },
   actionText: { color: colors.text, fontWeight: '600' },

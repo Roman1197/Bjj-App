@@ -183,7 +183,7 @@ export default function RegisterScreen() {
           disabled={pending.length === 0 || mark.isPending}
           onPress={() => save(pending)}
         >
-          <Text style={styles.saveText}>
+          <Text style={[styles.saveText, (pending.length === 0 || mark.isPending) && styles.saveTextDisabled]}>
             {mark.isPending
               ? 'Saving…'
               : pending.length === 0
@@ -265,6 +265,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     alignItems: 'center',
   },
-  saveDisabled: { opacity: 0.4 },
+  // Grey, not a dimmed red: a disabled button should not read as a live primary action.
+  saveDisabled: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  saveTextDisabled: { color: colors.textMuted },
   saveText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });

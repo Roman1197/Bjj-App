@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { AthleteAssignment } from '@bjj/shared';
 import { dueLabel } from '../lib/time';
-import { colors, radius, spacing } from '../theme/tokens';
+import { colors, radius, spacing, TAP_TARGET } from '../theme/tokens';
 
 interface Props {
   assignment: AthleteAssignment;
@@ -76,8 +76,11 @@ const styles = StyleSheet.create({
   doneButton: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: radius.sm,
+    minHeight: TAP_TARGET,
+    minWidth: 64,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   doneButtonBusy: { opacity: 0.5 },
   doneText: { color: colors.success, fontWeight: '700', fontSize: 13 },

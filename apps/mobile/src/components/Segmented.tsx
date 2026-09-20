@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../theme/tokens';
+import { colors, radius, spacing, TAP_TARGET } from '../theme/tokens';
 
 interface Props<T extends string> {
   options: ReadonlyArray<{ value: T; label: string }>;
@@ -40,9 +40,12 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
+    minHeight: TAP_TARGET,
     paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xs,
     borderRadius: radius.sm,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   segmentActive: { backgroundColor: colors.surfaceAlt },
   label: { color: colors.textMuted, fontSize: 13, fontWeight: '600' },

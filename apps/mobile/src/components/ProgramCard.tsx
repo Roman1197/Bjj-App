@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ProgramListItem } from '@bjj/shared';
 import { colors, radius, spacing } from '../theme/tokens';
 import { LockBadge } from './LockBadge';
+import { MediaPlaceholder } from './MediaPlaceholder';
 
 interface Props {
   program: ProgramListItem;
@@ -9,13 +11,19 @@ interface Props {
 }
 
 export function ProgramCard({ program, onPress }: Props) {
+  const [imageFailed, setImageFailed] = useState(false);
+
   return (
     <Pressable style={styles.card} onPress={onPress} accessibilityRole="button">
       <View style={styles.coverWrap}>
-        {program.coverUrl ? (
-          <Image source={{ uri: program.coverUrl }} style={styles.cover} />
+        {program.coverUrl && !imageFailed ? (
+          <Image
+            source={{ uri: program.coverUrl }}
+            style={styles.cover}
+            onError={() => setImageFailed(true)}
+          />
         ) : (
-          <View style={[styles.cover, styles.coverEmpty]} />
+          <MediaPlaceholder label={`${program.moduleCount} module${program.moduleCount === 1 ? '' : 's'}`} />
         )}
         {!program.isUnlocked && (
           <View style={styles.badgeOverlay}>
@@ -58,7 +66,6 @@ const styles = StyleSheet.create({
   },
   coverWrap: { position: 'relative' },
   cover: { width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.surfaceAlt },
-  coverEmpty: { borderBottomWidth: 1, borderBottomColor: colors.border },
   badgeOverlay: { position: 'absolute', top: spacing.sm, right: spacing.sm },
   body: { padding: spacing.md },
   title: { color: colors.text, fontSize: 16, fontWeight: '700' },

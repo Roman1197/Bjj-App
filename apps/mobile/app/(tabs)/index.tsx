@@ -7,7 +7,7 @@ import { EmptyState } from '../../src/components/EmptyState';
 import { ProgramCard } from '../../src/components/ProgramCard';
 import { Segmented } from '../../src/components/Segmented';
 import { TechniqueCard } from '../../src/components/TechniqueCard';
-import { colors, radius, spacing } from '../../src/theme/tokens';
+import { colors, radius, spacing, TAP_TARGET } from '../../src/theme/tokens';
 
 const FILTERS: Array<{ label: string; type?: TechniqueType }> = [
   { label: 'All' },
@@ -56,6 +56,9 @@ function TechniqueList() {
         data={FILTERS}
         keyExtractor={(f) => f.label}
         showsHorizontalScrollIndicator={false}
+        // Without flexGrow:0 a horizontal list inside a flex column is squeezed to a sliver
+        // and the vertical list below draws over it — which is exactly what happened.
+        style={styles.chipList}
         contentContainerStyle={styles.chipRow}
         renderItem={({ item, index }) => (
           <Pressable
@@ -122,10 +125,17 @@ function ProgramList() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   modeRow: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
-  chipRow: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: spacing.sm },
-  chip: {
+  chipList: { flexGrow: 0, flexShrink: 0 },
+  chipRow: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+    gap: spacing.sm,
+    alignItems: 'center',
+  },
+  chip: {
+    minHeight: TAP_TARGET,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,

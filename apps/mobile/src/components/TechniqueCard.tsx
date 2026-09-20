@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TechniqueListItem } from '@bjj/shared';
 import { colors, radius, spacing } from '../theme/tokens';
 import { LockBadge } from './LockBadge';
+import { MediaPlaceholder } from './MediaPlaceholder';
 
 interface Props {
   technique: TechniqueListItem;
@@ -9,15 +11,21 @@ interface Props {
 }
 
 export function TechniqueCard({ technique, onPress }: Props) {
+  // A thumbnail that fails to load (flaky gym wifi, a CDN hiccup) must not leave a blank hole.
+  const [imageFailed, setImageFailed] = useState(false);
   const minutes = technique.durationSeconds ? Math.round(technique.durationSeconds / 60) : null;
 
   return (
     <Pressable style={styles.card} onPress={onPress} accessibilityRole="button">
       <View style={styles.thumbWrap}>
-        {technique.thumbnailUrl ? (
-          <Image source={{ uri: technique.thumbnailUrl }} style={styles.thumb} />
+        {technique.thumbnailUrl && !imageFailed ? (
+          <Image
+            source={{ uri: technique.thumbnailUrl }}
+            style={styles.thumb}
+            onError={() => setImageFailed(true)}
+          />
         ) : (
-          <View style={[styles.thumb, styles.thumbEmpty]} />
+          <MediaPlaceholder label={technique.type.replace('_', ' ')} />
         )}
         {!technique.isPlayable && (
           <View style={styles.badgeOverlay}>
@@ -51,7 +59,6 @@ const styles = StyleSheet.create({
   },
   thumbWrap: { position: 'relative' },
   thumb: { width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.surfaceAlt },
-  thumbEmpty: { borderBottomWidth: 1, borderBottomColor: colors.border },
   badgeOverlay: { position: 'absolute', top: spacing.sm, right: spacing.sm },
   body: { padding: spacing.md },
   title: { color: colors.text, fontSize: 16, fontWeight: '600' },

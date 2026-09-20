@@ -75,7 +75,11 @@ export default function CreateAcademyScreen() {
         disabled={!canSubmit}
         onPress={() => void submit()}
       >
-        <Text style={styles.submitText}>{busy ? 'Creating…' : 'Create academy'}</Text>
+        <Text style={[styles.submitText, !canSubmit && styles.submitTextDisabled]}>
+"
+        "          {busy ? 'Creating…' : 'Create academy'}
+"
+        "        </Text>
       </Pressable>
     </ScrollView>
   );
@@ -123,6 +127,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.xl,
   },
-  submitDisabled: { opacity: 0.4 },
+  submitDisabled: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  submitTextDisabled: { color: colors.textMuted },
   submitText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });

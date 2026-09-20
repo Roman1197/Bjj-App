@@ -241,7 +241,7 @@ export default function AssignScreen() {
           disabled={!canSubmit}
           onPress={submit}
         >
-          <Text style={styles.submitText}>
+          <Text style={[styles.submitText, !canSubmit && styles.submitTextDisabled]}>
             {createAssignment.isPending ? 'Assigning…' : 'Assign'}
           </Text>
         </Pressable>
@@ -318,6 +318,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     alignItems: 'center',
   },
-  submitDisabled: { opacity: 0.4 },
+  submitDisabled: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  submitTextDisabled: { color: colors.textMuted },
   submitText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });

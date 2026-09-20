@@ -10,3 +10,7 @@ coverage/
 .expo/
 .DS_Store
 apps/api/generated/
+
+# Screenshot output from screenshots/shoot.mjs
+apps/mobile/screenshots/shots*/
+apps/mobile/screenshots/bundle.js

@@ -63,10 +63,9 @@ export default function ProgramScreen() {
         <RefreshControl refreshing={isFetching} onRefresh={refetch} tintColor={colors.accent} />
       }
     >
-      {program.coverUrl ? (
+      {/* A program with no cover leads with its title instead of an empty band. */}
+      {program.coverUrl !== null && (
         <Image source={{ uri: program.coverUrl }} style={styles.cover} />
-      ) : (
-        <View style={[styles.cover, styles.coverEmpty]} />
       )}
 
       <View style={styles.body}>
@@ -241,7 +240,6 @@ const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xl },
   loader: { marginTop: spacing.xl },
   cover: { width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.surfaceAlt },
-  coverEmpty: { borderBottomWidth: 1, borderBottomColor: colors.border },
   body: { padding: spacing.md },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   title: { color: colors.text, fontSize: 24, fontWeight: '800', flexShrink: 1 },

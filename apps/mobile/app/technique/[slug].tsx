@@ -27,10 +27,9 @@ export default function TechniqueScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {source ? (
+      {/* No source at all: show nothing rather than a blank 16:9 box pushing the title down. */}
+      {source !== null && (
         <VideoView style={styles.video} player={player} allowsFullscreen nativeControls />
-      ) : (
-        <View style={[styles.video, styles.videoEmpty]} />
       )}
 
       <View style={styles.header}>
@@ -106,7 +105,6 @@ const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xl },
   loader: { marginTop: spacing.xl },
   video: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#000' },
-  videoEmpty: { backgroundColor: colors.surfaceAlt },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

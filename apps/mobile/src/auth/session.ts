@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import { deleteItem, getItem, setItem } from './secure-store';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import type { AuthTokens, MeResponse } from '@bjj/shared';
@@ -8,27 +8,25 @@ const REFRESH_KEY = 'bjj.refreshToken';
 
 /**
  * Tokens live in the Keychain / Android Keystore via expo-secure-store — never in
- * AsyncStorage, which is plain unencrypted files on disk.
+ * AsyncStorage, which is plain unencrypted files on disk. The web build substitutes a
+ * localStorage-backed module; see secure-store.web.ts for why that is weaker.
  */
 export const tokenStore = {
   async read(): Promise<{ accessToken: string | null; refreshToken: string | null }> {
     const [accessToken, refreshToken] = await Promise.all([
-      SecureStore.getItemAsync(ACCESS_KEY),
-      SecureStore.getItemAsync(REFRESH_KEY),
+      getItem(ACCESS_KEY),
+      getItem(REFRESH_KEY),
     ]);
     return { accessToken, refreshToken };
   },
   async write(tokens: AuthTokens): Promise<void> {
     await Promise.all([
-      SecureStore.setItemAsync(ACCESS_KEY, tokens.accessToken),
-      SecureStore.setItemAsync(REFRESH_KEY, tokens.refreshToken),
+      setItem(ACCESS_KEY, tokens.accessToken),
+      setItem(REFRESH_KEY, tokens.refreshToken),
     ]);
   },
   async clear(): Promise<void> {
-    await Promise.all([
-      SecureStore.deleteItemAsync(ACCESS_KEY),
-      SecureStore.deleteItemAsync(REFRESH_KEY),
-    ]);
+    await Promise.all([deleteItem(ACCESS_KEY), deleteItem(REFRESH_KEY)]);
   },
 };
 

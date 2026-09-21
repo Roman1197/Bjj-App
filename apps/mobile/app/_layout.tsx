@@ -53,6 +53,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="paywall" options={{ presentation: 'modal', title: 'Go Pro' }} />
         <Stack.Screen name="(auth)/sign-in" options={{ title: 'Sign in' }} />
+        <Stack.Screen name="technique/[slug]" options={{ title: 'Technique' }} />
         <Stack.Screen name="programs/[slug]/index" options={{ title: 'Program' }} />
         <Stack.Screen name="programs/[slug]/lesson/[lessonId]" options={{ title: 'Lesson' }} />
         <Stack.Screen name="coach/roster/[academyId]" options={{ title: 'Roster' }} />

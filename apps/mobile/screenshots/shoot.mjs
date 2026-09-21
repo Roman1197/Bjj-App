@@ -21,8 +21,7 @@ const PASSWORD = process.env.PASSWORD ?? 'drill1000reps';
 const PORT = Number(process.env.PORT ?? 4100);
 const OUT = resolve(here, process.env.OUT ?? 'shots');
 const WIDTH = Number(process.env.WIDTH ?? 390);
-const CHROME =
-  process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+const CHROME = process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 /** 44pt is Apple's minimum; Material asks 48dp. Anything smaller is a miss with a thumb. */
 const MIN_TAP = 44;
@@ -125,7 +124,10 @@ function auditPage(minTap) {
       }
     }
     if (!inScroller && rect.right > window.innerWidth + 1) {
-      out.clipped.push({ text: (el.textContent ?? '').trim().slice(0, 30), right: Math.round(rect.right) });
+      out.clipped.push({
+        text: (el.textContent ?? '').trim().slice(0, 30),
+        right: Math.round(rect.right),
+      });
     }
   }
   return out;
@@ -134,7 +136,39 @@ function auditPage(minTap) {
 const f = await fixtures();
 mkdirSync(OUT, { recursive: true });
 
+/**
+ * Same-origin proxy to the API. The page is served from this origin, so a direct fetch to the
+ * API's port is cross-origin — and the API sends no CORS headers (by design: a native app has
+ * no origin and needs none). Without this every request fails, each screen renders its empty
+ * state, and the audit calls it clean because an empty state has nothing to flag.
+ */
+async function proxyApi(req, res) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const headers = {};
+  if (req.headers.authorization) headers.authorization = req.headers.authorization;
+  if (req.headers['content-type']) headers['content-type'] = req.headers['content-type'];
+
+  const upstream = await fetch(API.replace(/\/v1$/, '') + req.url, {
+    method: req.method,
+    headers,
+    body: req.method === 'GET' || req.method === 'HEAD' ? undefined : Buffer.concat(chunks),
+  });
+  const body = Buffer.from(await upstream.arrayBuffer());
+  res.statusCode = upstream.status;
+  res.setHeader('content-type', upstream.headers.get('content-type') ?? 'application/json');
+  res.end(body);
+}
+
 const server = createServer((req, res) => {
+  if (req.url.startsWith('/v1/')) {
+    proxyApi(req, res).catch((error) => {
+      res.statusCode = 502;
+      res.end(String(error));
+    });
+    return;
+  }
+
   const file = req.url === '/' ? 'index.html' : req.url.slice(1).split('?')[0];
   try {
     const body = readFileSync(join(here, file));
@@ -168,7 +202,14 @@ for (const [name, params] of screensFor(f)) {
         __TOKENS: { 'bjj.accessToken': init.token, 'bjj.refreshToken': init.refresh },
       });
     },
-    { screen: name, params, api: API, token: f.token, refresh: f.refresh },
+    // Same-origin, via the proxy above — not API directly, which the browser blocks.
+    {
+      screen: name,
+      params,
+      api: `http://127.0.0.1:${PORT}/v1`,
+      token: f.token,
+      refresh: f.refresh,
+    },
   );
 
   await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'networkidle' });
@@ -180,7 +221,8 @@ for (const [name, params] of screensFor(f)) {
 
   const flags = [];
   if (audit.overflowX) flags.push(`H-SCROLL ${audit.scrollWidth}px`);
-  if (audit.smallTargets.length) flags.push(`${audit.smallTargets.length} tap targets < ${MIN_TAP}px`);
+  if (audit.smallTargets.length)
+    flags.push(`${audit.smallTargets.length} tap targets < ${MIN_TAP}px`);
   if (audit.clipped.length) flags.push(`${audit.clipped.length} clipped`);
   if (problems.length) flags.push(`${problems.length} errors`);
   if (flags.length) failures += 1;
@@ -194,5 +236,7 @@ for (const [name, params] of screensFor(f)) {
 await browser.close();
 server.close();
 
-console.log(`\n${OUT} · ${WIDTH}px · ${failures === 0 ? 'all clean' : `${failures} screens flagged`}`);
+console.log(
+  `\n${OUT} · ${WIDTH}px · ${failures === 0 ? 'all clean' : `${failures} screens flagged`}`,
+);
 process.exit(failures === 0 ? 0 : 1);

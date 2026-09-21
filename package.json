@@ -18,6 +18,7 @@
     "stack:down": "docker compose -f infra/docker-compose.yml down",
     "stack:reset": "docker compose -f infra/docker-compose.yml down -v",
     "phone": "node scripts/dev-phone.mjs",
+    "web:phone": "node scripts/web-phone.mjs",
     "smoke": "node scripts/smoke.mjs",
     "doctor": "node scripts/doctor.mjs"
   },

@@ -10,6 +10,7 @@ diff and the belt's shape is visible from the directory listing.
 | Batch                                | Techniques | File                                                                   |
 | ------------------------------------ | ---------- | ---------------------------------------------------------------------- |
 | White Belt 01 — Escapes and Defenses | 20         | [white-belt-01-escapes-defenses.md](white-belt-01-escapes-defenses.md) |
+| White Belt 02 — Guards and Sweeps    | 20         | [white-belt-02-guards-sweeps.md](white-belt-02-guards-sweeps.md)       |
 
 ## Record format
 

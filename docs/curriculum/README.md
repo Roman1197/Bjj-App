@@ -12,6 +12,7 @@ diff and the belt's shape is visible from the directory listing.
 | White Belt 01 — Escapes and Defenses    | 20         | [white-belt-01-escapes-defenses.md](white-belt-01-escapes-defenses.md)       |
 | White Belt 02 — Guards and Sweeps       | 20         | [white-belt-02-guards-sweeps.md](white-belt-02-guards-sweeps.md)             |
 | White Belt 03 — Passing and Top Control | 20         | [white-belt-03-passing-top-control.md](white-belt-03-passing-top-control.md) |
+| White Belt 04 — Submissions             | 20         | [white-belt-04-submissions.md](white-belt-04-submissions.md)                 |
 
 ## Record format
 
@@ -60,20 +61,26 @@ migration, worth doing before the catalog grows past the point where re-typing r
 its nearest parent. The same will come up for other pins as the curriculum grows — if several
 accumulate, add them to the `Position` seed rather than flattening them all into `side-control`.
 
-**Some techniques already exist in the seed.** Three of the seed's six demonstration
+**Some techniques already exist in the seed.** Five of the seed's six demonstration
 techniques reappear in the curriculum. Each keeps its seeded slug, so an import updates the
-existing row instead of adding a near-identical twin:
+existing row instead of adding a near-identical twin. Two of them disagree with the seed:
 
-| Slug                        | Batch | Conflict                                                                               |
-| --------------------------- | ----- | -------------------------------------------------------------------------------------- |
-| `back-escape-shoulder-walk` | 01    | None                                                                                   |
-| `scissor-sweep`             | 02    | None                                                                                   |
-| `knee-cut-pass`             | 03    | The seed has `INTERMEDIATE` and `PRO`; batch 03 teaches it as a white belt fundamental |
+| Slug                               | Batch | Seed                  | Curriculum             |
+| ---------------------------------- | ----- | --------------------- | ---------------------- |
+| `back-escape-shoulder-walk`        | 01    | `INTERMEDIATE`, `PRO` | White belt fundamental |
+| `scissor-sweep`                    | 02    | `FUNDAMENTAL`, `FREE` | Same                   |
+| `knee-cut-pass`                    | 03    | `INTERMEDIATE`, `PRO` | White belt fundamental |
+| `armbar-from-closed-guard`         | 04    | `FUNDAMENTAL`, `FREE` | Same                   |
+| `triangle-choke-from-closed-guard` | 04    | `FUNDAMENTAL`, `FREE` | Same                   |
 
-An import that overwrites fields would silently demote `knee-cut-pass` out of the paid tier,
-so the import needs a rule for records that overlap the seed: either keep the seed's level,
-tier and key details, or have someone decide per record. Check each new batch's slugs against
-`TECHNIQUES` in the seed before importing it.
+An import that overwrites fields would silently take the shoulder walk and the knee cut out of
+the paid tier. So the import needs a rule for records that overlap the seed: either keep the
+seed's level, tier and key details, or have someone decide per record. Check each new batch's
+slugs against `TECHNIQUES` in the seed before importing it, and compare level and tier too,
+not only the slug.
+
+The sixth, `heel-hook-from-ashi-garami`, is `ADVANCED` and illegal for white belts under IBJJF
+rules, so no white belt batch will include it.
 
 ## Status
 

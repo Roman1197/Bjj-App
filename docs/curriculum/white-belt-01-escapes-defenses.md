@@ -160,6 +160,9 @@ All 20 are `type: ESCAPE`, `level: FUNDAMENTAL`, `ruleset: BOTH`.
 
 - **Position:** Back control, defending — `back-control`
 - **Slug:** `back-escape-shoulder-walk` — already in the seed; this record updates it rather than adding a second
+- **Already in the seed, with different values.** The seed has this as `level: INTERMEDIATE`,
+  `accessTier: PRO`. This batch teaches it as a white belt fundamental. Importing this record as
+  written would demote paid content, so decide the level and tier before importing it.
 - **Steps:**
   1. With the choking arm controlled, drop your shoulders toward the mat on the **choking-arm side**.
   2. Walk your shoulders down and across, pinning their arm under your bodyweight.

@@ -26,6 +26,7 @@ docs              architecture, data model, monetization, security, roadmap, ADR
 | [docs/SECURITY.md](docs/SECURITY.md) | Auth, rate limits, webhooks, GDPR, kids' classes |
 | [docs/VIDEO-PIPELINE.md](docs/VIDEO-PIPELINE.md) | Upload, signed playback, cost control |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What to build in what order, and what to skip |
+| [docs/curriculum/](docs/curriculum/) | The technique curriculum, authored belt by belt |
 | [docs/adr/](docs/adr/) | The four decisions that shape everything else |
 
 ## Quick start

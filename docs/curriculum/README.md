@@ -7,10 +7,11 @@ app until it is seeded — see **Status** below.
 One file per batch, numbered in authoring order, so a batch stays reviewable in a single
 diff and the belt's shape is visible from the directory listing.
 
-| Batch                                | Techniques | File                                                                   |
-| ------------------------------------ | ---------- | ---------------------------------------------------------------------- |
-| White Belt 01 — Escapes and Defenses | 20         | [white-belt-01-escapes-defenses.md](white-belt-01-escapes-defenses.md) |
-| White Belt 02 — Guards and Sweeps    | 20         | [white-belt-02-guards-sweeps.md](white-belt-02-guards-sweeps.md)       |
+| Batch                                   | Techniques | File                                                                         |
+| --------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
+| White Belt 01 — Escapes and Defenses    | 20         | [white-belt-01-escapes-defenses.md](white-belt-01-escapes-defenses.md)       |
+| White Belt 02 — Guards and Sweeps       | 20         | [white-belt-02-guards-sweeps.md](white-belt-02-guards-sweeps.md)             |
+| White Belt 03 — Passing and Top Control | 20         | [white-belt-03-passing-top-control.md](white-belt-03-passing-top-control.md) |
 
 ## Record format
 
@@ -36,7 +37,7 @@ work, not a paragraph.
 | Position       | `positionId`   | Resolved from `Position.slug`.                                                          |
 | Steps          | `body`         | Markdown, as the column's own comment intends.                                          |
 | Golden rule    | `keyDetails[]` | One entry. The technique screen renders this under "Key details".                       |
-| —              | `type`         | `ESCAPE` for this whole batch.                                                          |
+| —              | `type`         | Set per record; each batch file lists it.                                               |
 | —              | `level`        | `FUNDAMENTAL` for all white belt material.                                              |
 | —              | `ruleset`      | `BOTH` unless a technique is gi-dependent.                                              |
 
@@ -48,7 +49,7 @@ and filler is worse than an empty section.
 free and which sit behind a tier is a product decision, not an authoring one; see
 [docs/MONETIZATION.md](../MONETIZATION.md).
 
-## Two gaps this batch surfaced
+## Gaps the curriculum has surfaced
 
 **There is no `DEFENSE` in `TechniqueType`.** Submission defenses are typed `ESCAPE`, which is
 the closest fit and not a good one: escaping a pin and surviving a choke are different skills a
@@ -59,15 +60,24 @@ migration, worth doing before the catalog grows past the point where re-typing r
 its nearest parent. The same will come up for other pins as the curriculum grows — if several
 accumulate, add them to the `Position` seed rather than flattening them all into `side-control`.
 
-**One technique here already exists.** `back-escape-shoulder-walk` is one of the six
-demonstration techniques in the seed, and batch 01 documents the same escape. It keeps the
-seeded slug so an import updates that row instead of creating a near-identical twin. Expect
-more of these as the curriculum grows over the demo content: check a new batch's slugs against
+**Some techniques already exist in the seed.** Three of the seed's six demonstration
+techniques reappear in the curriculum. Each keeps its seeded slug, so an import updates the
+existing row instead of adding a near-identical twin:
+
+| Slug                        | Batch | Conflict                                                                               |
+| --------------------------- | ----- | -------------------------------------------------------------------------------------- |
+| `back-escape-shoulder-walk` | 01    | None                                                                                   |
+| `scissor-sweep`             | 02    | None                                                                                   |
+| `knee-cut-pass`             | 03    | The seed has `INTERMEDIATE` and `PRO`; batch 03 teaches it as a white belt fundamental |
+
+An import that overwrites fields would silently demote `knee-cut-pass` out of the paid tier,
+so the import needs a rule for records that overlap the seed: either keep the seed's level,
+tier and key details, or have someone decide per record. Check each new batch's slugs against
 `TECHNIQUES` in the seed before importing it.
 
 ## Status
 
 Authored, not seeded. The seed in
 [apps/api/prisma/seed.ts](../../apps/api/prisma/seed.ts) still carries its original six
-demonstration techniques, so none of this batch appears in the app yet. Seeding is a separate
+demonstration techniques, so none of these batches appear in the app yet. Seeding is a separate
 change, best made once enough batches exist to be worth the import path.

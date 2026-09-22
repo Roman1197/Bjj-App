@@ -13,6 +13,7 @@ diff and the belt's shape is visible from the directory listing.
 | White Belt 02 — Guards and Sweeps       | 20         | [white-belt-02-guards-sweeps.md](white-belt-02-guards-sweeps.md)             |
 | White Belt 03 — Passing and Top Control | 20         | [white-belt-03-passing-top-control.md](white-belt-03-passing-top-control.md) |
 | White Belt 04 — Submissions             | 20         | [white-belt-04-submissions.md](white-belt-04-submissions.md)                 |
+| White Belt 05 — Takedowns               | 20         | [white-belt-05-takedowns.md](white-belt-05-takedowns.md)                     |
 
 ## Record format
 

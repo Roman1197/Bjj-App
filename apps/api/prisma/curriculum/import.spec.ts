@@ -1,5 +1,5 @@
 import type { ExistingTechnique } from './import';
-import { authoredFields, planRecord } from './import';
+import { authoredFields, planRecord, plainText } from './import';
 import type { CurriculumRecord } from './parse';
 
 const record: CurriculumRecord = {
@@ -111,5 +111,22 @@ describe('planRecord', () => {
       const filled = { ...seeded, body: authoredFields(record).body, tagSlugs: ['white-belt'] };
       expect(planRecord(record, filled, true).action).toBe('unchanged');
     });
+  });
+});
+
+describe('plainText', () => {
+  it('strips the emphasis golden rules use, since keyDetails is shown as plain text', () => {
+    expect(plainText('Trap the arm _and_ the leg on the **same** side.')).toBe(
+      'Trap the arm and the leg on the same side.',
+    );
+  });
+
+  it('leaves underscores inside words alone', () => {
+    expect(plainText('snake_case_name')).toBe('snake_case_name');
+  });
+
+  it('is what authoredFields writes to keyDetails', () => {
+    const fields = authoredFields({ ...record, goldenRule: 'Posture _is_ the defense.' });
+    expect(fields.keyDetails).toEqual(['Posture is the defense.']);
   });
 });

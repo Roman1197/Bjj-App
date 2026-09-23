@@ -188,13 +188,13 @@ tell purple from blue. The API already filters by tag: `/v1/techniques?tag=purpl
 
 **What is written:**
 
-| Column                                     | Value                                                                 |
-| ------------------------------------------ | --------------------------------------------------------------------- |
-| `name`, `slug`, `type`, `level`, `ruleset` | From the record; `level` by belt                                      |
-| `positionId`                               | From the position slug; empty for records that apply across positions |
-| `body`                                     | The real position, then the steps as a numbered list                  |
-| `keyDetails`                               | The golden rule                                                       |
-| `status`, `publishedAt`                    | `DRAFT` on create; `PUBLISHED` and now when the belt is published     |
+| Column                                     | Value                                                                      |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| `name`, `slug`, `type`, `level`, `ruleset` | From the record; `level` by belt                                           |
+| `positionId`                               | From the position slug; empty for records that apply across positions      |
+| `body`                                     | The real position, then the steps as a numbered list                       |
+| `keyDetails`                               | The golden rule, as plain text: the app shows it as a bullet, not markdown |
+| `status`, `publishedAt`                    | `DRAFT` on create; `PUBLISHED` and now when the belt is published          |
 
 The batch files are checked before anything is written, and the whole import runs in one
 transaction, so a problem in any record leaves the database as it was. A technique that has

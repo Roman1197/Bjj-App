@@ -83,8 +83,19 @@ export function authoredFields(record: CurriculumRecord): AuthoredFields {
     ruleset: record.ruleset,
     positionSlug: record.positionSlug,
     body: renderBody(record),
-    keyDetails: [record.goldenRule],
+    keyDetails: [plainText(record.goldenRule)],
   };
+}
+
+/**
+ * `body` is markdown, but `keyDetails` is plain text wherever it is shown: the app renders each
+ * entry as a bullet. Golden rules use markdown emphasis in the batch files, so strip it here or
+ * students see `_and_` instead of `and`.
+ */
+export function plainText(markdown: string): string {
+  return markdown
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(^|[^A-Za-z0-9])_([^_]+)_(?=[^A-Za-z0-9]|$)/g, '$1$2');
 }
 
 const show = (v: unknown) => (Array.isArray(v) ? v.join(' | ') : String(v ?? '—'));

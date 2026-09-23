@@ -36,6 +36,25 @@ function section(name) {
   console.log(`\n${name}`);
 }
 
+/**
+ * Every page of a list endpoint. One page used to be the whole catalog; with the curriculum
+ * imported it is 50 of several hundred, so checks about "the catalog" must read all of it.
+ */
+async function listAll(path, { token } = {}) {
+  const items = [];
+  let cursor = null;
+  let status = 200;
+  do {
+    const page = `${path}${path.includes('?') ? '&' : '?'}limit=50${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
+    const res = await call('GET', page, { token });
+    status = res.status;
+    if (status !== 200) break;
+    items.push(...res.data.items);
+    cursor = res.data.nextCursor;
+  } while (cursor);
+  return { status, data: { items } };
+}
+
 async function call(method, path, { token, body } = {}) {
   // Content-type only when there is a body: Fastify rejects an empty body that claims to be
   // JSON, and several endpoints (enroll, logout) take no body at all. The app does the same.
@@ -186,7 +205,7 @@ r = await call('GET', `/academies/${AID}/roster`, { token: AT });
 check('an athlete cannot read the roster', r.status === 403, `status ${r.status}`);
 
 section('catalog and release rules');
-r = await call('GET', '/techniques?limit=50', { token: AT });
+r = await listAll('/techniques', { token: AT });
 const techniques = r.data.items;
 check(
   'techniques are listed',
@@ -201,7 +220,7 @@ check(
   techniques.some((t) => t.accessTier === 'FREE' && t.isPlayable),
 );
 
-r = await call('GET', '/techniques?limit=50&playableOnly=true', { token: AT });
+r = await listAll('/techniques?playableOnly=true', { token: AT });
 const playable = r.data.items;
 check(
   'playableOnly=true narrows the list',
@@ -212,10 +231,10 @@ check(
   'playableOnly=true returns only playable rows',
   playable.every((t) => t.isPlayable),
 );
-r = await call('GET', '/techniques?limit=50&playableOnly=false', { token: AT });
+r = await listAll('/techniques?playableOnly=false', { token: AT });
 check('playableOnly=false is not read as true', r.data.items.length === techniques.length);
 
-r = await call('GET', '/techniques?q=armbar', { token: AT });
+r = await listAll('/techniques?q=armbar', { token: AT });
 check('search works', r.status === 200 && r.data.items.length > 0, `n=${r.data.items?.length}`);
 check(
   'search cannot widen what is visible',

@@ -29,4 +29,8 @@ apps/mobile/screenshots/bundle.js
 # apps/mobile is NOT ignored: the Expo image builds from it. infra/ is not ignored either —
 # the Dockerfiles live there, and excluding a Dockerfile's own directory is a needless edge
 # case to court. node_modules above is what actually matters.
-docs
+#
+# docs/curriculum is the one part of docs the image needs: the curriculum importer reads the
+# batch files at run time (pnpm stack:curriculum).
+docs/*
+!docs/curriculum

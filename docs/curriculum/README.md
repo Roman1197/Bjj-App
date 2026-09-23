@@ -97,8 +97,7 @@ free and which sit behind a tier is a product decision, not an authoring one; se
 That loses information: the app cannot show a student "purple belt material" or separate brown
 from black. The schema already has a `Belt` enum for users (`WHITE` to `RED`). A `belt` column on
 `Technique` using that enum would keep the curriculum's structure in the database, and `level`
-could stay as a coarser filter. It's worth adding before the import, since the belt is only
-recorded in these file names until then.
+could stay as a coarser filter. Until then the importer records the belt as a tag; see **Importing**.
 
 ## Gaps the curriculum has surfaced
 
@@ -154,10 +153,49 @@ level, tier and key details, or have someone decide per record. Check each new b
 against `TECHNIQUES` in the seed before importing it, and compare level, tier and ruleset too,
 not only the slug.
 
-## Status
+## Importing
 
-Authored, not seeded. The seed in
-[apps/api/prisma/seed.ts](../../apps/api/prisma/seed.ts) still carries its original six
-demonstration techniques, so none of these batches appear in the app yet. The gaps above,
-especially the `belt` column and the missing positions, are cheaper to settle before the
-import than after it.
+`apps/api/prisma/import-curriculum.ts` reads every batch file and writes it into the
+`Technique` table. It is idempotent: run it again after any edit and it changes only what
+changed.
+
+```bash
+pnpm stack:curriculum --publish=white,blue   # in the Docker stack
+pnpm curriculum:import --dry-run             # against DATABASE_URL: show what would change
+pnpm curriculum:import                       # write everything, publish nothing
+pnpm curriculum:import --publish             # publish every belt
+```
+
+The seed's positions must be in the database first, which `pnpm stack:up` and
+`pnpm --filter @bjj/api seed` both do.
+
+**New techniques are drafts.** The app lists only `PUBLISHED` techniques, and an import creates
+`DRAFT` ones. `--publish=<belts>` promotes that belt's drafts; it never unpublishes, never
+touches an archived or in-review technique, and never sets `accessTier`, so new techniques take
+the schema default (`FREE`) until a tier is chosen. Publishing belt by belt leaves room for a
+qualified instructor to review brown and black belt material first, which is worth doing before
+leg lock content goes live.
+
+**The import only overwrites what it created.** Techniques it creates are tagged `curriculum`,
+and those it updates from the batch files. Any other technique with the same slug, such as the
+seed's six demonstration techniques or anything written in an admin tool, keeps all its values.
+The import only fills fields that are empty (the seed's techniques have no `body`) and prints
+every difference it left alone. That is how the knee cut and shoulder walk keep their `PRO` tier
+and `INTERMEDIATE` level, and the heel hook keeps `BOTH`, until someone decides otherwise.
+
+**Each technique is tagged with its belt** (`white-belt` to `black-belt`), because `level` can't
+tell purple from blue. The API already filters by tag: `/v1/techniques?tag=purple-belt`.
+
+**What is written:**
+
+| Column                                     | Value                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| `name`, `slug`, `type`, `level`, `ruleset` | From the record; `level` by belt                                      |
+| `positionId`                               | From the position slug; empty for records that apply across positions |
+| `body`                                     | The real position, then the steps as a numbered list                  |
+| `keyDetails`                               | The golden rule                                                       |
+| `status`, `publishedAt`                    | `DRAFT` on create; `PUBLISHED` and now when the belt is published     |
+
+The batch files are checked before anything is written, and the whole import runs in one
+transaction, so a problem in any record leaves the database as it was. A technique that has
+been removed from the batch files is reported, not deleted.

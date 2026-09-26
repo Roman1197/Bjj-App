@@ -160,21 +160,23 @@ not only the slug.
 changed.
 
 ```bash
-pnpm stack:curriculum --publish=white,blue   # in the Docker stack
+pnpm stack:curriculum                        # in the Docker stack
 pnpm curriculum:import --dry-run             # against DATABASE_URL: show what would change
-pnpm curriculum:import                       # write everything, publish nothing
-pnpm curriculum:import --publish             # publish every belt
+pnpm curriculum:import                       # write and publish every belt
+pnpm curriculum:import --publish=white,blue  # publish only these belts
+pnpm curriculum:import --draft               # write everything, publish nothing
 ```
 
 The seed's positions must be in the database first, which `pnpm stack:up` and
 `pnpm --filter @bjj/api seed` both do.
 
-**New techniques are drafts.** The app lists only `PUBLISHED` techniques, and an import creates
-`DRAFT` ones. `--publish=<belts>` promotes that belt's drafts; it never unpublishes, never
-touches an archived or in-review technique, and never sets `accessTier`, so new techniques take
-the schema default (`FREE`) until a tier is chosen. Publishing belt by belt leaves room for a
-qualified instructor to review brown and black belt material first, which is worth doing before
-leg lock content goes live.
+**Every belt is published by default.** The app lists only `PUBLISHED` techniques. An import
+publishes new techniques and promotes existing drafts; it never unpublishes, never touches an
+archived or in-review technique, and never sets `accessTier`, so new techniques take the schema
+default (`FREE`) until a tier is chosen. To hold material back, for example so a qualified
+instructor can review brown and black belt leg lock content before it goes live, pass
+`--publish=<belts>` to publish only some belts or `--draft` to publish none. Anything held back
+is written as `DRAFT` and stays invisible until a later import publishes it.
 
 **The import only overwrites what it created.** Techniques it creates are tagged `curriculum`,
 and those it updates from the batch files. Any other technique with the same slug, such as the
@@ -194,7 +196,7 @@ tell purple from blue. The API already filters by tag: `/v1/techniques?tag=purpl
 | `positionId`                               | From the position slug; empty for records that apply across positions      |
 | `body`                                     | The real position, then the steps as a numbered list                       |
 | `keyDetails`                               | The golden rule, as plain text: the app shows it as a bullet, not markdown |
-| `status`, `publishedAt`                    | `DRAFT` on create; `PUBLISHED` and now when the belt is published          |
+| `status`, `publishedAt`                    | `PUBLISHED` and now, or `DRAFT` when the belt is held back                 |
 
 The batch files are checked before anything is written, and the whole import runs in one
 transaction, so a problem in any record leaves the database as it was. A technique that has

@@ -46,11 +46,12 @@ The seed has six demonstration techniques. To load the 500-technique curriculum 
 [docs/curriculum/](docs/curriculum/):
 
 ```bash
-pnpm stack:curriculum --publish=white,blue   # import all belts, publish white and blue
+pnpm stack:curriculum   # import and publish all five belts
 ```
 
-Imported techniques stay drafts, invisible in the app, until their belt is published. Run it
-again after editing a batch file; see [the curriculum README](docs/curriculum/README.md#importing).
+`--publish=white,blue` publishes only those belts and `--draft` publishes none; the rest stay
+drafts, invisible in the app. Run it again after editing a batch file; see
+[the curriculum README](docs/curriculum/README.md#importing).
 
 To check it end to end — sign-up, the paywall, the early-access countdown, assignments,
 attendance — against the stack you just started:

@@ -2,14 +2,14 @@
  * Imports docs/curriculum into the Technique table. Idempotent: run it after any change to a
  * batch file.
  *
- *   pnpm --filter @bjj/api curriculum:import                  # write everything as DRAFT
+ *   pnpm --filter @bjj/api curriculum:import                  # write and publish every belt
  *   pnpm --filter @bjj/api curriculum:import --dry-run        # show what would change
- *   pnpm --filter @bjj/api curriculum:import --publish        # publish every belt
- *   pnpm --filter @bjj/api curriculum:import --publish=white,blue
+ *   pnpm --filter @bjj/api curriculum:import --publish=white,blue   # publish only these belts
+ *   pnpm --filter @bjj/api curriculum:import --draft          # write everything, publish nothing
  *
- * New techniques are DRAFT, and so invisible in the app, until a --publish run promotes them.
- * The curriculum README recommends review by a qualified instructor before brown and black
- * belt material goes live, which is why publishing can be done belt by belt.
+ * Every belt is published by default. Publishing only promotes DRAFT techniques, so a technique
+ * someone has archived or put back into review stays as it is. --publish=<belts> and --draft
+ * leave the rest as DRAFT, invisible in the app, for when material should be reviewed first.
  *
  * Needs the seed's positions in the database first (pnpm --filter @bjj/api seed). Reads the
  * batches from docs/curriculum, or from CURRICULUM_DIR if set.
@@ -22,10 +22,12 @@ import { BELTS, type CurriculumBelt, CurriculumError, readCurriculum } from './c
 
 function parseArgs(argv: string[]) {
   let dryRun = false;
-  let publish = new Set<CurriculumBelt>();
+  let publish: Set<CurriculumBelt> | null = null;
+  let draft = false;
   for (const arg of argv) {
     if (arg === '--') continue;
     if (arg === '--dry-run') dryRun = true;
+    else if (arg === '--draft') draft = true;
     else if (arg === '--publish') publish = new Set(BELTS);
     else if (arg.startsWith('--publish=')) {
       const belts = arg
@@ -38,10 +40,12 @@ function parseArgs(argv: string[]) {
       publish = new Set(belts as CurriculumBelt[]);
     } else
       throw new Error(
-        `Unknown argument: ${arg}\nUsage: import-curriculum [--dry-run] [--publish[=white,blue,...]]`,
+        `Unknown argument: ${arg}\nUsage: import-curriculum [--dry-run] [--publish=white,blue,... | --draft]`,
       );
   }
-  return { dryRun, publish };
+  if (draft && publish)
+    throw new Error('--draft publishes nothing; it cannot be combined with --publish');
+  return { dryRun, publish: draft ? new Set<CurriculumBelt>() : (publish ?? new Set(BELTS)) };
 }
 
 function summarize(
@@ -64,7 +68,7 @@ function summarize(
   );
   console.log(`  unchanged   ${count('unchanged')}`);
   console.log(
-    `  published   ${published} ${verb}${publish.size ? `  (${[...publish].join(', ')})` : '  (pass --publish to make techniques visible)'}`,
+    `  published   ${published} ${verb}${publish.size ? `  (${[...publish].join(', ')})` : '  (--draft: new techniques stay invisible in the app)'}`,
   );
 
   const kept = plans.filter((p) => p.kept.length > 0);

@@ -17,9 +17,12 @@
     "stack:up": "docker compose -f infra/docker-compose.yml up --build",
     "stack:down": "docker compose -f infra/docker-compose.yml down",
     "stack:reset": "docker compose -f infra/docker-compose.yml down -v",
+    "stack:curriculum": "docker compose -f infra/docker-compose.yml run --rm --build migrate node_modules/.bin/ts-node prisma/import-curriculum.ts",
     "phone": "node scripts/dev-phone.mjs",
+    "web:phone": "node scripts/web-phone.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "doctor": "node scripts/doctor.mjs"
+    "doctor": "node scripts/doctor.mjs",
+    "curriculum:import": "pnpm --filter @bjj/api curriculum:import"
   },
   "devDependencies": {
     "prettier": "3.4.2",

@@ -3,6 +3,8 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { isPlaybackTicket, usePlayback, useTechnique } from '../../src/api/queries';
 import { LockBadge } from '../../src/components/LockBadge';
+import { TechniqueBody } from '../../src/components/TechniqueBody';
+import { parseBody } from '../../src/content/technique-body';
 import { colors, radius, spacing } from '../../src/theme/tokens';
 
 export default function TechniqueScreen() {
@@ -24,6 +26,7 @@ export default function TechniqueScreen() {
   }
 
   const locked = !technique.isPlayable;
+  const body = parseBody(technique.body);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -52,6 +55,14 @@ export default function TechniqueScreen() {
       )}
 
       {technique.summary && <Text style={styles.summary}>{technique.summary}</Text>}
+
+      {/* How to do it, then the detail that makes it work. Bodies without numbered steps are
+          prose a coach wrote, so the heading says so. */}
+      {body.length > 0 && (
+        <Section title={body.some((b) => b.kind === 'step') ? 'Steps' : 'Breakdown'}>
+          <TechniqueBody blocks={body} />
+        </Section>
+      )}
 
       {technique.keyDetails.length > 0 && (
         <Section title="Key details">

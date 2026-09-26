@@ -79,6 +79,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-development-only-change-me-before-you-ship}
       API_URL: ${API_URL:-http://localhost:3000}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Browsers send an Origin and enforce the reply; a native app sends none and needs none.
+      # So this is empty (all cross-origin requests refused) until the web build asks for it —
+      # that is `pnpm --filter @bjj/mobile web`, on :8081.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081}
     # 0.0.0.0 so the phone on your wifi can reach it, not just the host.
     ports: ['3000:3000']
     restart: unless-stopped

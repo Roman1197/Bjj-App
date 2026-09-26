@@ -235,7 +235,7 @@ model Tag {
   id         String         @id @default(uuid(7))
   slug       String         @unique
   name       String
-  kind       String         @default("general") // "competition" | "bodytype" | "style" | "general"
+  kind       String         @default("general") // "competition" | "bodytype" | "style" | "general" | "belt" | "source"
   techniques TechniqueTag[]
 }
 

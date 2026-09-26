@@ -26,6 +26,7 @@ docs              architecture, data model, monetization, security, roadmap, ADR
 | [docs/SECURITY.md](docs/SECURITY.md) | Auth, rate limits, webhooks, GDPR, kids' classes |
 | [docs/VIDEO-PIPELINE.md](docs/VIDEO-PIPELINE.md) | Upload, signed playback, cost control |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | What to build in what order, and what to skip |
+| [docs/curriculum/](docs/curriculum/) | The technique curriculum, authored belt by belt |
 | [docs/adr/](docs/adr/) | The four decisions that shape everything else |
 
 ## Quick start
@@ -40,6 +41,16 @@ pnpm stack:up          # postgres + redis + migrations + seed + API on :3000
 
 That builds the API image, waits for the databases, runs the migrations and the seed once,
 then starts the API. `pnpm stack:down` stops it; `pnpm stack:reset` also wipes the data.
+
+The seed has six demonstration techniques. To load the 500-technique curriculum from
+[docs/curriculum/](docs/curriculum/):
+
+```bash
+pnpm stack:curriculum --publish=white,blue   # import all belts, publish white and blue
+```
+
+Imported techniques stay drafts, invisible in the app, until their belt is published. Run it
+again after editing a batch file; see [the curriculum README](docs/curriculum/README.md#importing).
 
 To check it end to end — sign-up, the paywall, the early-access countdown, assignments,
 attendance — against the stack you just started:

@@ -4,7 +4,7 @@ import { api } from '../../src/api/client';
 import { useMe } from '../../src/api/queries';
 import { tokenStore, useSession } from '../../src/auth/session';
 import { signOutOfProviders } from '../../src/auth/social';
-import { colors, radius, spacing } from '../../src/theme/tokens';
+import { colors, radius, spacing, TAP_TARGET } from '../../src/theme/tokens';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -54,16 +54,25 @@ export default function ProfileScreen() {
         )}
       </View>
 
-      {(me?.academies.length ?? 0) > 0 && (
-        <View style={styles.card}>
-          <Text style={styles.cardLabel}>Academies</Text>
-          {me?.academies.map((academy) => (
-            <Text key={academy.id} style={styles.cardValue}>
-              {academy.name} · {academy.role.toLowerCase()}
-            </Text>
-          ))}
-        </View>
-      )}
+      {/*
+        Always shown: the Coach tab is hidden until you coach somewhere, so this is the only way
+        in for someone about to start their first academy.
+      */}
+      <View style={styles.card}>
+        <Text style={styles.cardLabel}>Academies</Text>
+        {me?.academies.map((academy) => (
+          <Text key={academy.id} style={styles.cardValue}>
+            {academy.name} · {academy.role.toLowerCase()}
+          </Text>
+        ))}
+        <Pressable
+          style={styles.secondary}
+          onPress={() => router.push('/coach/create-academy')}
+          accessibilityRole="button"
+        >
+          <Text style={styles.secondaryText}>Create an academy</Text>
+        </Pressable>
+      </View>
 
       <Pressable onPress={() => void signOut()}>
         <Text style={styles.link}>Sign out</Text>
@@ -97,6 +106,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.md,
   },
+  secondary: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    minHeight: TAP_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.sm,
+  },
+  secondaryText: { color: colors.text, fontWeight: '700', fontSize: 14 },
   upgradeText: { color: '#10101A', fontWeight: '700' },
   link: { color: colors.accent, marginTop: spacing.xl, fontSize: 15 },
   danger: { color: colors.textMuted, marginTop: spacing.md, fontSize: 13 },

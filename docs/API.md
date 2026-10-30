@@ -12,7 +12,7 @@ that is how an anonymous visitor browses the catalog and sees exactly what a FRE
 |---|---|---|
 | POST | `/auth/register` | **public**, 5/15min. → `AuthTokens` |
 | POST | `/auth/login` | **public**, 5/15min. Generic error, no user enumeration |
-| POST | `/auth/social` | **public**, 10/15min. Apple/Google ID token verified against the provider's JWKS |
+| POST | `/auth/social` | **public**, 10/15min. Apple/Google ID token verified against the provider's JWKS. Apple also needs `nonce`, and takes `authorizationCode` so deletion can revoke the sign-in |
 | POST | `/auth/refresh` | **public**, 30/hour. Single-use rotation; replay revokes the token family |
 | POST | `/auth/logout` | Revokes every refresh token for the user. 204 |
 
@@ -25,7 +25,7 @@ that is how an anonymous visitor browses the catalog and sees exactly what a FRE
 | POST | `/me/devices` | Register an Expo push token. 204 |
 | GET | `/me/entitlements` | `EntitlementSummary` — call after any purchase |
 | GET | `/me/export` | GDPR JSON export |
-| DELETE | `/me` | Real cascading delete (App Store requirement). 204 |
+| DELETE | `/me` | Real cascading delete (App Store requirement); revokes any Apple sign-in first. 204 |
 
 ## Catalog
 

@@ -95,6 +95,12 @@ model OAuthAccount {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   provider       String // "apple" | "google"
   providerUserId String
+  /// Apple only: the refresh token from redeeming the app's authorization code, kept solely to
+  /// revoke the sign-in when the account is deleted (App Review requires it). Inert without the
+  /// APPLE_PRIVATE_KEY_PEM the API signs Apple requests with. Never exported.
+  refreshToken   String?
+  /// The client id the refresh token was issued to; Apple revokes it only for that one.
+  clientId       String?
   createdAt      DateTime @default(now())
 
   @@unique([provider, providerUserId])

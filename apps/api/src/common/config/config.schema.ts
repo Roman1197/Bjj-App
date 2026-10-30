@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+const idList = z
+  .string()
+  .default('')
+  .transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean));
+
 /**
  * Environment contract. The process refuses to boot on a missing or malformed variable —
  * far better than discovering at 2am that PLAYBACK_SIGNING_KEY was empty in production.
@@ -20,11 +25,15 @@ export const envSchema = z.object({
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().default(900), // 15 min
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().default(60),
 
-  APPLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_IDS: z
-    .string()
-    .default('')
-    .transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean)),
+  // Comma-separated audiences a provider ID token may be issued to. Empty disables that provider.
+  APPLE_CLIENT_IDS: idList,
+  GOOGLE_CLIENT_IDS: idList,
+  // A Sign in with Apple key (.p8) from the Apple Developer portal. It signs the client secret
+  // Apple's token and revoke endpoints demand, so without it the API cannot revoke an Apple
+  // sign-in when the account is deleted — which App Review requires. PKCS8 PEM, \n-escaped.
+  APPLE_TEAM_ID: z.string().optional(),
+  APPLE_KEY_ID: z.string().optional(),
+  APPLE_PRIVATE_KEY_PEM: z.string().optional(),
 
   // Cloudflare Stream
   CF_ACCOUNT_ID: z.string().optional(),

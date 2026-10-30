@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { api } from '../../src/api/client';
 import { useMe } from '../../src/api/queries';
 import { tokenStore, useSession } from '../../src/auth/session';
+import { signOutOfProviders } from '../../src/auth/social';
 import { colors, radius, spacing } from '../../src/theme/tokens';
 
 export default function ProfileScreen() {
@@ -13,6 +14,7 @@ export default function ProfileScreen() {
   async function signOut() {
     await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
     await tokenStore.clear();
+    await signOutOfProviders();
     setMe(null);
     router.replace('/(auth)/sign-in');
   }
@@ -27,6 +29,7 @@ export default function ProfileScreen() {
         onPress: async () => {
           await api('/me', { method: 'DELETE' });
           await tokenStore.clear();
+          await signOutOfProviders();
           setMe(null);
           router.replace('/(auth)/sign-in');
         },

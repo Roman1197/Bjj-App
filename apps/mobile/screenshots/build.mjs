@@ -1,5 +1,6 @@
 // Bundles the real screens for a browser: react-native-web in place of react-native, and
-// hand-written stand-ins for the native modules (router, video, secure store, purchases).
+// hand-written stand-ins for the native modules (router, video, secure store, purchases,
+// Apple and Google sign-in).
 import * as esbuild from 'esbuild';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +32,9 @@ await esbuild.build({
     'expo-constants': './stubs/expo-constants.ts',
     'expo-status-bar': './stubs/expo-status-bar.tsx',
     'react-native-purchases': './stubs/react-native-purchases.ts',
+    'expo-apple-authentication': './stubs/expo-apple-authentication.ts',
+    'expo-crypto': './stubs/expo-crypto.ts',
+    '@react-native-google-signin/google-signin': './stubs/google-signin.ts',
     '@react-native-async-storage/async-storage': './stubs/async-storage.ts',
   },
   nodePaths: [resolve(app, 'node_modules'), resolve(app, '../../node_modules')],

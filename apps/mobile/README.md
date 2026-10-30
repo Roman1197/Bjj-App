@@ -37,6 +37,55 @@ LAN IP to paste anywhere. `EXPO_PUBLIC_API_URL` overrides it for staging or prod
 | `src/api/queries.ts` | TanStack Query hooks, typed from `@bjj/shared` |
 | `src/billing/purchases.ts` | Purchase → wait for the server to confirm the entitlement |
 | `src/auth/session.ts` | Tokens in Keychain/Keystore via expo-secure-store |
+| `src/auth/social.ts` | Sign in with Apple / Google → `POST /auth/social`. Hidden where the provider cannot run |
+
+## Sign in with Apple and Google
+
+The buttons appear only where they can work, so the screen is never broken, just shorter:
+
+| | Expo Go | Development / store build | Browser |
+|---|---|---|---|
+| Apple | iPhone only, after the API allows Expo Go (below) | iOS | — |
+| Google | — (native module Expo Go does not ship) | iOS and Android, once the client ids are set | — |
+
+**Apple.** No keys needed. In the Apple Developer portal, enable *Sign in with Apple* on the
+App ID `app.bjjdrills.mobile`. The API takes tokens issued to the ids in `APPLE_CLIENT_IDS`.
+To try it from Expo Go on an iPhone, add Expo Go's id **for local testing only**:
+
+```bash
+APPLE_CLIENT_IDS=app.bjjdrills.mobile,host.exp.Exponent pnpm stack:up
+```
+
+**Before the App Store: revoking on deletion.** App Review requires that deleting an account
+revokes its Apple sign-in. In the Apple Developer portal, under *Keys*, create a key with
+*Sign in with Apple* enabled and download the `.p8` (Apple lets you download it only once).
+Give the API its team id, key id and contents:
+
+```bash
+APPLE_TEAM_ID=ABCDE12345     # top right of the developer portal
+APPLE_KEY_ID=XYZ987WVU1      # shown next to the key
+APPLE_PRIVATE_KEY_PEM="$(awk '{printf "%s\\n", $0}' AuthKey_XYZ987WVU1.p8)"
+```
+
+From then on, each Apple sign-in stores a token the API revokes when the account is deleted.
+Sign-ins from before the key was set, and from Expo Go, have none: they are counted as
+`untracked` in the deletion's audit log entry, and the person can remove the app themselves
+under *Settings → Apple ID → Sign in with Apple*.
+
+**Google.** In Google Cloud Console → *APIs & Services → Credentials*, create three OAuth client
+ids: **Web**, **iOS** (bundle id `app.bjjdrills.mobile`) and **Android** (package
+`app.bjjdrills.mobile` plus the SHA-1 of your signing key: `eas credentials` shows it). Then:
+
+```bash
+# the app — inlined at build time, so set them for `eas build` / `expo run:*`
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=…apps.googleusercontent.com
+EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=…apps.googleusercontent.com
+# the API — the web id is the token's audience on both platforms
+GOOGLE_CLIENT_IDS=<web id>,<ios id>
+```
+
+`app.config.js` adds Google's native setup to the build only when the iOS id is set, so a
+build without it has no Google button rather than one that crashes.
 
 ## Status
 
@@ -46,7 +95,6 @@ imports and bad route paths). They have not been run on a simulator or device ye
 
 Still to do:
 
-- Sign in with Apple / Google buttons wired to `POST /auth/social` (the endpoint is done)
 - Coach: edit/cancel an assignment, promote a member to coach (`PATCH .../members` exists)
 - A recurring class timetable, so the register does not need a class created each time
 - Athlete-facing view of their own attendance (the coach-facing side is done)

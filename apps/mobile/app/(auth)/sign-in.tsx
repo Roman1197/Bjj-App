@@ -1,11 +1,19 @@
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { AuthTokens, MeResponse } from '@bjj/shared';
 import { api } from '../../src/api/client';
 import { tokenStore, useSession } from '../../src/auth/session';
+import {
+  isAppleAvailable,
+  isGoogleAvailable,
+  signInWithApple,
+  signInWithGoogle,
+  type SocialResult,
+} from '../../src/auth/social';
 import { identify } from '../../src/billing/purchases';
-import { colors, radius, spacing } from '../../src/theme/tokens';
+import { colors, radius, spacing, TAP_TARGET } from '../../src/theme/tokens';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -14,18 +22,26 @@ export default function SignInScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [apple, setApple] = useState(false);
+  const google = isGoogleAvailable();
 
-  async function submit(path: '/auth/login' | '/auth/register') {
+  useEffect(() => {
+    let live = true;
+    isAppleAvailable()
+      .then((ok) => live && setApple(ok))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  /** Every way in ends the same: store the tokens, load the account, open the app. */
+  async function run(getTokens: () => Promise<AuthTokens | null>) {
     setBusy(true);
     setError(null);
     try {
-      const tokens = await api<AuthTokens>(path, {
-        method: 'POST',
-        body:
-          path === '/auth/register'
-            ? { email, password, displayName: email.split('@')[0] ?? 'Grappler' }
-            : { email, password },
-      });
+      const tokens = await getTokens();
+      if (!tokens) return; // backed out of the provider's sheet: not an error
       await tokenStore.write(tokens);
       const me = await api<MeResponse>('/me');
       setMe(me);
@@ -37,6 +53,25 @@ export default function SignInScreen() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function submit(path: '/auth/login' | '/auth/register') {
+    return run(() =>
+      api<AuthTokens>(path, {
+        method: 'POST',
+        body:
+          path === '/auth/register'
+            ? { email, password, displayName: email.split('@')[0] ?? 'Grappler' }
+            : { email, password },
+      }),
+    );
+  }
+
+  function social(signIn: () => Promise<SocialResult>) {
+    return run(async () => {
+      const body = await signIn();
+      return body ? api<AuthTokens>('/auth/social', { method: 'POST', body }) : null;
+    });
   }
 
   return (
@@ -74,11 +109,40 @@ export default function SignInScreen() {
         <Text style={styles.link}>Create an account</Text>
       </Pressable>
 
+      {(apple || google) && (
+        <View style={styles.divider}>
+          <View style={styles.rule} />
+          <Text style={styles.dividerText}>or</Text>
+          <View style={styles.rule} />
+        </View>
+      )}
+
       {/*
-        Sign in with Apple goes here (expo-apple-authentication). Apple requires it as an
-        option once you offer any other third-party sign-in on iOS — POST the identity token
-        to /auth/social, which verifies it against Apple's JWKS server-side.
+        Apple's own button, not a lookalike: App Review requires it, and requires Apple to be
+        offered at all once Google is. The API checks the token and its nonce server-side.
       */}
+      {apple && (
+        <AppleAuthentication.AppleAuthenticationButton
+          buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+          buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+          cornerRadius={radius.md}
+          style={[styles.provider, busy && styles.disabled]}
+          onPress={() => {
+            if (!busy) void social(signInWithApple);
+          }}
+        />
+      )}
+      {google && (
+        <Pressable
+          style={[styles.provider, styles.google, busy && styles.disabled]}
+          disabled={busy}
+          accessibilityRole="button"
+          onPress={() => void social(signInWithGoogle)}
+        >
+          <Text style={styles.googleG}>G</Text>
+          <Text style={styles.googleText}>Continue with Google</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -107,4 +171,17 @@ const styles = StyleSheet.create({
   primaryText: { color: '#fff', fontWeight: '700', fontSize: 16 },
   disabled: { opacity: 0.6 },
   link: { color: colors.textMuted, textAlign: 'center', marginTop: spacing.lg },
+  divider: { flexDirection: 'row', alignItems: 'center', marginVertical: spacing.lg },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+  dividerText: { color: colors.textMuted, marginHorizontal: spacing.md },
+  provider: { height: 50, minHeight: TAP_TARGET, marginBottom: spacing.sm },
+  google: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+    borderRadius: radius.md,
+  },
+  googleG: { color: '#4285F4', fontWeight: '800', fontSize: 18, marginRight: spacing.sm },
+  googleText: { color: '#1F1F1F', fontWeight: '600', fontSize: 16 },
 });

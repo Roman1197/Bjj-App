@@ -79,6 +79,13 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-development-only-change-me-before-you-ship}
       API_URL: ${API_URL:-http://localhost:3000}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Sign in with Apple / Google. See apps/mobile/README.md for what goes in each:
+      #   APPLE_CLIENT_IDS=app.bjjdrills.mobile,host.exp.Exponent pnpm stack:up   (Expo Go)
+      APPLE_CLIENT_IDS: ${APPLE_CLIENT_IDS:-app.bjjdrills.mobile}
+      GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY_PEM: ${APPLE_PRIVATE_KEY_PEM:-}
       # Browsers send an Origin and enforce the reply; a native app sends none and needs none.
       # So this is empty (all cross-origin requests refused) until the web build asks for it —
       # that is `pnpm --filter @bjj/mobile web`, on :8081.

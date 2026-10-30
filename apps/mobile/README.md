@@ -56,6 +56,22 @@ To try it from Expo Go on an iPhone, add Expo Go's id **for local testing only**
 APPLE_CLIENT_IDS=app.bjjdrills.mobile,host.exp.Exponent pnpm stack:up
 ```
 
+**Before the App Store: revoking on deletion.** App Review requires that deleting an account
+revokes its Apple sign-in. In the Apple Developer portal, under *Keys*, create a key with
+*Sign in with Apple* enabled and download the `.p8` (Apple lets you download it only once).
+Give the API its team id, key id and contents:
+
+```bash
+APPLE_TEAM_ID=ABCDE12345     # top right of the developer portal
+APPLE_KEY_ID=XYZ987WVU1      # shown next to the key
+APPLE_PRIVATE_KEY_PEM="$(awk '{printf "%s\\n", $0}' AuthKey_XYZ987WVU1.p8)"
+```
+
+From then on, each Apple sign-in stores a token the API revokes when the account is deleted.
+Sign-ins from before the key was set, and from Expo Go, have none: they are counted as
+`untracked` in the deletion's audit log entry, and the person can remove the app themselves
+under *Settings → Apple ID → Sign in with Apple*.
+
 **Google.** In Google Cloud Console → *APIs & Services → Credentials*, create three OAuth client
 ids: **Web**, **iOS** (bundle id `app.bjjdrills.mobile`) and **Android** (package
 `app.bjjdrills.mobile` plus the SHA-1 of your signing key: `eas credentials` shows it). Then:
@@ -79,8 +95,6 @@ imports and bad route paths). They have not been run on a simulator or device ye
 
 Still to do:
 
-- Revoke the Apple token on account deletion (App Review asks for it; needs Apple's REST API
-  and a `.p8` key on the server)
 - Coach: edit/cancel an assignment, promote a member to coach (`PATCH .../members` exists)
 - A recurring class timetable, so the register does not need a class created each time
 - Athlete-facing view of their own attendance (the coach-facing side is done)

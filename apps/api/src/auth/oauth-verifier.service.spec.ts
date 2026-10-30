@@ -67,6 +67,7 @@ describe('Apple', () => {
       email: 'ana@example.com',
       emailVerified: true,
       name: null,
+      clientId: BUNDLE_ID,
     });
   });
 
@@ -106,6 +107,7 @@ describe('Apple', () => {
     const token = await sign({ nonce: sha256Hex(RAW_NONCE) }, APPLE_ISSUER, 'host.exp.Exponent');
     await expect(verifier.verify('apple', token, RAW_NONCE)).resolves.toMatchObject({
       providerUserId: 'provider-user-1',
+      clientId: 'host.exp.Exponent',
     });
   });
 
@@ -139,6 +141,7 @@ describe('Google', () => {
       email: 'ana@example.com',
       emailVerified: true,
       name: 'Ana Souza',
+      clientId: GOOGLE_WEB_CLIENT,
     });
   });
 

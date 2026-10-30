@@ -38,6 +38,8 @@ export async function signInWithApple(): Promise<SocialResult> {
       provider: 'apple',
       idToken: credential.identityToken,
       nonce,
+      // Lets the API revoke this sign-in if the account is ever deleted (App Review requires it).
+      authorizationCode: credential.authorizationCode ?? undefined,
       displayName: displayNameFrom(credential.fullName),
     };
   } catch (e) {

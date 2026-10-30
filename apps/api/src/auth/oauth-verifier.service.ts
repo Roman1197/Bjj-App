@@ -10,6 +10,8 @@ export interface VerifiedSocialIdentity {
   email: string | null;
   emailVerified: boolean;
   name: string | null;
+  /** The app the token was issued to — its `aud`. One of the configured client ids. */
+  clientId: string;
 }
 
 /**
@@ -76,6 +78,7 @@ export class OAuthVerifierService {
       // Apple sends this as a string or boolean depending on the flow.
       emailVerified: payload.email_verified === true || payload.email_verified === 'true',
       name: null, // Apple puts the name in the app's credential, never in the token
+      clientId: audienceOf(payload.aud),
     };
   }
 
@@ -96,6 +99,7 @@ export class OAuthVerifierService {
       email: typeof payload.email === 'string' ? payload.email.toLowerCase() : null,
       emailVerified: payload.email_verified === true,
       name: typeof payload.name === 'string' ? payload.name : null,
+      clientId: audienceOf(payload.aud),
     };
   }
 }
@@ -103,6 +107,11 @@ export class OAuthVerifierService {
 /** What the app passes to Apple, and so what Apple echoes back in the token's `nonce` claim. */
 export function sha256Hex(value: string): string {
   return createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+/** jwtVerify has already checked it is one of ours; Apple and Google both send one string. */
+function audienceOf(aud: string | string[] | undefined): string {
+  return (Array.isArray(aud) ? aud[0] : aud) ?? '';
 }
 
 function sameText(a: string, b: string): boolean {

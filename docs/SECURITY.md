@@ -14,6 +14,12 @@
   Apple tokens must also carry the SHA-256 of a **nonce** the app sends alongside, so a token
   lifted from another sign-in cannot be replayed. A provider email is linked to an existing
   account, or claimed for a new one, only when the provider says it is verified.
+- **Deleting an account revokes its Apple sign-in** (App Review requires it). At sign-in the
+  API redeems the app's one-time authorization code for an Apple refresh token and keeps it on
+  the `OAuthAccount` row for this alone; deletion sends it to Apple's revoke endpoint first.
+  The token is inert without `APPLE_PRIVATE_KEY_PEM`, which never touches the database, and is
+  left out of the data export. Revocation is best-effort — Apple being down never blocks a
+  deletion — and its outcome is written to the deletion's audit log entry.
 - **Never ship `host.exp.Exponent` in `APPLE_CLIENT_IDS`.** It is Expo Go's audience, shared by
   every Expo Go project, so any of them could mint a token the API accepts. It exists for
   testing from Expo Go; the API logs a warning at start-up while it is set.

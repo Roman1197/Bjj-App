@@ -37,6 +37,11 @@ export const socialLoginSchema = z.object({
    * token carries the hash, so a token lifted from another sign-in cannot be replayed here.
    */
   nonce: z.string().min(16).max(128).optional(),
+  /**
+   * Apple only: the one-time code from the same sign-in. The API redeems it for a refresh token
+   * so it can revoke the sign-in if the account is deleted. Sign-in works without it.
+   */
+  authorizationCode: z.string().min(10).max(2000).optional(),
   displayName: z.string().min(2).max(60).trim().optional(),
 });
 export type SocialLoginInput = z.infer<typeof socialLoginSchema>;

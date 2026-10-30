@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { Belt, type MeResponse } from '@bjj/shared';
+import { AppleTokensService } from '../auth/apple-tokens.service';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { EntitlementsService } from '../entitlements/entitlements.service';
 
@@ -28,6 +29,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly entitlements: EntitlementsService,
+    private readonly appleTokens: AppleTokensService,
   ) {}
 
   async me(userId: string): Promise<MeResponse> {
@@ -109,13 +111,45 @@ export class UsersService {
    * accounts, and GDPR requires it to actually delete.
    */
   async deleteAccount(userId: string): Promise<void> {
+    const appleRevocation = await this.revokeAppleSignIns(userId);
     await this.prisma.$transaction([
       this.prisma.auditLog.create({
-        data: { action: 'user.delete', subject: `user:${userId}` },
+        data: {
+          action: 'user.delete',
+          subject: `user:${userId}`,
+          ...(appleRevocation && { metadata: { appleRevocation } }),
+        },
       }),
       this.prisma.user.delete({ where: { id: userId } }),
     ]);
     await this.entitlements.invalidate(userId);
+  }
+
+  /**
+   * App Review requires deleting an account to revoke its Apple sign-in. Done before the delete,
+   * which cascades the stored tokens away — afterwards there is nothing left to revoke with.
+   * Best-effort: Apple being down must not keep someone from deleting their account, so a
+   * failure is recorded in the audit log rather than thrown. Null when there was nothing to do.
+   */
+  private async revokeAppleSignIns(
+    userId: string,
+  ): Promise<{ revoked: number; failed: number; untracked: number } | null> {
+    const accounts = await this.prisma.oAuthAccount.findMany({
+      where: { userId, provider: 'apple' },
+      select: { refreshToken: true, clientId: true },
+    });
+    if (accounts.length === 0) return null;
+
+    let revoked = 0;
+    let failed = 0;
+    for (const { refreshToken, clientId } of accounts) {
+      if (!refreshToken || !clientId) continue;
+      if (await this.appleTokens.revoke({ refreshToken, clientId })) revoked++;
+      else failed++;
+    }
+    // Signed in before the API could keep a grant (no key configured, or from Expo Go).
+    const untracked = accounts.length - revoked - failed;
+    return { revoked, failed, untracked };
   }
 
   /** GDPR data export — every table keyed to this user, as JSON. */

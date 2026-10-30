@@ -28,6 +28,12 @@ export const envSchema = z.object({
   // Comma-separated audiences a provider ID token may be issued to. Empty disables that provider.
   APPLE_CLIENT_IDS: idList,
   GOOGLE_CLIENT_IDS: idList,
+  // A Sign in with Apple key (.p8) from the Apple Developer portal. It signs the client secret
+  // Apple's token and revoke endpoints demand, so without it the API cannot revoke an Apple
+  // sign-in when the account is deleted — which App Review requires. PKCS8 PEM, \n-escaped.
+  APPLE_TEAM_ID: z.string().optional(),
+  APPLE_KEY_ID: z.string().optional(),
+  APPLE_PRIVATE_KEY_PEM: z.string().optional(),
 
   // Cloudflare Stream
   CF_ACCOUNT_ID: z.string().optional(),

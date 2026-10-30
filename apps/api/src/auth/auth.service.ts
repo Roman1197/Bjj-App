@@ -1,7 +1,14 @@
 import { ConflictException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-import type { AuthTokens, LoginInput, RegisterInput, SocialLoginInput } from '@bjj/shared';
+import type {
+  AuthTokens,
+  LoginInput,
+  PlatformRole,
+  RegisterInput,
+  SocialLoginInput,
+} from '@bjj/shared';
 import { PrismaService } from '../common/prisma/prisma.service';
-import { OAuthVerifierService } from './oauth-verifier.service';
+import { AppleTokensService } from './apple-tokens.service';
+import { OAuthVerifierService, type VerifiedSocialIdentity } from './oauth-verifier.service';
 import { TokensService } from './tokens.service';
 
 interface ClientContext {
@@ -17,6 +24,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly tokens: TokensService,
     private readonly oauth: OAuthVerifierService,
+    private readonly appleTokens: AppleTokensService,
   ) {}
 
   async register(input: RegisterInput, ctx: ClientContext): Promise<AuthTokens> {
@@ -72,7 +80,17 @@ export class AuthService {
    */
   async socialLogin(input: SocialLoginInput, ctx: ClientContext): Promise<AuthTokens> {
     const identity = await this.oauth.verify(input.provider, input.idToken, input.nonce);
+    const user = await this.findOrCreateSocialUser(identity, input.displayName);
+    if (identity.provider === 'apple' && input.authorizationCode) {
+      await this.keepAppleGrant(identity, input.authorizationCode);
+    }
+    return this.tokens.issue(user, ctx);
+  }
 
+  private async findOrCreateSocialUser(
+    identity: VerifiedSocialIdentity,
+    displayName: string | undefined,
+  ): Promise<{ id: string; role: PlatformRole }> {
     const linked = await this.prisma.oAuthAccount.findUnique({
       where: {
         provider_providerUserId: {
@@ -85,7 +103,7 @@ export class AuthService {
 
     if (linked) {
       if (!linked.user.isActive) throw new UnauthorizedException('Account disabled');
-      return this.tokens.issue(linked.user, ctx);
+      return linked.user;
     }
 
     const existingByEmail =
@@ -105,7 +123,7 @@ export class AuthService {
           providerUserId: identity.providerUserId,
         },
       });
-      return this.tokens.issue(existingByEmail, ctx);
+      return existingByEmail;
     }
 
     // Only a verified address is ours to claim, and a verified one that was taken has already
@@ -123,14 +141,34 @@ export class AuthService {
           create: { provider: identity.provider, providerUserId: identity.providerUserId },
         },
         profile: {
-          create: { displayName: input.displayName ?? clampName(identity.name) ?? 'New grappler' },
+          create: { displayName: displayName ?? clampName(identity.name) ?? 'New grappler' },
         },
       },
       select: { id: true, role: true },
     });
 
     this.logger.log(`Created account via ${identity.provider}: ${created.id}`);
-    return this.tokens.issue(created, ctx);
+    return created;
+  }
+
+  /**
+   * Redeems Apple's one-time code for a refresh token, so deleting the account can revoke this
+   * sign-in. Every sign-in brings a fresh code and replaces the stored grant; a failed exchange
+   * leaves the previous one in place, and never fails the sign-in itself.
+   */
+  private async keepAppleGrant(identity: VerifiedSocialIdentity, code: string): Promise<void> {
+    const grant = await this.appleTokens.exchangeCode({
+      code,
+      clientId: identity.clientId,
+      providerUserId: identity.providerUserId,
+    });
+    if (!grant) return;
+    await this.prisma.oAuthAccount.update({
+      where: {
+        provider_providerUserId: { provider: 'apple', providerUserId: identity.providerUserId },
+      },
+      data: { refreshToken: grant.refreshToken, clientId: grant.clientId },
+    });
   }
 
   refresh(refreshToken: string, ctx: ClientContext): Promise<AuthTokens> {

@@ -71,7 +71,7 @@ export class AuthService {
    * linking on an unverified email would let anyone with that provider hijack the account.
    */
   async socialLogin(input: SocialLoginInput, ctx: ClientContext): Promise<AuthTokens> {
-    const identity = await this.oauth.verify(input.provider, input.idToken);
+    const identity = await this.oauth.verify(input.provider, input.idToken, input.nonce);
 
     const linked = await this.prisma.oAuthAccount.findUnique({
       where: {
@@ -108,19 +108,22 @@ export class AuthService {
       return this.tokens.issue(existingByEmail, ctx);
     }
 
-    // Apple's "hide my email" and repeat authorizations give us no email — synthesize a
-    // stable placeholder so the unique constraint holds; the user can set a real one later.
-    const email = identity.email ?? `${identity.provider}_${identity.providerUserId}@users.noreply.bjj.app`;
+    // Only a verified address is ours to claim, and a verified one that was taken has already
+    // linked above. An unverified one could squat someone else's email, or collide with an
+    // existing account on the unique constraint — so it gets a stable placeholder instead, as
+    // does Apple's no-email case. The user can set a real address later.
+    const placeholder = `${identity.provider}_${identity.providerUserId}@users.noreply.bjj.app`;
+    const email = identity.email && identity.emailVerified ? identity.email : placeholder;
 
     const created = await this.prisma.user.create({
       data: {
         email,
-        emailVerified: identity.emailVerified,
+        emailVerified: email !== placeholder,
         oauthAccounts: {
           create: { provider: identity.provider, providerUserId: identity.providerUserId },
         },
         profile: {
-          create: { displayName: input.displayName ?? identity.name ?? 'New grappler' },
+          create: { displayName: input.displayName ?? clampName(identity.name) ?? 'New grappler' },
         },
       },
       select: { id: true, role: true },
@@ -137,4 +140,10 @@ export class AuthService {
   async logout(userId: string): Promise<void> {
     await this.tokens.revokeAll(userId);
   }
+}
+
+/** Provider names are free text: fit them to the same 2–60 characters the API accepts. */
+function clampName(name: string | null): string | null {
+  const trimmed = name?.trim().slice(0, 60).trim() ?? '';
+  return trimmed.length >= 2 ? trimmed : null;
 }

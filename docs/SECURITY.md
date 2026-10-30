@@ -11,6 +11,12 @@
 - **Passwords**: Argon2id (m=19456, t=2, p=1). Never log them; constant-time comparison only.
 - **Social**: Sign in with Apple (mandatory on iOS if you offer Google), Google. Verify the
   provider ID token signature and `aud` server-side — never trust a client-decoded profile.
+  Apple tokens must also carry the SHA-256 of a **nonce** the app sends alongside, so a token
+  lifted from another sign-in cannot be replayed. A provider email is linked to an existing
+  account, or claimed for a new one, only when the provider says it is verified.
+- **Never ship `host.exp.Exponent` in `APPLE_CLIENT_IDS`.** It is Expo Go's audience, shared by
+  every Expo Go project, so any of them could mint a token the API accepts. It exists for
+  testing from Expo Go; the API logs a warning at start-up while it is set.
 - Store tokens in `expo-secure-store` (Keychain / Android Keystore), never `AsyncStorage`.
 
 ## Authorization

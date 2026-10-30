@@ -32,6 +32,11 @@ export const socialLoginSchema = z.object({
   provider: z.enum(['apple', 'google']),
   /** Provider ID token. Verified server-side against the provider's JWKS — never decoded client-side and trusted. */
   idToken: z.string().min(20),
+  /**
+   * Apple only, and required there: the raw nonce whose SHA-256 the app passed to Apple. The
+   * token carries the hash, so a token lifted from another sign-in cannot be replayed here.
+   */
+  nonce: z.string().min(16).max(128).optional(),
   displayName: z.string().min(2).max(60).trim().optional(),
 });
 export type SocialLoginInput = z.infer<typeof socialLoginSchema>;

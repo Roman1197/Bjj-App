@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+const idList = z
+  .string()
+  .default('')
+  .transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean));
+
 /**
  * Environment contract. The process refuses to boot on a missing or malformed variable —
  * far better than discovering at 2am that PLAYBACK_SIGNING_KEY was empty in production.
@@ -20,11 +25,9 @@ export const envSchema = z.object({
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().default(900), // 15 min
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().default(60),
 
-  APPLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_IDS: z
-    .string()
-    .default('')
-    .transform((v) => v.split(',').map((s) => s.trim()).filter(Boolean)),
+  // Comma-separated audiences a provider ID token may be issued to. Empty disables that provider.
+  APPLE_CLIENT_IDS: idList,
+  GOOGLE_CLIENT_IDS: idList,
 
   // Cloudflare Stream
   CF_ACCOUNT_ID: z.string().optional(),

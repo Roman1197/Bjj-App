@@ -84,10 +84,8 @@ export default function CreateAcademyScreen() {
         onPress={() => void submit()}
       >
         <Text style={[styles.submitText, !canSubmit && styles.submitTextDisabled]}>
-"
-        "          {busy ? 'Creating…' : 'Create academy'}
-"
-        "        </Text>
+          {busy ? 'Creating…' : 'Create academy'}
+        </Text>
       </Pressable>
     </ScrollView>
   );

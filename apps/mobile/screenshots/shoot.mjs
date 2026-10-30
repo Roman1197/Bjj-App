@@ -79,6 +79,7 @@ function screensFor(f) {
           ['coach-assignments', { academyId: f.academyId }],
           ['assign', { academyId: f.academyId }],
           ['classes', { academyId: f.academyId }],
+          ['timetable', { academyId: f.academyId }],
         ]
       : []),
     ...(f.academyId && f.athleteId

@@ -60,6 +60,7 @@ export default function RootLayout() {
         <Stack.Screen name="coach/athlete/[academyId]/[athleteId]" options={{ title: 'Athlete' }} />
         <Stack.Screen name="coach/assignments/[academyId]" options={{ title: 'Assignments' }} />
         <Stack.Screen name="coach/attendance/[academyId]/index" options={{ title: 'Classes' }} />
+        <Stack.Screen name="coach/timetable/[academyId]" options={{ title: 'Timetable' }} />
         <Stack.Screen
           name="coach/attendance/[academyId]/[classId]"
           options={{ title: 'Register' }}

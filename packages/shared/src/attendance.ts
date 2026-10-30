@@ -101,3 +101,70 @@ export function pendingAttendanceEntries(
     return next === row.status ? [] : [{ userId: row.userId, status: next }];
   });
 }
+
+// ─────────────────────────────── Timetable ───────────────────────────────
+
+/**
+ * One weekly slot, in the academy's own time zone. Times are wall-clock minutes past midnight,
+ * so "18:00" stays 18:00 on the gym's clock through daylight-saving changes.
+ */
+export const timetableSlotInputSchema = z.object({
+  /** Defaults to one built from the time of day and ruleset, like "Evening no-gi class". */
+  title: z.string().min(2).max(100).trim().optional(),
+  /** ISO weekday: 1 = Monday … 7 = Sunday. */
+  weekday: z.number().int().min(1).max(7),
+  /** Minutes past local midnight: 18:30 is 1110. */
+  startMinute: z.number().int().min(0).max(1439),
+  durationMinutes: z.number().int().min(15).max(300).default(60),
+  ruleset: Ruleset.default('GI'),
+});
+export type TimetableSlotInput = z.infer<typeof timetableSlotInputSchema>;
+
+export interface TimetableSlot {
+  id: string;
+  title: string;
+  weekday: number;
+  startMinute: number;
+  durationMinutes: number;
+  ruleset: Ruleset;
+}
+
+export interface Timetable {
+  /** Null until the academy sets one; slots cannot be added before then. */
+  timezone: string | null;
+  /** Monday first, then by start time. */
+  slots: TimetableSlot[];
+}
+
+export const timetableDayQuerySchema = z.object({
+  /** YYYY-MM-DD in the academy's time zone. Defaults to the academy's today. */
+  date: z.iso.date().optional(),
+});
+export type TimetableDayQuery = z.infer<typeof timetableDayQuerySchema>;
+
+/** A slot as it falls on one particular day, and whether its register has been opened. */
+export interface TimetableOccurrence {
+  slot: TimetableSlot;
+  startsAt: string;
+  /** The class opened from this slot on this day, or null if nobody has taken its register. */
+  classId: string | null;
+  attended: number;
+}
+
+export interface TimetableDay {
+  date: string;
+  timezone: string;
+  classes: TimetableOccurrence[];
+}
+
+export const openTimetableClassSchema = z.object({
+  /** YYYY-MM-DD in the academy's time zone. Defaults to today; never a future day. */
+  date: z.iso.date().optional(),
+});
+export type OpenTimetableClassInput = z.infer<typeof openTimetableClassSchema>;
+
+export const academySettingsSchema = z.object({
+  /** IANA name, e.g. "America/Sao_Paulo". Checked against the server's zone database. */
+  timezone: z.string().min(1).max(64),
+});
+export type AcademySettingsInput = z.infer<typeof academySettingsSchema>;

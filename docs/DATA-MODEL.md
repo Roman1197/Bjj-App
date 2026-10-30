@@ -64,6 +64,18 @@ explicit records, and `markedById` is stored because attendance is authored by s
 `EXCUSED` leaves the class out of the denominator entirely, so an injured athlete cleared to be
 away does not watch their rate decay. It also neither breaks nor extends a streak.
 
+`ClassSchedule` is the weekly timetable: "Mondays, 18:00, no-gi". It is a **template, never a
+class**. A `ClassSession` is created from a slot only when a coach opens that day's register,
+because rates count the classes that exist — pre-creating a season of future classes would mark
+every athlete absent from all of them. `(scheduleId, startsAt)` is unique, so two coaches opening
+the same slot get the same class. The session copies the slot's title and times rather than
+pointing at them, so editing the timetable never rewrites history, and removing a slot leaves its
+classes in place with `scheduleId` cleared.
+
+Slot times are **wall-clock minutes in `Academy.timezone`**, never UTC offsets, so 18:00 stays
+18:00 on the gym's clock through daylight-saving changes. The conversion lives in
+`attendance/timetable-math.ts` and uses `Intl` alone.
+
 There is deliberately no recurring-schedule model. A coach creates the class they are standing
 in front of. A weekly timetable — with its holidays, cancellations and one-off changes — is a
 feature of its own, and generating classes from a guessed pattern would produce phantom classes

@@ -22,12 +22,14 @@ import Assign from '../app/coach/assign';
 import CreateAcademy from '../app/coach/create-academy';
 import Classes from '../app/coach/attendance/[academyId]/index';
 import Register from '../app/coach/attendance/[academyId]/[classId]';
+import Timetable from '../app/coach/timetable/[academyId]';
 
 const SCREENS: Record<string, React.ComponentType> = {
   library: Library, train: Train, coach: Coach, profile: Profile, 'sign-in': SignIn,
   paywall: Paywall, technique: Technique, program: Program, lesson: Lesson,
   roster: Roster, athlete: Athlete, 'coach-assignments': CoachAssignments,
   assign: Assign, 'create-academy': CreateAcademy, classes: Classes, register: Register,
+  timetable: Timetable,
 };
 
 const g = globalThis as unknown as { __SCREEN: string; __SCREEN_PARAMS?: Record<string, string> };

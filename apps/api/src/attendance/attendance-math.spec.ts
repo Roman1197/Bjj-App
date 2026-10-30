@@ -19,10 +19,10 @@ function records(
 
 describe('defaultClassTitle', () => {
   it('names the class by time of day and ruleset', () => {
-    expect(defaultClassTitle(at('2026-10-08T07:00:00'), 'GI')).toBe('Morning gi class');
-    expect(defaultClassTitle(at('2026-10-08T19:30:00'), 'NOGI')).toBe('Evening no-gi class');
-    expect(defaultClassTitle(at('2026-10-08T12:00:00'), 'BOTH')).toBe('Midday open mat class');
-    expect(defaultClassTitle(at('2026-10-08T16:00:00'), 'GI')).toBe('Afternoon gi class');
+    expect(defaultClassTitle(7, 'GI')).toBe('Morning gi class');
+    expect(defaultClassTitle(19, 'NOGI')).toBe('Evening no-gi class');
+    expect(defaultClassTitle(12, 'BOTH')).toBe('Midday open mat class');
+    expect(defaultClassTitle(16, 'GI')).toBe('Afternoon gi class');
   });
 });
 

@@ -11,6 +11,7 @@ import type {
   RosterQuery,
 } from '@bjj/shared';
 import { AttendanceService } from '../attendance/attendance.service';
+import { isValidTimeZone } from '../attendance/timetable-math';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { EntitlementsService } from '../entitlements/entitlements.service';
 import { assignmentTitle, isOverdue, OPEN_STATUSES } from '../assignments/assignment-view';
@@ -27,6 +28,8 @@ export const createAcademySchema = z.object({
   description: z.string().max(1000).optional(),
   city: z.string().max(80).optional(),
   countryCode: z.string().length(2).toUpperCase().optional(),
+  /** The creating device's zone, so the timetable is right from the first slot. */
+  timezone: z.string().max(64).refine(isValidTimeZone, 'Unknown time zone').optional(),
 });
 
 export const joinAcademySchema = z.object({ inviteCode: z.string().min(6).max(20).toUpperCase() });

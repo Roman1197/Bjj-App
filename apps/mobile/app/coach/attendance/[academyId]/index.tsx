@@ -1,11 +1,19 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import type { ClassSessionSummary, Ruleset } from '@bjj/shared';
-import { useClasses, useCreateClass, useDeleteClass } from '../../../../src/api/queries';
+import type { ClassSessionSummary, Ruleset, TimetableOccurrence } from '@bjj/shared';
+import {
+  useClasses,
+  useCreateClass,
+  useDeleteClass,
+  useOpenTimetableClass,
+  useTimetable,
+  useTimetableDay,
+} from '../../../../src/api/queries';
 import { EmptyState } from '../../../../src/components/EmptyState';
 import { ProgressBar } from '../../../../src/components/ProgressBar';
 import { shortDate, timeAgo } from '../../../../src/lib/time';
-import { colors, radius, spacing } from '../../../../src/theme/tokens';
+import { formatMinute } from '../../../../src/lib/timetable';
+import { colors, radius, spacing, TAP_TARGET } from '../../../../src/theme/tokens';
 
 const START_OPTIONS: Array<{ ruleset: Ruleset; label: string }> = [
   { ruleset: 'GI', label: 'Gi' },
@@ -14,8 +22,9 @@ const START_OPTIONS: Array<{ ruleset: Ruleset; label: string }> = [
 ];
 
 /**
- * Classes held, newest first. The primary action starts a class *now* and jumps straight to the
- * register, because a coach opens this standing on the mat with the room in front of them.
+ * Today's timetable on top, then classes held, newest first. Both actions land on the register
+ * in one tap, because a coach opens this standing on the mat with the room in front of them:
+ * a timetabled class opens its own register, and "Start a class now" covers anything else.
  */
 export default function ClassListScreen() {
   const router = useRouter();
@@ -23,6 +32,21 @@ export default function ClassListScreen() {
   const classes = useClasses(academyId);
   const createClass = useCreateClass(academyId);
   const deleteClass = useDeleteClass(academyId);
+  const timetable = useTimetable(academyId);
+  const hasZone = Boolean(timetable.data?.timezone);
+  const today = useTimetableDay(academyId, hasZone);
+  const openClass = useOpenTimetableClass(academyId);
+
+  function openRegister(occurrence: TimetableOccurrence) {
+    if (occurrence.classId) {
+      router.push(`/coach/attendance/${academyId}/${occurrence.classId}`);
+      return;
+    }
+    openClass.mutate(occurrence.slot.id, {
+      onSuccess: (opened) => router.push(`/coach/attendance/${academyId}/${opened.id}`),
+      onError: () => Alert.alert('Could not open the register', 'Please try again in a moment.'),
+    });
+  }
 
   function startClass(ruleset: Ruleset) {
     createClass.mutate(
@@ -47,6 +71,41 @@ export default function ClassListScreen() {
 
   return (
     <View style={styles.screen}>
+      <View style={styles.todayBlock}>
+        <View style={styles.todayHeader}>
+          <Text style={styles.startLabel}>Today</Text>
+          <Pressable
+            onPress={() => router.push(`/coach/timetable/${academyId}`)}
+            hitSlop={12}
+            accessibilityRole="link"
+          >
+            <Text style={styles.link}>
+              {timetable.data?.slots.length ? 'Edit timetable' : 'Set up a timetable'}
+            </Text>
+          </Pressable>
+        </View>
+        {(today.data?.classes ?? []).map((occurrence) => (
+          <Pressable
+            key={occurrence.slot.id}
+            style={[styles.todayRow, openClass.isPending && styles.disabled]}
+            disabled={openClass.isPending}
+            onPress={() => openRegister(occurrence)}
+            accessibilityRole="button"
+          >
+            <Text style={styles.todayTime}>{formatMinute(occurrence.slot.startMinute)}</Text>
+            <Text style={styles.todayTitle} numberOfLines={1}>
+              {occurrence.slot.title}
+            </Text>
+            <Text style={occurrence.classId ? styles.todayTaken : styles.todayAction}>
+              {occurrence.classId ? `${occurrence.attended} in` : 'Take register'}
+            </Text>
+          </Pressable>
+        ))}
+        {hasZone && today.data && today.data.classes.length === 0 && (
+          <Text style={styles.todayEmpty}>Nothing on the timetable today.</Text>
+        )}
+      </View>
+
       <View style={styles.startBlock}>
         <Text style={styles.startLabel}>Start a class now</Text>
         <View style={styles.startRow}>
@@ -115,6 +174,26 @@ export default function ClassListScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
+  todayBlock: { paddingHorizontal: spacing.md, paddingTop: spacing.md, gap: spacing.sm },
+  todayHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  link: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  todayRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: TAP_TARGET,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+  },
+  todayTime: { color: colors.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  todayTitle: { color: colors.text, flex: 1, fontSize: 14 },
+  todayAction: { color: colors.accent, fontWeight: '700', fontSize: 13 },
+  todayTaken: { color: colors.success, fontWeight: '700', fontSize: 13 },
+  todayEmpty: { color: colors.textMuted, fontSize: 13 },
   startBlock: { padding: spacing.md, gap: spacing.sm },
   startLabel: {
     color: colors.textMuted,

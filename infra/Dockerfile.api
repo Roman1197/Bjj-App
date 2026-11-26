@@ -36,6 +36,8 @@ COPY --from=build /repo/apps/api/tsconfig.json apps/api/tsconfig.json
 COPY --from=build /repo/tsconfig.base.json tsconfig.base.json
 # The curriculum importer (prisma/import-curriculum.ts) reads the batch files at run time.
 COPY docs/curriculum docs/curriculum
+# The seed loads the drill animations from the app's source of truth, once.
+COPY apps/kmp/drills/drills.json apps/kmp/drills/drills.json
 
 # Never run as root, and never run migrations from the app process — the `migrate` service in
 # docker-compose.yml runs them once, before any API container starts.

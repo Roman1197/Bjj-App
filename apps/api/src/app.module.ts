@@ -15,6 +15,7 @@ import { EntitlementsModule } from './entitlements/entitlements.module';
 import { HealthModule } from './health/health.module';
 import { MediaModule } from './media/media.module';
 import { AcademiesModule } from './academies/academies.module';
+import { AdminModule } from './admin/admin.module';
 import { AssignmentsModule } from './assignments/assignments.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { ProgramsModule } from './programs/programs.module';
@@ -48,6 +49,7 @@ import { UsersModule } from './users/users.module';
     AttendanceModule,
     MediaModule,
     BillingModule,
+    AdminModule,
     HealthModule,
   ],
   providers: [

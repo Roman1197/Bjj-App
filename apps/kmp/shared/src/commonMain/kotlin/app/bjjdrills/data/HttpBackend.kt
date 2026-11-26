@@ -130,6 +130,8 @@ class HttpBackend(
     override suspend fun createAcademy(input: CreateAcademyInput): CreatedAcademy =
         send(HttpMethod.Post, "/academies", encode(input)).body()
 
+    override suspend fun allAcademies(): List<AdminAcademy> = get("/academies")
+
     override suspend fun academy(academyId: String): AcademyDetail = get("/academies/$academyId")
 
     override suspend fun roster(academyId: String, sort: RosterSort, inactiveOnly: Boolean): List<RosterEntry> =

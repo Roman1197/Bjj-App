@@ -21,14 +21,21 @@ import kotlin.time.Duration.Companion.days
  * follows the API's rules (tier locks, early access, attendance counting, the timetable's
  * "today") so what you see here is what a real account sees. Resets when the app closes.
  */
-class DemoBackend(private val zone: TimeZone = deviceZone()) : Backend {
-    override val label: String = "Demo data"
+class DemoBackend(
+    /**
+     * Explore as a platform admin: every plan unlocked, early access included, and no academy
+     * of your own, so Demo Academy is reached the way an admin reaches any gym.
+     */
+    private val asAdmin: Boolean = false,
+    private val zone: TimeZone = deviceZone(),
+) : Backend {
+    override val label: String = if (asAdmin) "Demo data, as admin" else "Demo data"
     override val isDemo: Boolean = true
 
     private val me = "me"
     private val academyId = "demo-academy"
     /** The demo user's plan. Named apart from Tech.tier so the lock checks cannot mix them up. */
-    private var userTier = AccessTier.FREE
+    private var userTier = if (asAdmin) AccessTier.ELITE else AccessTier.FREE
     private var nextId = 1
     private fun id(prefix: String) = "$prefix-${nextId++}"
 
@@ -433,6 +440,14 @@ class DemoBackend(private val zone: TimeZone = deviceZone()) : Backend {
     override suspend fun me(): MeResponse {
         pause()
         val myself = member(me)
+        if (asAdmin) {
+            return MeResponse(
+                id = "admin", email = "admin@bjjdrills.app", role = "ADMIN",
+                profile = MeResponse.Profile("Admin", null, Belt.BLACK, 0, zone.id),
+                academies = extraAcademies.toList(),
+                entitlement = MeResponse.Entitlement(userTier),
+            )
+        }
         return MeResponse(
             id = me, email = "demo@bjjdrills.app",
             profile = MeResponse.Profile(myself.name, null, myself.belt, myself.stripes, zone.id),
@@ -595,6 +610,13 @@ class DemoBackend(private val zone: TimeZone = deviceZone()) : Backend {
         val created = MeResponse.MyAcademy(id("academy"), input.name, input.slug, AcademyRole.OWNER)
         extraAcademies += created
         return CreatedAcademy(created.id, created.name, created.slug)
+    }
+
+    override suspend fun allAcademies(): List<AdminAcademy> {
+        pause()
+        if (!asAdmin) throw ApiException(403, "Only admins can list every academy.")
+        return listOf(AdminAcademy(academyId, academyName, "demo-academy", "Lisbon", members.size)) +
+            extraAcademies.map { AdminAcademy(it.id, it.name, it.slug, null, 1) }
     }
 
     private fun requireDemoAcademy(id: String) {

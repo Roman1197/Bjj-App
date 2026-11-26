@@ -109,6 +109,7 @@ class AppState(private val store: KeyValueStore) {
             try {
                 when (store.get(MODE_KEY)) {
                     MODE_DEMO -> startDemo()
+                    MODE_DEMO_ADMIN -> startDemo(asAdmin = true)
                     MODE_SERVER -> {
                         val server = savedServer
                         val http = HttpBackend(server, store, ::sessionEnded)
@@ -131,11 +132,11 @@ class AppState(private val store: KeyValueStore) {
         }
     }
 
-    suspend fun startDemo() {
-        val demo = DemoBackend()
+    suspend fun startDemo(asAdmin: Boolean = false) {
+        val demo = DemoBackend(asAdmin = asAdmin)
         me = demo.me()
         backend = demo
-        store.set(MODE_KEY, MODE_DEMO)
+        store.set(MODE_KEY, if (asAdmin) MODE_DEMO_ADMIN else MODE_DEMO)
         navigator.switchTab(Tab.LIBRARY)
     }
 
@@ -222,6 +223,7 @@ class AppState(private val store: KeyValueStore) {
         private const val MODE_KEY = "app.mode"
         private const val SERVER_KEY = "app.server"
         private const val MODE_DEMO = "demo"
+        private const val MODE_DEMO_ADMIN = "demo-admin"
         private const val MODE_SERVER = "server"
     }
 }

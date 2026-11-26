@@ -123,6 +123,25 @@ class DemoBackendTest {
     }
 
     @Test
+    fun theAdminSeesEverythingAndReachesGymsWithoutBelongingToThem() = runTest {
+        val admin = DemoBackend(asAdmin = true)
+        val me = admin.me()
+        assertTrue(me.isAdmin)
+        assertEquals(AccessTier.ELITE, me.entitlement.tier)
+        assertTrue(me.academies.isEmpty())
+        assertTrue(admin.technique("heel-hook-ashi-garami").isPlayable)
+        assertTrue(admin.technique("berimbolo").isPlayable) // early access too
+        val gym = admin.allAcademies().first()
+        assertTrue(admin.roster(gym.id, app.bjjdrills.data.RosterSort.NAME, false).isNotEmpty())
+    }
+
+    @Test
+    fun onlyAnAdminCanListEveryAcademy() = runTest {
+        val failure = runCatching { DemoBackend().allAcademies() }.exceptionOrNull()
+        assertEquals(403, (failure as? app.bjjdrills.data.ApiException)?.status)
+    }
+
+    @Test
     fun loggingASessionMovesTheStats() = runTest {
         val demo = DemoBackend()
         val before = demo.trainingStats()

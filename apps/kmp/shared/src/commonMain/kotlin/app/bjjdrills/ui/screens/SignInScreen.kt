@@ -80,6 +80,11 @@ fun SignInScreen() {
                         "No server needed. Changes reset when the app closes.",
                 )
                 PrimaryButton("Explore with demo data", onClick = { go { app.startDemo() } }, enabled = !busy)
+                LinkButton(
+                    "Explore as admin: everything unlocked",
+                    { go { app.startDemo(asAdmin = true) } },
+                    color = Palette.gold,
+                )
             }
         }
 

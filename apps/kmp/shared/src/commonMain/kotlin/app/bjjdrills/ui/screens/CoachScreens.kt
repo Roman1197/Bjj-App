@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -60,10 +63,20 @@ fun RosterEntry.isQuiet(): Boolean {
 @Composable
 fun CoachScreen() {
     val app = LocalApp.current
-    val academies = app.me?.coachAcademies.orEmpty()
+    val isAdmin = app.me?.isAdmin == true
+    // Admins reach every academy; everyone else, the ones they own or coach at.
+    val everyAcademy = rememberLoad(isAdmin) { if (isAdmin) it.allAcademies() else emptyList() }
+    val mine = app.me?.coachAcademies.orEmpty()
+    val academies = (mine.map { it.id to it.name } + everyAcademy.value.orEmpty().map { it.id to it.name })
+        .distinctBy { it.first }
     var selected by remember { mutableStateOf<String?>(null) }
-    val academyId = academies.firstOrNull { it.id == selected }?.id ?: academies.firstOrNull()?.id
+    var picking by remember { mutableStateOf(false) }
+    val academyId = academies.firstOrNull { it.first == selected }?.first ?: academies.firstOrNull()?.first
 
+    if (academyId == null && isAdmin && everyAcademy.value == null) {
+        LoadContent(everyAcademy) {}
+        return
+    }
     if (academyId == null) {
         ScreenList {
             item {
@@ -82,8 +95,23 @@ fun CoachScreen() {
     val open = rememberLoad(academyId) { it.coachAssignments(academyId, AssignmentFilter.OPEN) }
 
     ScreenList {
+        if (isAdmin) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                    Pill("Admin", Palette.gold, Palette.mat)
+                    Muted(
+                        if (mine.any { it.id == academyId }) {
+                            "You coach here."
+                        } else {
+                            "You see this gym as its owner would. Changes you make are recorded."
+                        },
+                        size = 12,
+                    )
+                }
+            }
+        }
         if (academies.size > 1) {
-            item { Segmented(academies.take(3).map { it.id to it.name }, academyId, { selected = it }) }
+            item { SecondaryButton("Switch academy (${academies.size})", { picking = true }, Modifier.fillMaxWidth()) }
         }
         item {
             LoadContent(detail) { a ->
@@ -126,6 +154,36 @@ fun CoachScreen() {
         val quiet = roster.value?.filter { it.role.name == "ATHLETE" && it.isQuiet() }.orEmpty()
         if (roster.value != null && quiet.isEmpty()) item { Muted("Everyone has trained in the last two weeks.") }
         items(quiet.take(5), key = { it.userId }) { entry -> RosterRow(entry) { app.navigator.push(Route.Athlete(academyId, entry.userId)) } }
+    }
+
+    if (picking) {
+        AlertDialog(
+            onDismissRequest = { picking = false },
+            containerColor = Palette.surface,
+            title = { Text("Academy", color = Palette.text, fontWeight = FontWeight.Bold) },
+            text = {
+                LazyColumn {
+                    items(academies, key = { it.first }) { (id, name) ->
+                        TextButton(
+                            onClick = {
+                                selected = id
+                                picking = false
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                name,
+                                color = if (id == academyId) Palette.accent else Palette.text,
+                                fontWeight = if (id == academyId) FontWeight.Bold else FontWeight.Normal,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { picking = false }) { Text("Close", color = Palette.muted) } },
+        )
     }
 }
 

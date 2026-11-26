@@ -132,6 +132,7 @@ fun MeScreen() {
         item {
             Title(me.profile.displayName)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                if (me.isAdmin) Pill("Admin", Palette.gold, Palette.mat)
                 BeltChip(me.profile.belt, me.profile.stripes)
                 Muted(me.email, size = 13)
             }
@@ -142,6 +143,17 @@ fun MeScreen() {
                 Text(me.entitlement.tier.name, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 if (me.entitlement.tier != AccessTier.ELITE) {
                     PrimaryButton("See plans", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.mat)
+                }
+            }
+        }
+        if (me.isAdmin) {
+            item {
+                Panel(highlight = Palette.gold) {
+                    Label("Admin")
+                    Muted(
+                        "Every technique and program is open, early access included, and the Coach tab " +
+                            "reaches every academy. Changes you make at a gym you don't belong to are recorded.",
+                    )
                 }
             }
         }

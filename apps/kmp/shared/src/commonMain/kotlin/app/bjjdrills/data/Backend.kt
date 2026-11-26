@@ -27,6 +27,9 @@ interface Backend {
     suspend fun setAssignmentStatus(assignmentId: String, status: AssignmentStatus)
 
     suspend fun createAcademy(input: CreateAcademyInput): CreatedAcademy
+
+    /** Admins only: every academy on the platform. */
+    suspend fun allAcademies(): List<AdminAcademy>
     suspend fun academy(academyId: String): AcademyDetail
     suspend fun roster(academyId: String, sort: RosterSort, inactiveOnly: Boolean): List<RosterEntry>
     suspend fun assignableAthletes(academyId: String): List<AssignableAthlete>

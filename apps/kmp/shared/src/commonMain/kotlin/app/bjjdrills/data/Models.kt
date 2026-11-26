@@ -40,6 +40,8 @@ data class AuthTokens(val accessToken: String, val refreshToken: String, val exp
 data class MeResponse(
     val id: String,
     val email: String,
+    /** USER, CREATOR or ADMIN. Admins see all content and every academy's coach tools. */
+    val role: String = "USER",
     val profile: Profile,
     val academies: List<MyAcademy> = emptyList(),
     val entitlement: Entitlement,
@@ -62,6 +64,8 @@ data class MeResponse(
         val expiresAt: String? = null,
         val unlockedProgramIds: List<String> = emptyList(),
     )
+
+    val isAdmin: Boolean get() = role == "ADMIN"
 
     /** Academies where this person owns or coaches; the Coach tab shows only when non-empty. */
     val coachAcademies: List<MyAcademy>
@@ -255,6 +259,10 @@ data class AcademyDetail(
     val memberCount: Int,
     val coachCount: Int,
 )
+
+/** Every academy on the platform, as an admin's picker lists them. */
+@Serializable
+data class AdminAcademy(val id: String, val name: String, val slug: String, val city: String? = null, val memberCount: Int = 0)
 
 @Serializable
 data class RosterEntry(

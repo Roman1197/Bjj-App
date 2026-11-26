@@ -69,7 +69,7 @@ fun App(state: AppState) {
 private fun MainShell(state: AppState) {
     val nav = state.navigator
     val route = nav.stack.lastOrNull()
-    val isCoach = state.me?.coachAcademies?.isNotEmpty() == true
+    val isCoach = state.me?.let { it.isAdmin || it.coachAcademies.isNotEmpty() } == true
     val tabs = Tab.entries.filter { it != Tab.COACH || isCoach }
 
     Scaffold(

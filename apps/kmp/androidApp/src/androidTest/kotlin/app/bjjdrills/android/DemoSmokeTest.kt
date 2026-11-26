@@ -8,7 +8,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -53,6 +52,15 @@ class DemoSmokeTest {
         compose.onAllNodesWithText(text, substring = substring).onFirst().performClick()
     }
 
+    /**
+     * The system back gesture, through the same dispatcher a phone's back press goes to.
+     * Espresso's pressBack waits for window focus, which the CI emulator does not always report.
+     */
+    private fun back() {
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+    }
+
     @Test
     fun exploresTheDemoAsAthleteAndCoach() {
         tap("Explore with demo data")
@@ -61,18 +69,18 @@ class DemoSmokeTest {
         waitFor("Armbar from Closed Guard")
         tap("Armbar from Closed Guard")
         waitFor("Key details")
-        Espresso.pressBack()
+        back()
 
         // A locked technique offers the upgrade instead of the video.
         tap("Knee Cut Pass", substring = true)
         waitFor("Unlock with PRO")
-        Espresso.pressBack()
+        back()
 
         // Programs.
         tap("Programs")
         tap("Closed Guard Fundamentals")
         waitFor("Breaking the posture")
-        Espresso.pressBack()
+        back()
 
         // Train: stats load and a session can be logged.
         tap("Train")
@@ -87,15 +95,15 @@ class DemoSmokeTest {
         waitFor("Start a class now")
         tap("Gi")
         waitFor("on the mat")
-        Espresso.pressBack()
+        back()
         tap("Edit timetable")
         waitFor("Add a class")
-        Espresso.pressBack()
-        Espresso.pressBack()
+        back()
+        back()
 
         tap("Roster")
         waitFor("Quietest")
-        Espresso.pressBack()
+        back()
 
         // Me.
         tap("Me")

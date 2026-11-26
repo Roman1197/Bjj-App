@@ -94,7 +94,9 @@ class DemoSmokeTest {
         tap("Take attendance")
         waitFor("Start a class now")
         tap("Gi")
-        waitFor("on the mat")
+        // Only the register has this. "on the mat" also matched the "See you on the mat" message
+        // still showing from logging a session, and the test raced ahead of the navigation.
+        waitFor("Mark everyone present")
         back()
         tap("Edit timetable")
         waitFor("Add a class")

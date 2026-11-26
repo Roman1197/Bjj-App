@@ -36,6 +36,12 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Check the drill animations are built from drills.json
+        run: |
+          node drills/build.mjs
+          git diff --exit-code -- shared/src/commonMain/kotlin/app/bjjdrills/drills/DrillData.kt shared/src/commonTest/kotlin/app/bjjdrills/DrillFixture.kt \
+            || { echo "::error::drills.json changed without rebuilding. Run: node apps/kmp/drills/build.mjs"; exit 1; }
+
       - name: Test shared code
         run: |
           set -o pipefail

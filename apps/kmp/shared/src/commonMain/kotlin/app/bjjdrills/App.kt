@@ -39,6 +39,7 @@ import app.bjjdrills.ui.screens.LessonScreen
 import app.bjjdrills.ui.screens.LibraryScreen
 import app.bjjdrills.ui.screens.MeScreen
 import app.bjjdrills.ui.screens.PaywallScreen
+import app.bjjdrills.ui.screens.PositionScreen
 import app.bjjdrills.ui.screens.ProgramScreen
 import app.bjjdrills.ui.screens.RegisterScreen
 import app.bjjdrills.ui.screens.RosterScreen
@@ -121,6 +122,7 @@ private fun MainShell(state: AppState) {
                 }
                 is Route.Technique -> TechniqueScreen(route.slug)
                 is Route.Program -> ProgramScreen(route.slug)
+                is Route.Position -> PositionScreen(route.id)
                 is Route.Lesson -> LessonScreen(route.programSlug, route.lessonId)
                 Route.Paywall -> PaywallScreen()
                 Route.CreateAcademy -> CreateAcademyScreen()

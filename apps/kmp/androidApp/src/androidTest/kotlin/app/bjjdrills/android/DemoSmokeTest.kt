@@ -68,8 +68,20 @@ class DemoSmokeTest {
         // Library → a technique, with its notes.
         waitFor("Armbar from Closed Guard")
         tap("Armbar from Closed Guard")
-        waitFor("Key details")
+        // The animated drill, with a picture per step.
+        waitFor("Drill it")
+        tap("2")
+        waitFor("Step 2 of 3")
         back()
+
+        // Positions: the picture of each one and what starts there.
+        tap("Positions")
+        tap("Mount")
+        waitFor("Ride the bridge")
+        waitFor("Americana from Mount")
+        back()
+        waitFor("The strongest position in the sport") // still on Positions after coming back
+        tap("Techniques")
 
         // A locked technique offers the upgrade instead of the video.
         tap("Knee Cut Pass", substring = true)
@@ -110,5 +122,18 @@ class DemoSmokeTest {
         // Me.
         tap("Me")
         waitFor("Membership")
+    }
+
+    @Test
+    fun theAdminSeesEverythingUnlocked() {
+        tap("Explore as admin: everything unlocked")
+        // A PRO technique plays for the admin: no upgrade offer, the drill instead.
+        tap("Knee Cut Pass", substring = true)
+        waitFor("Drill it")
+        back()
+        tap("Coach")
+        waitFor("You see this gym as its owner would")
+        tap("Me")
+        waitFor("Every technique and program is open")
     }
 }

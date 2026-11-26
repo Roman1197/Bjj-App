@@ -97,10 +97,10 @@ class DemoBackend(
             "The first submission most people learn, and still one of the most reliable from guard.",
             listOf("Break posture before you climb: a tall opponent pulls the arm out", "Angle off by putting your foot on the hip", "Pinch your knees and lift your hips, thumb pointing up"),
             listOf("Crossing the feet too early and letting them stack you", "Pulling the arm across your chest instead of lifting the hips"),
-            listOf("triangle-from-closed-guard", "hip-bump-sweep"),
+            listOf("triangle-choke-from-closed-guard", "hip-bump-sweep"),
         ),
         Tech(
-            "triangle-from-closed-guard", "Triangle Choke from Closed Guard", TechniqueType.SUBMISSION, Level.FUNDAMENTAL, Ruleset.BOTH,
+            "triangle-choke-from-closed-guard", "Triangle Choke from Closed Guard", TechniqueType.SUBMISSION, Level.FUNDAMENTAL, Ruleset.BOTH,
             "Closed Guard", AccessTier.FREE,
             "When they pull the arm out of your armbar, the triangle is waiting.",
             listOf("One arm in, one arm out", "Cut the angle so your leg crosses the back of the neck", "Pull the head down before you squeeze"),
@@ -147,11 +147,26 @@ class DemoBackend(
             listOf("rear-naked-choke"),
         ),
         Tech(
-            "elbow-knee-escape", "Elbow-Knee Escape from Mount", TechniqueType.ESCAPE, Level.FUNDAMENTAL, Ruleset.BOTH,
+            "elbow-knee-escape-from-mount", "Elbow-Knee Escape from Mount", TechniqueType.ESCAPE, Level.FUNDAMENTAL, Ruleset.BOTH,
             "Mount", AccessTier.FREE,
             "Make space with frames, then shrimp your knee back inside.",
             listOf("Frame on the hip, not the chest", "Turn on your side and shrimp", "Recover half guard, then full guard"),
             listOf("Pushing with straight arms", "Staying flat on your back"),
+        ),
+        Tech(
+            "upa-trap-and-roll", "Upa: Trap and Roll", TechniqueType.ESCAPE, Level.FUNDAMENTAL, Ruleset.BOTH,
+            "Mount", AccessTier.FREE,
+            "The first escape from mount: trap one side, bridge, and roll them over it.",
+            listOf("Trap the wrist and the foot on the same side", "Bridge over your shoulder, toward their head", "Land inside their closed guard"),
+            listOf("Trapping the arm but not the foot, so they post and stay on top"),
+            listOf("elbow-knee-escape-from-mount"),
+        ),
+        Tech(
+            "americana-from-mount", "Americana from Mount", TechniqueType.SUBMISSION, Level.FUNDAMENTAL, Ruleset.BOTH,
+            "Mount", AccessTier.FREE,
+            "A shoulder lock for when they push on your chest from bottom mount.",
+            listOf("Pin the wrist beside their head, palm up", "Figure-four under their upper arm", "Paint the hand down toward the hip, then lift the elbow"),
+            listOf("Letting the back of their hand leave the mat"),
         ),
         Tech(
             "rear-naked-choke", "Rear Naked Choke", TechniqueType.SUBMISSION, Level.FUNDAMENTAL, Ruleset.BOTH,
@@ -162,7 +177,7 @@ class DemoBackend(
             listOf("back-escape-shoulder-walk"),
         ),
         Tech(
-            "heel-hook-ashi-garami", "Heel Hook from Ashi Garami", TechniqueType.SUBMISSION, Level.ADVANCED, Ruleset.NOGI,
+            "heel-hook-from-ashi-garami", "Heel Hook from Ashi Garami", TechniqueType.SUBMISSION, Level.ADVANCED, Ruleset.NOGI,
             "Ashi Garami", AccessTier.ELITE,
             "Control the knee line first; the finish is the easy part.",
             listOf("Hide the heel in the crook of your elbow", "Pinch the knees to control the hip", "Rotate your torso, not your arms, and do it slowly"),
@@ -197,7 +212,7 @@ class DemoBackend(
             "Get under their base and enter the legs.",
             listOf("Elevate the leg before you enter", "Outside foot on the hip, inside foot behind the knee", "Hug the leg to your chest"),
             listOf("Entering from too far away", "Letting them step over"),
-            listOf("heel-hook-ashi-garami"),
+            listOf("heel-hook-from-ashi-garami"),
         ),
     )
 
@@ -253,7 +268,7 @@ class DemoBackend(
                 Module(
                     "m-survive", "Survive", "Get out from bad spots without panicking.",
                     listOf(
-                        Lesson("l-ekescape", "Elbow-knee escape", "elbow-knee-escape", reps = 20, notes = "Frame, turn, shrimp. Twenty a side, slowly."),
+                        Lesson("l-ekescape", "Elbow-knee escape", "elbow-knee-escape-from-mount", reps = 20, notes = "Frame, turn, shrimp. Twenty a side, slowly."),
                         Lesson("l-shrimp", "Shrimping drill", null, minutes = 5, notes = "Up and down the mat. Hips back, not up."),
                     ),
                 ),
@@ -282,7 +297,7 @@ class DemoBackend(
                     "m-trio", "The attack trio", "One setup, three finishes.",
                     listOf(
                         Lesson("l-armbar", "Armbar", "armbar-from-closed-guard", reps = 20, notes = "Foot on the hip to angle off. Ten a side."),
-                        Lesson("l-triangle", "Triangle", "triangle-from-closed-guard", reps = 20, notes = "From the failed armbar: they pull the arm, you shoot the leg."),
+                        Lesson("l-triangle", "Triangle", "triangle-choke-from-closed-guard", reps = 20, notes = "From the failed armbar: they pull the arm, you shoot the leg."),
                         Lesson("l-hipbump", "Hip bump sweep", "hip-bump-sweep", reps = 20, notes = "When they posture up, sit up into them."),
                     ),
                 ),
@@ -302,7 +317,7 @@ class DemoBackend(
                 ),
                 Module(
                     "m-finish", "Finishing", "Slowly, always.",
-                    listOf(Lesson("l-heel", "Heel hook mechanics", "heel-hook-ashi-garami", reps = 10, notes = "Tap early, finish slowly.")),
+                    listOf(Lesson("l-heel", "Heel hook mechanics", "heel-hook-from-ashi-garami", reps = 10, notes = "Tap early, finish slowly.")),
                 ),
             ),
         ),
@@ -340,7 +355,7 @@ class DemoBackend(
 
     private val assignments = mutableListOf(
         Assign(
-            "a-escape", null, "elbow-knee-escape", null, "Twenty a side before every class this week.",
+            "a-escape", null, "elbow-knee-escape-from-mount", null, "Twenty a side before every class this week.",
             now() - 2.days, now() + 3.days, "Ana Souza", mutableSetOf("bruno", "grace", "carla"),
         ),
         Assign("a-cgf", me, null, "first-month-on-the-mat", "Work through this before the beginners' class.", now() - 1.days, null, "Ana Souza"),

@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +38,10 @@ import app.bjjdrills.data.Ruleset
 import app.bjjdrills.data.TechniqueListItem
 import app.bjjdrills.data.TechniqueType
 import app.bjjdrills.data.atLeast
+import app.bjjdrills.drills.Drill
+import app.bjjdrills.drills.DrillLibrary
+import app.bjjdrills.drills.DrillPlayer
+import app.bjjdrills.drills.drawPose
 import app.bjjdrills.ui.Field
 import app.bjjdrills.ui.Label
 import app.bjjdrills.ui.LinkButton
@@ -79,7 +85,7 @@ private val TYPE_FILTERS = listOf(
     TechniqueType.GUARD to "Guards",
 )
 
-private enum class LibraryMode { TECHNIQUES, PROGRAMS }
+private enum class LibraryMode { TECHNIQUES, POSITIONS, PROGRAMS }
 
 /**
  * The catalog. Locked techniques are listed with their badge, never hidden: the listing is
@@ -89,7 +95,7 @@ private enum class LibraryMode { TECHNIQUES, PROGRAMS }
 fun LibraryScreen() {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
-    var mode by remember { mutableStateOf(LibraryMode.TECHNIQUES) }
+    val mode = LibraryMode.entries[app.navigator.libraryMode]
     var query by remember { mutableStateOf("") }
     var type by remember { mutableStateOf<TechniqueType?>(null) }
     var more by remember(query, type) { mutableStateOf(listOf<TechniqueListItem>()) }
@@ -105,8 +111,8 @@ fun LibraryScreen() {
         item { Title("Library") }
         item {
             Segmented(
-                listOf(LibraryMode.TECHNIQUES to "Techniques", LibraryMode.PROGRAMS to "Programs"),
-                mode, { mode = it },
+                listOf(LibraryMode.TECHNIQUES to "Techniques", LibraryMode.POSITIONS to "Positions", LibraryMode.PROGRAMS to "Programs"),
+                mode, { app.navigator.libraryMode = it.ordinal },
             )
         }
 
@@ -155,6 +161,11 @@ fun LibraryScreen() {
                     }
                 }
             }
+        } else if (mode == LibraryMode.POSITIONS) {
+            item { Muted("The places a roll goes through. Know where you are, then what to do from there.") }
+            items(DrillLibrary.positions, key = { it.id }) { drill ->
+                PositionRow(drill) { app.navigator.push(Route.Position(drill.id)) }
+            }
         } else {
             item {
                 LoadContent(programs) { list ->
@@ -200,6 +211,47 @@ private fun TechniqueRow(technique: TechniqueListItem, onClick: () -> Unit) {
     }
 }
 
+@Composable
+private fun PositionRow(drill: Drill, onClick: () -> Unit) {
+    Panel(onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.md)) {
+            val first = drill.steps.first()
+            Canvas(Modifier.width(96.dp).aspectRatio(drill.frame.width / drill.frame.height).clip(RoundedCornerShape(8.dp))) {
+                drawPose(first.pose, emptyList(), drill.frame)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(drill.title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Muted(first.caption, size = 13)
+            }
+        }
+    }
+}
+
+/** A position: the picture, what it is, and the techniques in the library that start there. */
+@Composable
+fun PositionScreen(id: String) {
+    val app = LocalApp.current
+    val drill = DrillLibrary.forSlug(id) ?: return
+    val from = rememberLoad(id) { backend ->
+        backend.techniques(drill.title, null, null).items.filter { it.position?.name.equals(drill.title, ignoreCase = true) }
+    }
+    ScreenList {
+        item { Title(drill.title) }
+        item { DrillPlayer(drill) }
+        item { Label("From here", Modifier.padding(top = Space.sm)) }
+        item {
+            LoadContent(from) { list ->
+                Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+                    if (list.isEmpty()) Muted("No techniques from here in the library yet.")
+                    list.forEach { technique ->
+                        TechniqueRow(technique) { app.navigator.push(Route.Technique(technique.slug)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** What stands in for the video until a Cloudflare Stream account is connected. */
 @Composable
 private fun VideoBox(caption: String) {
@@ -218,6 +270,7 @@ private fun VideoBox(caption: String) {
 fun TechniqueScreen(slug: String) {
     val app = LocalApp.current
     val loader = rememberLoad(slug) { it.technique(slug) }
+    val drill = remember(slug) { DrillLibrary.forSlug(slug) }
     LoadContent(loader) { t ->
         ScreenList {
             item {
@@ -230,6 +283,10 @@ fun TechniqueScreen(slug: String) {
             item {
                 val days = daysUntil(t.unlocksAt)
                 when {
+                    t.isPlayable && drill != null -> Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+                        Label("Drill it")
+                        DrillPlayer(drill)
+                    }
                     t.isPlayable -> VideoBox("The video plays here once video hosting is connected.")
                     days != null -> Panel(highlight = Palette.gold) {
                         Text("Early access", color = Palette.gold, fontWeight = FontWeight.Bold)

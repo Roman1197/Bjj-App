@@ -129,7 +129,7 @@ class DemoBackendTest {
         assertTrue(me.isAdmin)
         assertEquals(AccessTier.ELITE, me.entitlement.tier)
         assertTrue(me.academies.isEmpty())
-        assertTrue(admin.technique("heel-hook-ashi-garami").isPlayable)
+        assertTrue(admin.technique("heel-hook-from-ashi-garami").isPlayable)
         assertTrue(admin.technique("berimbolo").isPlayable) // early access too
         val gym = admin.allAcademies().first()
         assertTrue(admin.roster(gym.id, app.bjjdrills.data.RosterSort.NAME, false).isNotEmpty())

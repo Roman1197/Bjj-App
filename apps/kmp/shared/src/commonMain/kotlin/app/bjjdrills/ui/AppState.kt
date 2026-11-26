@@ -37,6 +37,7 @@ sealed interface Route {
 
     data class Technique(val slug: String) : Route { override val title = "Technique" }
     data class Program(val slug: String) : Route { override val title = "Program" }
+    data class Position(val id: String) : Route { override val title = "Position" }
     data class Lesson(val programSlug: String, val lessonId: String) : Route { override val title = "Lesson" }
     data object Paywall : Route { override val title = "Plans" }
     data object CreateAcademy : Route { override val title = "New academy" }
@@ -51,6 +52,9 @@ sealed interface Route {
 
 class Navigator {
     var tab by mutableStateOf(Tab.LIBRARY)
+
+    /** The Library's Techniques / Positions / Programs choice, kept while you look at one. */
+    var libraryMode by mutableStateOf(0)
     val stack = mutableStateListOf<Route>()
 
     fun push(route: Route) {

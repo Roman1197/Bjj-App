@@ -28,7 +28,7 @@ key, kept out of the repository.
 ## Two ways to use it
 
 **Explore with demo data.** The first button on the sign-in screen. The app runs against a
-complete demo gym built into the app: 14 techniques, 3 programs, nine members, past classes and
+complete demo gym built into the app: 16 techniques, 3 programs, nine members, past classes and
 a weekly timetable. It follows the API's rules (plan locks, early access, attendance counts), and
 the Plans screen lets you switch between FREE, PRO and ELITE to see what each opens. Nothing
 leaves the phone, and it resets when the app closes.
@@ -37,6 +37,16 @@ leaves the phone, and it resets when the app closes.
 put the phone on the same wifi, and enter the computer's address on the sign-in screen, for
 example `192.168.1.10:3000`. The app adds `http://` and `/v1` itself. Cleartext HTTP is allowed
 in preview builds for exactly this; a store build should point at an HTTPS API.
+
+The link under it, **Explore as admin**, opens the same demo with everything unlocked and the
+Coach tab reaching every gym, the way an admin account sees a real server.
+
+## Drill animations
+
+Positions (Library → Positions) and the core techniques show an animated drill: two figures,
+you in blue and your partner in white, moving step by step with the step's explanation under
+them and a still picture of every step to tap through. The poses live in
+[`drills/drills.json`](drills/README.md); see that README to add or change one.
 
 ## Build it yourself
 

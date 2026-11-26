@@ -38,10 +38,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Test shared code
-        run: ./gradlew :shared:testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :shared:testDebugUnitTest 2>&1 | tee -a build.log
 
       - name: Build the APK
-        run: ./gradlew :androidApp:assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :androidApp:assembleDebug 2>&1 | tee -a build.log
+
+      # Compiler errors and failed tests, without the stack traces around them.
+      - name: Summarize the failure
+        if: failure()
+        run: grep -E '^e: |FAILED|Test.*>.*FAILED|AssertionError|expected:' build.log | head -100 || true
 
       - name: Name the APK
         id: apk

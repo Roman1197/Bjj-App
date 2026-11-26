@@ -304,7 +304,7 @@ class DemoBackend(private val zone: TimeZone = deviceZone()) : Backend {
     private val enrolled = mutableSetOf<String>()
     private val completedLessons = mutableSetOf<String>()
 
-    private fun program(slug: String) = programs.firstOrNull { it.slug == slug }
+    private fun findProgram(slug: String) = programs.firstOrNull { it.slug == slug }
         ?: throw ApiException(404, "That program could not be found.")
 
     private fun Program.unlocked() = userTier.atLeast(this.tier)
@@ -340,7 +340,7 @@ class DemoBackend(private val zone: TimeZone = deviceZone()) : Backend {
         Assign("a-rnc", "diego", "rear-naked-choke", null, null, now() - 4.days, now() - 1.days, "Demo Coach"),
     )
 
-    private fun Assign.title() = techniqueSlug?.let { tech(it).name } ?: programSlug?.let { program(it).title } ?: ""
+    private fun Assign.title() = techniqueSlug?.let { tech(it).name } ?: programSlug?.let { findProgram(it).title } ?: ""
 
     private fun Assign.isOpenFor(userId: String) = userId !in completedBy
 
@@ -495,7 +495,7 @@ class DemoBackend(private val zone: TimeZone = deviceZone()) : Backend {
 
     override suspend fun program(slug: String): ProgramDetail {
         pause()
-        val p = program(slug)
+        val p = findProgram(slug)
         val open = p.unlocked()
         return ProgramDetail(
             id = p.id, slug = p.slug, title = p.title, subtitle = p.subtitle, description = p.description,

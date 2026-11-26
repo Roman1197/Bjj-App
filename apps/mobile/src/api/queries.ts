@@ -26,6 +26,10 @@ import type {
   TechniqueDetail,
   TechniqueListItem,
   TechniqueQuery,
+  Timetable,
+  TimetableDay,
+  TimetableSlot,
+  TimetableSlotInput,
   TrainingStats,
 } from '@bjj/shared';
 import { api } from './client';
@@ -167,6 +171,8 @@ export const coachKeys = {
   classes: (academyId: string) => ['academy', academyId, 'classes'] as const,
   classAttendance: (academyId: string, classId: string) =>
     ['academy', academyId, 'classes', classId] as const,
+  timetable: (academyId: string) => ['academy', academyId, 'timetable'] as const,
+  timetableDay: (academyId: string) => ['academy', academyId, 'timetable', 'day'] as const,
 };
 
 export function useAcademyDetail(academyId: string) {
@@ -299,6 +305,74 @@ export function useDeleteClass(academyId: string) {
     mutationFn: (classId: string) =>
       api(`/academies/${academyId}/classes/${classId}`, { method: 'DELETE' }),
     onSuccess: () => {
+      void client.invalidateQueries({ queryKey: coachKeys.classes(academyId) });
+    },
+  });
+}
+
+export function useTimetable(academyId: string) {
+  return useQuery({
+    queryKey: coachKeys.timetable(academyId),
+    queryFn: () => api<Timetable>(`/academies/${academyId}/timetable`),
+  });
+}
+
+/** Today's slots, each with the class opened from it. Off until the academy has a time zone. */
+export function useTimetableDay(academyId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: coachKeys.timetableDay(academyId),
+    queryFn: () => api<TimetableDay>(`/academies/${academyId}/timetable/day`),
+    enabled,
+  });
+}
+
+export function useSetAcademyTimezone(academyId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (timezone: string) =>
+      api<{ timezone: string }>(`/academies/${academyId}/timetable/timezone`, {
+        method: 'PUT',
+        body: { timezone },
+      }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: coachKeys.timetable(academyId) });
+    },
+  });
+}
+
+export function useAddTimetableSlot(academyId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: TimetableSlotInput) =>
+      api<TimetableSlot>(`/academies/${academyId}/timetable`, { method: 'POST', body: input }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: coachKeys.timetable(academyId) });
+    },
+  });
+}
+
+export function useRemoveTimetableSlot(academyId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (slotId: string) =>
+      api(`/academies/${academyId}/timetable/${slotId}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: coachKeys.timetable(academyId) });
+    },
+  });
+}
+
+/** Opens (or reopens) today's class for a slot. Safe to tap twice: the API returns the same one. */
+export function useOpenTimetableClass(academyId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (slotId: string) =>
+      api<{ id: string; created: boolean }>(`/academies/${academyId}/timetable/${slotId}/open`, {
+        method: 'POST',
+        body: {},
+      }),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: coachKeys.timetable(academyId) });
       void client.invalidateQueries({ queryKey: coachKeys.classes(academyId) });
     },
   });

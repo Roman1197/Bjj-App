@@ -17,6 +17,7 @@ import {
   summarizeAttendance,
   tallyClass,
 } from './attendance-math';
+import { localHourIn } from './timetable-math';
 
 @Injectable()
 export class AttendanceService {
@@ -24,12 +25,17 @@ export class AttendanceService {
 
   async createClass(academyId: string, coachId: string, input: CreateClassInput) {
     const startsAt = input.startsAt ? new Date(input.startsAt) : new Date();
+    const academy = await this.prisma.academy.findUnique({
+      where: { id: academyId },
+      select: { timezone: true },
+    });
+    const hour = localHourIn(academy?.timezone ?? 'UTC', startsAt);
 
     const session = await this.prisma.classSession.create({
       data: {
         academyId,
         coachId,
-        title: input.title ?? defaultClassTitle(startsAt, input.ruleset),
+        title: input.title ?? defaultClassTitle(hour, input.ruleset),
         startsAt,
         durationMinutes: input.durationMinutes,
         ruleset: input.ruleset,

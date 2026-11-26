@@ -157,6 +157,9 @@ model Academy {
   countryCode String?  @db.Char(2)
   inviteCode  String   @unique
   seatLimit   Int      @default(0) // >0 when on a paid gym plan
+  /// IANA zone the timetable is written in ("Europe/Lisbon"). Null until set: a timetable's
+  /// "18:00" means nothing without one, so slots cannot be added before it is.
+  timezone    String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -166,6 +169,7 @@ model Academy {
   assignments   Assignment[]
   subscriptions Subscription[]
   classes       ClassSession[]
+  timetable     ClassSchedule[]
 }
 
 model AcademyMembership {
@@ -611,10 +615,37 @@ enum AttendanceStatus {
 /// There is deliberately no recurring-schedule model yet: a coach creates the class they are
 /// standing in front of. A weekly timetable (with its holidays and one-off changes) is a
 /// feature of its own, and guessing at it would produce phantom classes nobody attended.
+/// One weekly slot on an academy's timetable: "Mondays, 18:00, no-gi, 60 minutes", in the
+/// academy's time zone. It is a template, not a class. A ClassSession is created from it only
+/// when a coach opens that day's register, because attendance rates count the classes that
+/// exist — pre-creating a season of future classes would mark every athlete absent from them.
+model ClassSchedule {
+  id              String         @id @default(uuid(7))
+  academyId       String
+  academy         Academy        @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  title           String
+  /// ISO weekday: 1 = Monday … 7 = Sunday.
+  weekday         Int
+  /// Minutes past local midnight, so 18:30 is 1110. Wall-clock, never a UTC offset.
+  startMinute     Int
+  durationMinutes Int            @default(60)
+  ruleset         Ruleset        @default(GI)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  sessions ClassSession[]
+
+  @@index([academyId, weekday])
+}
+
 model ClassSession {
   id              String   @id @default(uuid(7))
   academyId       String
   academy         Academy  @relation(fields: [academyId], references: [id], onDelete: Cascade)
+  /// The timetable slot this class was opened from. Null for a class started on the spot, and
+  /// after its slot is removed — the class itself, and its register, stay.
+  scheduleId      String?
+  schedule        ClassSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
   /// The coach who ran it. Nullable so deleting a coach's account keeps the academy's history.
   coachId         String?
   coach           User?    @relation("ClassCoach", fields: [coachId], references: [id], onDelete: SetNull)
@@ -629,6 +660,8 @@ model ClassSession {
   attendance Attendance[]
 
   @@index([academyId, startsAt])
+  /// One class per slot per start time: two coaches opening the same slot get the same class.
+  @@unique([scheduleId, startsAt])
 }
 
 /// One row per (class, athlete). NO ROW MEANS "not marked", not "absent" — a coach who only

@@ -13,12 +13,15 @@ import {
 import {
   rosterQuerySchema,
   type AcademyDetail,
+  type AdminAcademy,
   type AssignableAthlete,
   type AthleteDetail,
   type RosterEntry,
   type RosterQuery,
 } from '@bjj/shared';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import type { AuthenticatedUser } from '../auth/types';
 import { ZodBody, ZodQuery } from '../common/pipes/zod-validation.pipe';
 import {
@@ -42,6 +45,14 @@ export class AcademiesController {
     return this.academies.create(user.id, body);
   }
 
+  /** Admins only: every academy, so they can open any gym's coach tools. */
+  @Get()
+  @Roles('ADMIN')
+  @UseGuards(RolesGuard)
+  listAll(): Promise<AdminAcademy[]> {
+    return this.academies.listAll();
+  }
+
   @Post('join')
   @HttpCode(200)
   join(
@@ -58,7 +69,7 @@ export class AcademiesController {
     @Param('academyId', ParseUUIDPipe) academyId: string,
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<AcademyDetail> {
-    return this.academies.detail(academyId, user.id);
+    return this.academies.detail(academyId, user);
   }
 
   @AcademyRoles('OWNER', 'COACH')

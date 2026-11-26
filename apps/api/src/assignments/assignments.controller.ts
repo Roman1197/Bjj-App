@@ -18,7 +18,7 @@ export class AssignmentsController {
     @CurrentUser() user: AuthenticatedUser,
     @Body(new ZodBody(createAssignmentSchema)) body: CreateAssignmentInput,
   ) {
-    return this.assignments.create(user.id, body);
+    return this.assignments.create(user, body);
   }
 
   @Get()

@@ -9,11 +9,11 @@ import {
 export const RECENT_CLASS_WINDOW = 10;
 
 /**
- * Auto-title for a class the coach creates on the spot, so taking attendance is one tap.
- * BJJ timetables are built around time of day, which is how coaches refer to them.
+ * Auto-title for a class or timetable slot, so taking attendance is one tap. BJJ timetables are
+ * built around time of day, which is how coaches refer to them. `hour` is on the gym's clock —
+ * the server's would title a São Paulo evening class by the time in UTC.
  */
-export function defaultClassTitle(startsAt: Date, ruleset: Ruleset): string {
-  const hour = startsAt.getHours();
+export function defaultClassTitle(hour: number, ruleset: Ruleset): string {
   const partOfDay =
     hour < 11 ? 'Morning' : hour < 15 ? 'Midday' : hour < 18 ? 'Afternoon' : 'Evening';
   const style = ruleset === 'NOGI' ? 'no-gi' : ruleset === 'GI' ? 'gi' : 'open mat';

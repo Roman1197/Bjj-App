@@ -10,6 +10,7 @@ through subscription tiers, **early access** windows, and premium programs.
 ```
 apps/api          NestJS + Fastify + PostgreSQL/Prisma + Redis
 apps/mobile       Expo (React Native) app — athlete and coach in one binary
+apps/kmp          Kotlin Multiplatform app (Compose) — the rewrite, Android APK built in CI
 packages/shared   Zod schemas + types shared by app and API (the contract)
 infra             docker-compose, API Dockerfile, deploy notes
 docs              architecture, data model, monetization, security, roadmap, ADRs
@@ -149,6 +150,17 @@ FROM "User" WHERE email = 'you@example.com';
 ```
 
 Create an academy in the app to unlock the Coach tab.
+
+**Admin.** `pnpm stack:up` seeds an admin account, `admin@bjj.local` / `admin-local-1`
+(set `ADMIN_EMAIL` / `ADMIN_PASSWORD` to change it; local only, never use these on a real
+server). An admin sees every technique and program, early access included, and the Coach tab
+reaches every academy; writes at a gym the admin doesn't belong to go to the audit log. To make
+an existing account an admin, or take it back:
+
+```bash
+pnpm --filter @bjj/api admin:grant you@example.com
+pnpm --filter @bjj/api admin:grant you@example.com --revoke
+```
 
 ```bash
 pnpm typecheck    # shared + api + mobile

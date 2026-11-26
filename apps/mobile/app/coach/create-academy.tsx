@@ -6,10 +6,12 @@ import type { MeResponse } from '@bjj/shared';
 import { api, ApiError } from '../../src/api/client';
 import { queryKeys } from '../../src/api/queries';
 import { useSession } from '../../src/auth/session';
+import { deviceTimeZone } from '../../src/lib/timetable';
 import { colors, radius, spacing } from '../../src/theme/tokens';
 
 /** Creating an academy makes you its OWNER, which is what reveals the coach tab. */
 export default function CreateAcademyScreen() {
+  const zone = deviceTimeZone();
   const router = useRouter();
   const client = useQueryClient();
   const setMe = useSession((s) => s.setMe);
@@ -26,7 +28,13 @@ export default function CreateAcademyScreen() {
     try {
       await api('/academies', {
         method: 'POST',
-        body: { name: name.trim(), slug, ...(city.trim() ? { city: city.trim() } : {}) },
+        body: {
+          name: name.trim(),
+          slug,
+          ...(city.trim() ? { city: city.trim() } : {}),
+          // The coach is usually at the gym, so its clock is theirs; the timetable needs one.
+          ...(zone ? { timezone: zone } : {}),
+        },
       });
       // The session's academy list is what gates the coach tab — refresh it before leaving.
       const me = await api<MeResponse>('/me');
@@ -76,10 +84,8 @@ export default function CreateAcademyScreen() {
         onPress={() => void submit()}
       >
         <Text style={[styles.submitText, !canSubmit && styles.submitTextDisabled]}>
-"
-        "          {busy ? 'Creating…' : 'Create academy'}
-"
-        "        </Text>
+          {busy ? 'Creating…' : 'Create academy'}
+        </Text>
       </Pressable>
     </ScrollView>
   );

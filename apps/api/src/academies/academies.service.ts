@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type {
   AcademyDetail,
   AcademyRole,
+  AdminAcademy,
   AssignableAthlete,
   AthleteDetail,
   Belt,
@@ -11,6 +12,8 @@ import type {
   RosterQuery,
 } from '@bjj/shared';
 import { AttendanceService } from '../attendance/attendance.service';
+import { isValidTimeZone } from '../attendance/timetable-math';
+import type { AuthenticatedUser } from '../auth/types';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { EntitlementsService } from '../entitlements/entitlements.service';
 import { assignmentTitle, isOverdue, OPEN_STATUSES } from '../assignments/assignment-view';
@@ -27,6 +30,8 @@ export const createAcademySchema = z.object({
   description: z.string().max(1000).optional(),
   city: z.string().max(80).optional(),
   countryCode: z.string().length(2).toUpperCase().optional(),
+  /** The creating device's zone, so the timetable is right from the first slot. */
+  timezone: z.string().max(64).refine(isValidTimeZone, 'Unknown time zone').optional(),
 });
 
 export const joinAcademySchema = z.object({ inviteCode: z.string().min(6).max(20).toUpperCase() });
@@ -92,7 +97,29 @@ export class AcademiesService {
   }
 
   /** Academy header for the coach dashboard. Includes the invite code, so it is coach-only. */
-  async detail(academyId: string, viewerId: string): Promise<AcademyDetail> {
+  async listAll(): Promise<AdminAcademy[]> {
+    const academies = await this.prisma.academy.findMany({
+      orderBy: { name: 'asc' },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        city: true,
+        createdAt: true,
+        _count: { select: { memberships: { where: { leftAt: null } } } },
+      },
+    });
+    return academies.map((a) => ({
+      id: a.id,
+      name: a.name,
+      slug: a.slug,
+      city: a.city,
+      memberCount: a._count.memberships,
+      createdAt: a.createdAt.toISOString(),
+    }));
+  }
+
+  async detail(academyId: string, viewer: AuthenticatedUser): Promise<AcademyDetail> {
     const academy = await this.prisma.academy.findUnique({
       where: { id: academyId },
       select: {
@@ -112,7 +139,10 @@ export class AcademiesService {
     });
     if (!academy) throw new NotFoundException('Academy not found');
 
-    const myRole = academy.memberships.find((m) => m.userId === viewerId)?.role;
+    // An admin who is not a member sees the academy as its owner would.
+    const myRole =
+      academy.memberships.find((m) => m.userId === viewer.id)?.role ??
+      (viewer.role === 'ADMIN' ? 'OWNER' : undefined);
     // The guard already proved membership; this is belt-and-braces for a direct service call.
     if (!myRole) throw new NotFoundException('Academy not found');
 

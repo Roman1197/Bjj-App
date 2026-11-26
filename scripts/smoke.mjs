@@ -494,6 +494,136 @@ check('an athlete cannot delete a class', r.status === 403, `status ${r.status}`
 r = await call('DELETE', `/academies/${AID}/classes/${klass.id}`, { token: CT });
 check('the coach can', r.status === 204, `status ${r.status}`);
 
+section('timetable');
+const TT = `/academies/${AID}/timetable`;
+r = await call('GET', TT, { token: CT });
+check(
+  'a new academy has an empty timetable and no zone',
+  r.status === 200 && r.data.timezone === null && r.data.slots.length === 0,
+);
+r = await call('POST', TT, { token: CT, body: { weekday: 1, startMinute: 1110 } });
+check('no slot can be added before the zone is set', r.status === 409, `status ${r.status}`);
+r = await call('PUT', `${TT}/timezone`, { token: CT, body: { timezone: 'Mars/Olympus' } });
+check('a made-up zone is refused', r.status === 400, `status ${r.status}`);
+
+const ZONE = 'America/Sao_Paulo';
+r = await call('PUT', `${TT}/timezone`, { token: CT, body: { timezone: ZONE } });
+check('the zone can be set', r.status === 200, `status ${r.status}`);
+
+// Today's date and ISO weekday on the gym's clock, which is what the timetable runs on.
+const gymToday = new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(new Date());
+const gymWeekday = new Date(`${gymToday}T12:00:00Z`).getUTCDay() || 7;
+const tomorrowWeekday = (gymWeekday % 7) + 1;
+
+r = await call('POST', TT, {
+  token: CT,
+  body: { weekday: gymWeekday, startMinute: 19 * 60, ruleset: 'NOGI' },
+});
+check('a slot can be added', r.status === 201, `status ${r.status}`);
+const slot = r.data;
+check(
+  'it titles itself from its time and ruleset',
+  slot?.title === 'Evening no-gi class',
+  slot?.title,
+);
+r = await call('POST', TT, { token: CT, body: { weekday: tomorrowWeekday, startMinute: 7 * 60 } });
+const otherSlot = r.data;
+r = await call('POST', TT, { token: AT, body: { weekday: 1, startMinute: 600 } });
+check('an athlete cannot edit the timetable', r.status === 403, `status ${r.status}`);
+
+r = await call('GET', `${TT}/day`, { token: CT });
+check("the day view defaults to the gym's today", r.data?.date === gymToday, r.data?.date);
+const todays = r.data?.classes ?? [];
+check("today's slot is on it, not yet opened", todays.length === 1 && todays[0].classId === null);
+check(
+  "and starts at 19:00 on the gym's clock",
+  todays[0]?.startsAt === new Date(`${gymToday}T19:00:00-03:00`).toISOString(),
+  todays[0]?.startsAt,
+);
+
+r = await call('POST', `${TT}/${slot.id}/open`, { token: CT, body: {} });
+check('opening a slot creates its class', r.status === 200 && r.data.created === true);
+const opened = r.data?.id;
+const racers = await Promise.all(
+  Array.from({ length: 5 }, () => call('POST', `${TT}/${slot.id}/open`, { token: CT, body: {} })),
+);
+check(
+  'opening it again, five times at once, returns the same class',
+  racers.every((x) => x.status === 200 && x.data.id === opened && x.data.created === false),
+);
+r = await call('POST', `${TT}/${otherSlot.id}/open`, { token: CT, body: { date: gymToday } });
+check("a slot cannot be opened on a day it isn't on", r.status === 400, `status ${r.status}`);
+
+await call('PUT', `/academies/${AID}/classes/${opened}/attendance`, {
+  token: CT,
+  body: { entries: [{ userId: athleteId, status: 'PRESENT' }] },
+});
+r = await call('GET', `${TT}/day`, { token: CT });
+check(
+  'the day view shows the opened class and its headcount',
+  r.data?.classes?.[0]?.classId === opened && r.data.classes[0].attended === 1,
+);
+
+r = await call('DELETE', `${TT}/${slot.id}`, { token: CT });
+check('a slot can be removed', r.status === 204, `status ${r.status}`);
+r = await call('GET', `/academies/${AID}/classes/${opened}`, { token: CT });
+check('the class and register it opened survive', r.status === 200, `status ${r.status}`);
+await call('DELETE', `/academies/${AID}/classes/${opened}`, { token: CT });
+
+section('admin');
+// The local stack seeds this account (infra/docker-compose.yml). Elsewhere, set the variables.
+const adminEmail = process.env.SMOKE_ADMIN_EMAIL ?? 'admin@bjj.local';
+const adminPassword = process.env.SMOKE_ADMIN_PASSWORD ?? 'admin-local-1';
+r = await call('POST', '/auth/login', { body: { email: adminEmail, password: adminPassword } });
+if (r.status !== 200) {
+  skip('admin checks', `no admin account to sign in with (status ${r.status})`);
+} else {
+  const ADM = r.data.accessToken;
+  r = await call('GET', '/me', { token: ADM });
+  check('the admin is an admin', r.data?.role === 'ADMIN', r.data?.role);
+  check('with every plan unlocked', r.data?.entitlement?.tier === 'ELITE', r.data?.entitlement?.tier);
+
+  r = await call('GET', '/academies', { token: ADM });
+  check(
+    'an admin can list every academy',
+    r.status === 200 && r.data.some((a) => a.id === AID),
+    `status ${r.status}`,
+  );
+  r = await call('GET', '/academies', { token: CT });
+  check('a coach cannot', r.status === 403, `status ${r.status}`);
+
+  r = await call('GET', `/academies/${AID}`, { token: ADM });
+  check(
+    "an admin opens a gym they don't belong to, as its owner",
+    r.status === 200 && r.data.myRole === 'OWNER',
+    `status ${r.status} role=${r.data?.myRole}`,
+  );
+  r = await call('GET', `/academies/${AID}/roster`, { token: ADM });
+  check('and reads its roster', r.status === 200, `status ${r.status}`);
+
+  r = await call('POST', `/academies/${AID}/classes`, {
+    token: ADM,
+    body: { durationMinutes: 60, ruleset: 'NOGI' },
+  });
+  check('and can start a class there', r.status === 201, `status ${r.status}`);
+  const adminClass = r.data?.id;
+  if (dbAvailable) {
+    const logged = psql(
+      `select count(*) from "AuditLog" where action = 'admin.academy_write' and subject = 'academy:${AID}'`,
+    );
+    check('which the audit log records', Number(logged) >= 1, `rows=${logged}`);
+  } else {
+    skip('which the audit log records', 'no database access from here');
+  }
+  if (adminClass) await call('DELETE', `/academies/${AID}/classes/${adminClass}`, { token: ADM });
+
+  r = await call('POST', '/assignments', {
+    token: ADM,
+    body: { academyId: AID, techniqueId: techniques[0].id, message: 'From the admin' },
+  });
+  check('and set an assignment for the whole gym', r.status === 201, `status ${r.status}`);
+}
+
 section('billing and privacy');
 r = await call('GET', '/billing/offerings', { token: AT });
 check('offerings load', r.status === 200, `status ${r.status}`);

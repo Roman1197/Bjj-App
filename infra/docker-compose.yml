@@ -53,6 +53,11 @@ services:
       postgres: { condition: service_healthy }
     environment:
       DATABASE_URL: postgresql://bjj:bjj@postgres:5432/bjj?schema=public
+      # A local admin to review everything with (all content, every academy's coach tools).
+      # Local only: anyone on your wifi who can reach port 3000 can sign in with it, so change
+      # it if that matters, and never set these on a real deployment; use `admin:grant` there.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@bjj.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-local-1}
     # The seed is re-runnable, so `up` twice is safe.
     command: >
       sh -c "node_modules/.bin/prisma migrate deploy &&

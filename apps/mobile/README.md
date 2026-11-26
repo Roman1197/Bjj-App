@@ -29,7 +29,8 @@ LAN IP to paste anywhere. `EXPO_PUBLIC_API_URL` overrides it for staging or prod
 | `app/coach/roster/[academyId].tsx` | Full roster, sortable, filterable to inactive athletes |
 | `app/coach/athlete/[academyId]/[athleteId].tsx` | One athlete: training history, program progress, their assignments |
 | `app/coach/assignments/[academyId].tsx` | Assignments set, with cohort completion bars |
-| `app/coach/attendance/[academyId]/index.tsx` | Classes held; start a gi / no-gi / open-mat class in one tap |
+| `app/coach/attendance/[academyId]/index.tsx` | Today's timetabled classes, one tap to their register; classes held; start an unscheduled class |
+| `app/coach/timetable/[academyId].tsx` | The weekly timetable — add a class on several days at once, long-press to remove |
 | `app/coach/attendance/[academyId]/[classId].tsx` | The register — tap a name to mark present, long-press for late/absent/excused |
 | `app/coach/assign.tsx` | Assign a technique or program to one athlete or the whole gym |
 | `app/coach/create-academy.tsx` | Create an academy (makes you its `OWNER`) |
@@ -96,7 +97,6 @@ imports and bad route paths). They have not been run on a simulator or device ye
 Still to do:
 
 - Coach: edit/cancel an assignment, promote a member to coach (`PATCH .../members` exists)
-- A recurring class timetable, so the register does not need a class created each time
 - Athlete-facing view of their own attendance (the coach-facing side is done)
 - Offline downloads, MMKV query-cache persistence, push notification registration
 

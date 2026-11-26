@@ -6,6 +6,7 @@ import type {
   CoachAssignmentQuery,
   CreateAssignmentInput,
 } from '@bjj/shared';
+import type { AuthenticatedUser } from '../auth/types';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { isOverdue, OPEN_STATUSES } from './assignment-view';
 
@@ -17,7 +18,10 @@ export class AssignmentsService {
    * A coach may only assign work to athletes who share an academy where the coach actually
    * coaches. Without this check, any user could assign homework to any other user by id.
    */
-  async create(coachId: string, input: CreateAssignmentInput) {
+  async create(coach: AuthenticatedUser, input: CreateAssignmentInput) {
+    const coachId = coach.id;
+    if (coach.role === 'ADMIN') return this.createAsAdmin(coachId, input);
+
     const coachAcademies = await this.prisma.academyMembership.findMany({
       where: { userId: coachId, role: { in: ['OWNER', 'COACH'] }, leftAt: null },
       select: { academyId: true },
@@ -36,6 +40,35 @@ export class AssignmentsService {
       if (!shared) throw new ForbiddenException('That athlete is not in one of your academies');
     }
 
+    return this.insert(coachId, input);
+  }
+
+  /**
+   * Admins can assign at any academy, or to any athlete, without coaching there. The target
+   * still has to exist, and the assignment is recorded in the audit log under the admin.
+   */
+  private async createAsAdmin(adminId: string, input: CreateAssignmentInput) {
+    if (input.academyId) {
+      const academy = await this.prisma.academy.findUnique({ where: { id: input.academyId }, select: { id: true } });
+      if (!academy) throw new NotFoundException('Academy not found');
+    }
+    if (input.athleteId) {
+      const athlete = await this.prisma.user.findUnique({ where: { id: input.athleteId }, select: { id: true } });
+      if (!athlete) throw new NotFoundException('Athlete not found');
+    }
+    const created = await this.insert(adminId, input);
+    await this.prisma.auditLog.create({
+      data: {
+        actorId: adminId,
+        action: 'admin.assignment_create',
+        subject: input.academyId ? `academy:${input.academyId}` : `user:${input.athleteId}`,
+        metadata: { assignmentId: created.id },
+      },
+    });
+    return created;
+  }
+
+  private insert(coachId: string, input: CreateAssignmentInput) {
     return this.prisma.assignment.create({
       data: {
         coachId,

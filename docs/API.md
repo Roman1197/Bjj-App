@@ -86,6 +86,12 @@ member gets 403, not a redacted body. `roster` defaults to `sort=activity`, whic
 | GET | `/academies/:academyId/classes/:classId` | `OWNER`, `COACH` — the register: class + every roster member's status |
 | PUT | `/academies/:academyId/classes/:classId/attendance` | `OWNER`, `COACH` — bulk, idempotent |
 | DELETE | `/academies/:academyId/classes/:classId` | `OWNER`, `COACH` — attendance cascades, audit row survives |
+| GET | `/academies/:academyId/timetable` | `OWNER`, `COACH` — the academy's `timezone` and weekly slots, Monday first |
+| PUT | `/academies/:academyId/timetable/timezone` | `OWNER`, `COACH` — `{ timezone }` (IANA). Required before the first slot |
+| POST | `/academies/:academyId/timetable` | `OWNER`, `COACH` — `{ weekday 1–7, startMinute 0–1439, durationMinutes?, ruleset?, title? }` |
+| DELETE | `/academies/:academyId/timetable/:slotId` | `OWNER`, `COACH` — classes opened from it, and their registers, stay |
+| GET | `/academies/:academyId/timetable/day` | `OWNER`, `COACH` — `?date=YYYY-MM-DD` (default: the gym's today); each slot with the class opened from it, if any |
+| POST | `/academies/:academyId/timetable/:slotId/open` | `OWNER`, `COACH` — `{ date? }`. Find or create that day's class; idempotent, never a future day |
 
 Athletes cannot reach any of this, not even to mark themselves: self-reported attendance is not
 attendance. A `ClassSession` is a class the academy **held**, distinct from a `TrainingSession`,

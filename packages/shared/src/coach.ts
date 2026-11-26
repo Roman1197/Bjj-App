@@ -19,6 +19,16 @@ export interface AcademyDetail {
   seatsUsed: number;
 }
 
+/** One academy in an admin's list of every academy on the platform. */
+export interface AdminAcademy {
+  id: string;
+  name: string;
+  slug: string;
+  city: string | null;
+  memberCount: number;
+  createdAt: string;
+}
+
 /** One row of the coach's roster. */
 export interface RosterEntry {
   userId: string;

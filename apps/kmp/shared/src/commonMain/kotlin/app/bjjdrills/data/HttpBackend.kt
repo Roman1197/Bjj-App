@@ -81,15 +81,27 @@ class HttpBackend(
 
     val hasSession: Boolean get() = store.get(REFRESH_KEY) != null
 
-    suspend fun login(email: String, password: String) {
-        val response = attempt(HttpMethod.Post, "/auth/login", ApiJson.encodeToJsonElement(LoginInput(email, password)), emptyMap(), null)
+    suspend fun login(email: String, password: String) =
+        authenticate("/auth/login", encode(LoginInput(email, password)))
+
+    suspend fun register(email: String, password: String, displayName: String, belt: Belt, timezone: String) =
+        authenticate("/auth/register", encode(RegisterInput(email, password, displayName, belt, timezone)))
+
+    /** Sends a reset code by email. The server answers the same whether or not the account exists. */
+    suspend fun forgotPassword(email: String, locale: String) {
+        val response = attempt(HttpMethod.Post, "/auth/password/forgot", encode(ForgotPasswordInput(email, locale)), emptyMap(), null)
         if (!response.status.isSuccess()) throw toApiException(response)
-        saveTokens(response.body())
     }
 
-    suspend fun register(email: String, password: String, displayName: String) {
-        val body = ApiJson.encodeToJsonElement(RegisterInput(email, password, displayName))
-        val response = attempt(HttpMethod.Post, "/auth/register", body, emptyMap(), null)
+    suspend fun resetPassword(email: String, code: String, password: String) =
+        authenticate("/auth/password/reset", encode(ResetPasswordInput(email, code, password)))
+
+    suspend fun socialLogin(provider: String, idToken: String, displayName: String?) =
+        authenticate("/auth/social", encode(SocialLoginInput(provider, idToken, displayName)))
+
+    /** Any call that answers with tokens: keeps them, so the session starts. */
+    private suspend fun authenticate(path: String, body: JsonElement) {
+        val response = attempt(HttpMethod.Post, path, body, emptyMap(), null)
         if (!response.status.isSuccess()) throw toApiException(response)
         saveTokens(response.body())
     }

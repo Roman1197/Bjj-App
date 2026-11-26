@@ -19,7 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-private class MemoryStore : KeyValueStore {
+internal class MemoryStore : KeyValueStore {
     private val map = mutableMapOf<String, String>()
     override fun get(key: String) = map[key]
     override fun set(key: String, value: String?) {

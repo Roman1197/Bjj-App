@@ -19,7 +19,16 @@ android {
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.2.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Google sign-in needs the OAuth *web* client ID the API also trusts (GOOGLE_CLIENT_IDS).
+        // Pass -PgoogleWebClientId=... or set GOOGLE_WEB_CLIENT_ID; without one the button explains.
+        val googleWebClientId = (findProperty("googleWebClientId") as String?)
+            ?: System.getenv("GOOGLE_WEB_CLIENT_ID")
+            ?: ""
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId.trim()}\"")
     }
+
+    buildFeatures { buildConfig = true }
 
     signingConfigs {
         // A fixed key for preview builds, committed on purpose. Every APK CI produces is signed
@@ -52,6 +61,9 @@ kotlin {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play)
+    implementation(libs.googleid)
 
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)

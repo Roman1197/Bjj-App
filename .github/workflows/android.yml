@@ -21,6 +21,12 @@ defaults:
   run:
     working-directory: apps/kmp
 
+# Google sign-in in the published APK: the OAuth web client ID, set as a repository variable
+# (Settings → Secrets and variables → Actions → Variables). It is not a secret. Unset, the app
+# builds without Google and says so on the button.
+env:
+  GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+
 jobs:
   apk:
     name: Build and test

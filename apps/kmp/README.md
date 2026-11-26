@@ -38,6 +38,11 @@ put the phone on the same wifi, and enter the computer's address on the sign-in 
 example `192.168.1.10:3000`. The app adds `http://` and `/v1` itself. Cleartext HTTP is allowed
 in preview builds for exactly this; a store build should point at an HTTPS API.
 
+On a server you can **create an account** (name, email, password, belt), **continue with
+Google**, and reset a **forgotten password** with a code sent by email; on the local stack
+the email lands in Mailpit at `http://<computer>:8025`. Google needs a client ID at build
+time; see [Accounts](../../README.md#accounts-sign-up-google-forgotten-passwords).
+
 The link under it, **Explore as admin**, opens the same demo with everything unlocked and the
 Coach tab reaching every gym, the way an admin account sees a real server.
 
@@ -80,5 +85,5 @@ cd apps/kmp
 
 - Video playback: needs a Cloudflare Stream account; the player area is a placeholder.
 - Purchases: need App Store and Google Play products in RevenueCat.
-- Sign in with Apple and Google: the API supports them; the buttons are not in this app yet.
+- Sign in with Apple: the API supports it; the app has Google only, and iOS has neither yet.
 - Push reminders and offline downloads.

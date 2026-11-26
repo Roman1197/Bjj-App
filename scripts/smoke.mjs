@@ -581,7 +581,11 @@ if (r.status !== 200) {
   const ADM = r.data.accessToken;
   r = await call('GET', '/me', { token: ADM });
   check('the admin is an admin', r.data?.role === 'ADMIN', r.data?.role);
-  check('with every plan unlocked', r.data?.entitlement?.tier === 'ELITE', r.data?.entitlement?.tier);
+  check(
+    'with every plan unlocked',
+    r.data?.entitlement?.tier === 'ELITE',
+    r.data?.entitlement?.tier,
+  );
 
   r = await call('GET', '/academies', { token: ADM });
   check(
@@ -622,6 +626,338 @@ if (r.status !== 200) {
     body: { academyId: AID, techniqueId: techniques[0].id, message: 'From the admin' },
   });
   check('and set an assignment for the whole gym', r.status === 201, `status ${r.status}`);
+
+  section('admin site API');
+  r = await call('GET', '/admin/stats', { token: ADM });
+  check(
+    'the overview loads',
+    r.status === 200 && r.data.techniques.PUBLISHED >= 1 && r.data.drills >= 1,
+    `status ${r.status} drills=${r.data?.drills}`,
+  );
+  r = await call('GET', '/admin/stats', { token: CT });
+  check('a coach cannot reach the admin API', r.status === 403, `status ${r.status}`);
+  r = await call('GET', '/admin/stats');
+  check('nor can anyone signed out', r.status === 401, `status ${r.status}`);
+
+  // A technique, from draft to published.
+  const tslug = `smoke-technique-${stamp}`;
+  const tbody = {
+    name: `Smoke Technique ${stamp}`,
+    slug: tslug,
+    type: 'SWEEP',
+    summary: 'Made by the smoke test.',
+    keyDetails: ['First detail', '  ', 'Second detail'],
+    status: 'DRAFT',
+  };
+  r = await call('POST', '/admin/techniques', { token: ADM, body: tbody });
+  check(
+    'create a technique as a draft',
+    r.status === 201 && r.data.status === 'DRAFT',
+    `status ${r.status}`,
+  );
+  const tid = r.data?.id;
+  check(
+    'blank key details are dropped',
+    r.data?.keyDetails?.length === 2,
+    JSON.stringify(r.data?.keyDetails),
+  );
+  r = await call('POST', '/admin/techniques', { token: ADM, body: tbody });
+  check('a second technique with the same slug is refused', r.status === 409, `status ${r.status}`);
+  r = await call('POST', '/admin/techniques', {
+    token: ADM,
+    body: { ...tbody, slug: 'Not A Slug' },
+  });
+  check(
+    'a bad slug is refused with the reason',
+    r.status === 400 && r.data?.errors?.[0]?.path === 'slug',
+    `status ${r.status}`,
+  );
+  r = await call('GET', `/techniques/${tslug}`);
+  check('a draft is not in the app', r.status === 404, `status ${r.status}`);
+  r = await call('PUT', `/admin/techniques/${tid}`, {
+    token: ADM,
+    body: { ...tbody, status: 'PUBLISHED' },
+  });
+  check('publish it', r.status === 200 && r.data.publishedAt !== null, `status ${r.status}`);
+  r = await call('GET', `/techniques/${tslug}`);
+  check(
+    'and the app shows it',
+    r.status === 200 && r.data.name === tbody.name,
+    `status ${r.status}`,
+  );
+  r = await call('POST', `/admin/techniques/${tid}/relations`, {
+    token: ADM,
+    body: { toId: techniques[0].id, kind: 'SETUP_FOR' },
+  });
+  check(
+    'link it to another technique',
+    r.status === 201 && r.data.relations.length === 1,
+    `status ${r.status}`,
+  );
+  if (r.data?.relations?.[0]) {
+    r = await call('DELETE', `/admin/techniques/${tid}/relations/${r.data.relations[0].id}`, {
+      token: ADM,
+    });
+    check('and unlink it', r.status === 200 && r.data.relations.length === 0, `status ${r.status}`);
+  }
+  r = await call('GET', `/admin/techniques?q=${encodeURIComponent(tslug)}`, { token: ADM });
+  check(
+    'find it in the admin list',
+    r.status === 200 && r.data.total === 1,
+    `total=${r.data?.total}`,
+  );
+
+  // Positions.
+  r = await call('POST', '/admin/positions', {
+    token: ADM,
+    body: { slug: `smoke-position-${stamp}`, name: 'Smoke Position', family: 'guard' },
+  });
+  check('create a position', r.status === 201, `status ${r.status}`);
+  const pid = r.data?.id;
+  r = await call('PUT', `/admin/positions/${pid}`, {
+    token: ADM,
+    body: { slug: `smoke-position-${stamp}`, name: 'Smoke Position, renamed', family: 'top' },
+  });
+  check(
+    'rename it',
+    r.status === 200 && r.data.name === 'Smoke Position, renamed',
+    `status ${r.status}`,
+  );
+  r = await call('DELETE', `/admin/positions/${pid}`, { token: ADM });
+  check('delete it', r.status === 204, `status ${r.status}`);
+
+  // A program with a module and two lessons.
+  const pslug = `smoke-program-${stamp}`;
+  const pbody = { slug: pslug, title: 'Smoke Program', accessTier: 'FREE', status: 'DRAFT' };
+  r = await call('POST', '/admin/programs', { token: ADM, body: pbody });
+  check('create a program', r.status === 201, `status ${r.status}`);
+  const progId = r.data?.id;
+  r = await call('POST', `/admin/programs/${progId}/modules`, {
+    token: ADM,
+    body: { title: 'Week one' },
+  });
+  const modId = r.data?.modules?.[0]?.id;
+  check('add a module', r.status === 201 && !!modId, `status ${r.status}`);
+  for (const title of ['First lesson', 'Second lesson']) {
+    r = await call('POST', `/admin/programs/${progId}/modules/${modId}/lessons`, {
+      token: ADM,
+      body: { title, techniqueId: tid, drillReps: 10 },
+    });
+  }
+  const lessons = r.data?.modules?.[0]?.lessons ?? [];
+  check('add two lessons', lessons.length === 2, `lessons=${lessons.length}`);
+  r = await call('PUT', `/admin/programs/${progId}/modules/${modId}/lessons/order`, {
+    token: ADM,
+    body: { ids: lessons.map((l) => l.id).reverse() },
+  });
+  check(
+    'reorder them',
+    r.data?.modules?.[0]?.lessons?.[0]?.title === 'Second lesson',
+    `status ${r.status}`,
+  );
+  r = await call('PUT', `/admin/programs/${progId}/modules/${modId}/lessons/order`, {
+    token: ADM,
+    body: { ids: [lessons[0].id] },
+  });
+  check('a reorder that leaves one out is refused', r.status === 400, `status ${r.status}`);
+  r = await call('PUT', `/admin/programs/${progId}`, {
+    token: ADM,
+    body: { ...pbody, status: 'PUBLISHED' },
+  });
+  check(
+    'publish the program',
+    r.status === 200 && r.data.publishedAt !== null,
+    `status ${r.status}`,
+  );
+  r = await call('GET', `/programs/${pslug}`, { token: AT });
+  check(
+    'and the app shows it, lessons in the new order',
+    r.data?.modules?.[0]?.lessons?.[0]?.title === 'Second lesson',
+    `status ${r.status}`,
+  );
+
+  // A drill for the new technique, drawn from a base pose.
+  r = await call('GET', '/admin/drills/poses', { token: ADM });
+  const basePose = Object.keys(r.data ?? {})[0];
+  check('the base poses load', r.status === 200 && !!basePose, `status ${r.status}`);
+  const dbody = {
+    slug: tslug,
+    kind: 'technique',
+    title: tbody.name,
+    steps: [
+      { from: basePose, caption: 'Start here.' },
+      { from: basePose, caption: 'Then this.', a: { torso: 190 } },
+    ],
+  };
+  r = await call('POST', '/admin/drills', {
+    token: ADM,
+    body: { ...dbody, steps: [{ from: 'noSuchPose', caption: 'x' }] },
+  });
+  check(
+    'a drill that cannot be drawn is refused',
+    r.status === 400 && /noSuchPose/.test(JSON.stringify(r.data)),
+    `status ${r.status}`,
+  );
+  r = await call('POST', '/admin/drills', { token: ADM, body: dbody });
+  check('create a drill', r.status === 201, `status ${r.status}`);
+  const drillId = r.data?.id;
+  r = await call('GET', '/drills');
+  check(
+    'the app downloads it with the base poses',
+    r.status === 200 && r.data.drills.some((d) => d.id === tslug) && !!r.data.poses[basePose],
+    `status ${r.status}`,
+  );
+  r = await call('GET', `/admin/techniques/${tid}`, { token: ADM });
+  check('the technique now shows it has a drill', r.data?.hasDrill === true);
+
+  // Translations: the new texts appear as missing until translated.
+  r = await call('GET', `/admin/translations?missing=pt&q=${encodeURIComponent(tbody.name)}`, {
+    token: ADM,
+  });
+  check(
+    'a new technique is listed as untranslated',
+    r.status === 200 && r.data.total >= 1,
+    `total=${r.data?.total}`,
+  );
+  r = await call('PUT', '/admin/translations', {
+    token: ADM,
+    body: { locale: 'pt', source: tbody.name, text: `Técnica de teste ${stamp}` },
+  });
+  check('translate it', r.status === 204, `status ${r.status}`);
+  r = await call('GET', '/translations/pt');
+  check('the app downloads the translation', r.data?.[tbody.name] === `Técnica de teste ${stamp}`);
+  check(
+    'along with the built-in ones',
+    r.data?.['Rear Naked Choke'] === 'Mata-leão',
+    r.data?.['Rear Naked Choke'],
+  );
+  r = await call('PUT', '/admin/translations', {
+    token: ADM,
+    body: { locale: 'pt', source: tbody.name, text: '' },
+  });
+  r = await call('GET', '/translations/pt');
+  check('an empty translation removes it', r.data?.[tbody.name] === undefined);
+  r = await call('GET', '/translations/xx');
+  check('an unknown language is refused', r.status === 400, `status ${r.status}`);
+
+  // Users: plans, roles, suspension. On a throwaway account, so the rest of the run is unaffected.
+  const subjectEmail = `smoke.subject.${stamp}@example.com`;
+  r = await call('POST', '/auth/register', {
+    body: { email: subjectEmail, password, displayName: 'Smoke Subject' },
+  });
+  const subjectRefresh = r.data?.refreshToken;
+  r = await call('GET', `/admin/users?q=${encodeURIComponent(subjectEmail)}`, { token: ADM });
+  const subjectId = r.data?.items?.[0]?.id;
+  check(
+    'find a user',
+    r.status === 200 && r.data.total === 1 && !!subjectId,
+    `total=${r.data?.total}`,
+  );
+  r = await call('POST', `/admin/users/${subjectId}/entitlements`, {
+    token: ADM,
+    body: { tier: 'PRO', expiresAt: null },
+  });
+  const grantId = r.data?.entitlements?.[0]?.id;
+  check(
+    'give them PRO',
+    r.status === 201 && r.data.tier === 'PRO',
+    `status ${r.status} tier=${r.data?.tier}`,
+  );
+  r = await call('DELETE', `/admin/users/${subjectId}/entitlements/${grantId}`, { token: ADM });
+  check('and take it back', r.status === 200 && r.data.tier === 'FREE', `tier=${r.data?.tier}`);
+  r = await call('PUT', `/admin/users/${subjectId}/role`, {
+    token: ADM,
+    body: { role: 'CREATOR' },
+  });
+  check('make them a creator', r.status === 200 && r.data.role === 'CREATOR', `status ${r.status}`);
+  r = await call('POST', '/auth/refresh', { body: { refreshToken: subjectRefresh } });
+  check(
+    'which signs them out, so their next session carries the role',
+    r.status === 401,
+    `status ${r.status}`,
+  );
+  r = await call('PUT', `/admin/users/${subjectId}/active`, {
+    token: ADM,
+    body: { isActive: false },
+  });
+  check('suspend them', r.status === 200 && r.data.isActive === false, `status ${r.status}`);
+  r = await call('POST', '/auth/login', { body: { email: subjectEmail, password } });
+  check('and they cannot sign in', r.status === 401, `status ${r.status}`);
+  r = await call('PUT', `/admin/users/${subjectId}/active`, {
+    token: ADM,
+    body: { isActive: true },
+  });
+  r = await call('POST', '/auth/login', { body: { email: subjectEmail, password } });
+  check('until reactivated', r.status === 200, `status ${r.status}`);
+  r = await call('GET', '/me', { token: ADM });
+  r = await call('PUT', `/admin/users/${r.data.id}/role`, { token: ADM, body: { role: 'USER' } });
+  check('an admin cannot remove their own admin role', r.status === 400, `status ${r.status}`);
+
+  r = await call('GET', '/admin/academies', { token: ADM });
+  check(
+    'every academy is listed',
+    r.status === 200 && r.data.some((a) => a.id === AID),
+    `status ${r.status}`,
+  );
+  r = await call('GET', '/admin/audit?action=technique', { token: ADM });
+  check(
+    'the audit log shows what was done',
+    r.status === 200 &&
+      r.data.items.some((e) => e.action === 'technique.create' && e.subject === `technique:${tid}`),
+    `status ${r.status}`,
+  );
+
+  // Clean up what the app would otherwise show.
+  await call('DELETE', `/admin/drills/${drillId}`, { token: ADM });
+  r = await call('DELETE', `/admin/programs/${progId}`, { token: ADM });
+  check('delete the program', r.status === 204, `status ${r.status}`);
+  r = await call('DELETE', `/admin/techniques/${tid}`, { token: ADM });
+  check('delete the technique', r.status === 204, `status ${r.status}`);
+  r = await call('GET', `/techniques/${tslug}`);
+  check('and the app no longer shows it', r.status === 404, `status ${r.status}`);
+}
+
+section('password reset');
+{
+  // The local stack's API sends email to Mailpit; its API is how this run reads the code.
+  const MAILPIT = (process.env.SMOKE_MAILPIT_URL ?? 'http://127.0.0.1:8025').replace(/\/$/, '');
+  const inbox = await fetch(`${MAILPIT}/api/v1/messages`).catch(() => null);
+  const resetEmail = `smoke.reset.${stamp}@example.com`;
+  r = await call('POST', '/auth/password/forgot', { body: { email: `nobody.${stamp}@example.com` } });
+  check('asking for an unknown address looks the same as a known one', r.status === 204, `status ${r.status}`);
+  if (!inbox?.ok) {
+    skip('the reset flow', `no Mailpit at ${MAILPIT} to read the emailed code from`);
+  } else {
+    r = await call('POST', '/auth/register', { body: { email: resetEmail, password, displayName: 'Smoke Reset' } });
+    const oldRefresh = r.data?.refreshToken;
+    r = await call('POST', '/auth/password/forgot', { body: { email: resetEmail, locale: 'pt' } });
+    check('ask for a reset code', r.status === 204, `status ${r.status}`);
+    let message = null;
+    for (let i = 0; i < 20 && !message; i++) {
+      const list = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${resetEmail}`)}`)).json();
+      message = list.messages?.[0] ?? null;
+      if (!message) await new Promise((done) => setTimeout(done, 250));
+    }
+    const code = message?.Subject?.match(/\d{6}/)?.[0];
+    check('the code arrives by email, in the language asked for', !!code && /código/.test(message.Subject), message?.Subject);
+    const newPassword = 'Smoke-reset-2';
+    r = await call('POST', '/auth/password/reset', {
+      body: { email: resetEmail, code: code === '000000' ? '111111' : '000000', password: newPassword },
+    });
+    check('a wrong code is refused', r.status === 400, `status ${r.status}`);
+    r = await call('POST', '/auth/password/reset', { body: { email: resetEmail, code, password: 'short' } });
+    check('a weak new password is refused', r.status === 400, `status ${r.status}`);
+    r = await call('POST', '/auth/password/reset', { body: { email: resetEmail, code, password: newPassword } });
+    check('the right code sets the new password and signs in', r.status === 200 && !!r.data?.accessToken, `status ${r.status}`);
+    r = await call('POST', '/auth/password/reset', { body: { email: resetEmail, code, password: newPassword } });
+    check('the code works only once', r.status === 400, `status ${r.status}`);
+    r = await call('POST', '/auth/login', { body: { email: resetEmail, password } });
+    check('the old password no longer works', r.status === 401, `status ${r.status}`);
+    // (The reset itself signed in with the new password; a sixth sign-in here would hit the
+    // per-address limit of five every fifteen minutes.)
+    r = await call('POST', '/auth/refresh', { body: { refreshToken: oldRefresh } });
+    check('and the sessions from before are ended', r.status === 401, `status ${r.status}`);
+  }
 }
 
 section('billing and privacy');

@@ -26,6 +26,28 @@ export const loginSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 
 export const refreshSchema = z.object({ refreshToken: z.string().min(20).max(500) });
+
+/** The languages a password-reset email can be written in. */
+export const EmailLocale = z.enum(['en', 'pt', 'es', 'ru', 'he']);
+export type EmailLocale = z.infer<typeof EmailLocale>;
+
+/**
+ * Step one of a forgotten password: email a reset code. The answer is the same whether or not
+ * the address has an account, so it cannot be used to find out who is signed up.
+ */
+export const forgotPasswordSchema = z.object({
+  email: z.email().max(254).toLowerCase().trim(),
+  locale: EmailLocale.default('en'),
+});
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+/** Step two: the six-digit code from the email and a new password. Signs the user in. */
+export const resetPasswordSchema = z.object({
+  email: z.email().max(254).toLowerCase().trim(),
+  code: z.string().trim().regex(/^\d{6}$/, 'The code is the six digits from the email'),
+  password: passwordSchema,
+});
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type RefreshInput = z.infer<typeof refreshSchema>;
 
 export const socialLoginSchema = z.object({

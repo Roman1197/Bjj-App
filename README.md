@@ -11,6 +11,7 @@ through subscription tiers, **early access** windows, and premium programs.
 apps/api          NestJS + Fastify + PostgreSQL/Prisma + Redis
 apps/mobile       Expo (React Native) app — athlete and coach in one binary
 apps/kmp          Kotlin Multiplatform app (Compose) — the rewrite, Android APK built in CI
+apps/admin        Admin website (React + Vite): content, drills, translations, users
 packages/shared   Zod schemas + types shared by app and API (the contract)
 infra             docker-compose, API Dockerfile, deploy notes
 docs              architecture, data model, monetization, security, roadmap, ADRs
@@ -75,6 +76,32 @@ what each container is doing, which ports are taken by something else, and what 
 then names the root cause rather than the three symptoms it causes.
 Registration is rate-limited to 5 attempts per 15 minutes per IP, so back-to-back runs will
 trip the limiter — `pnpm stack:reset`, or wait it out.
+
+### Accounts: sign-up, Google, forgotten passwords
+
+The app and the admin website both sign in with email and password, create accounts, and
+reset a forgotten password by a six-digit code sent by email (valid 30 minutes, five tries,
+at most three codes an hour per account; a reset signs out every other device).
+
+**Email.** On the local stack every email goes to **Mailpit**, a test inbox at
+**http://localhost:8025**: nothing leaves your computer. On a real server, set `SMTP_URL`
+(for example `smtps://user:password@smtp.example.com:465`) and `MAIL_FROM` for the API.
+Without `SMTP_URL` the API writes the email to its log instead of sending it.
+
+**Continue with Google** needs three things from the
+[Google Cloud console](https://console.cloud.google.com/apis/credentials), in one project:
+
+1. An OAuth client of type **Web application**. Its client ID is what the app asks Google for.
+2. An OAuth client of type **Android**, package `app.bjjdrills.mobile`, with the SHA-1 of the key
+   that signs the APK. Preview builds use the committed key in `apps/kmp/androidApp`, whose SHA-1 is
+   `F7:8E:85:0E:FA:61:80:73:12:0F:A2:A6:71:B5:EC:BA:60:17:3B:05`. A store build adds its own.
+3. The web client ID in two places: the API's `GOOGLE_CLIENT_IDS` (it accepts only tokens made
+   for it), and the app build's `GOOGLE_WEB_CLIENT_ID`: a repository variable of that name for
+   the CI-built APK (Settings → Secrets and variables → Actions → Variables), or
+   `-PgoogleWebClientId=...` locally. It is an identifier, not a secret.
+
+A build without it shows the button and explains what is missing. The first Google sign-in
+creates the account; an existing account with the same verified email is joined to it.
 
 ### Then the app, on your phone
 
@@ -162,10 +189,31 @@ pnpm --filter @bjj/api admin:grant you@example.com
 pnpm --filter @bjj/api admin:grant you@example.com --revoke
 ```
 
+**The admin website** is on **http://localhost:8080** once the stack is up. Sign in with an
+admin account to manage everything the app shows: techniques, positions and tags, programs
+with their modules and lessons, the drill animations (with a live preview), the content
+translations, users and their plans, academies, and the audit log of every change. Phones get
+the changes the next time the app loads. See [apps/admin/README.md](apps/admin/README.md).
+
 ```bash
 pnpm typecheck    # shared + api + mobile
 pnpm test
 ```
+
+## Project graph
+
+[graphify-out/](graphify-out/) is a map of the code made with
+[graphify](https://pypi.org/project/graphifyy/): every class, function, screen, route and
+dependency across the API, the app, the admin site and the shared contract, with what calls or
+uses what, grouped into named areas.
+
+- **graph.html**: open it in a browser to explore, search, and switch areas on and off.
+- **GRAPH_REPORT.md**: the most connected pieces, the areas, and cross-cutting links.
+- **graph.json**: the raw graph, for `graphify query "how does password reset work"`,
+  `graphify path "AuthController" "MailService"` or `graphify explain "HttpBackend"`.
+
+It was built from the code alone (no AI, no API key). After changes, refresh it with
+`pip install "graphifyy[sql]" && graphify update .`
 
 ## The three rules this architecture is built on
 

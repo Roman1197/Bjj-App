@@ -21,6 +21,7 @@
     "phone": "node scripts/dev-phone.mjs",
     "web:phone": "node scripts/web-phone.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "admin": "pnpm --filter @bjj/admin dev",
     "doctor": "node scripts/doctor.mjs",
     "curriculum:import": "pnpm --filter @bjj/api curriculum:import"
   },

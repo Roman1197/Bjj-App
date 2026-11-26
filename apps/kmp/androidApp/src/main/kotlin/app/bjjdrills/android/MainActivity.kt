@@ -22,15 +22,15 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.WHITE, Color.WHITE),
         )
 
-        state = AppState(AndroidKeyValueStore(applicationContext))
+        state = AppState(AndroidKeyValueStore(applicationContext), GoogleAuth(this, BuildConfig.GOOGLE_WEB_CLIENT_ID))
         state.restore()
 
-        // Back walks the app's own screens first; at the root of the first tab it leaves.
+        // Back walks the sign-in pages and the app's own screens first; at the root it leaves.
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    if (!state.navigator.back()) finish()
+                    if (!state.back()) finish()
                 }
             },
         )

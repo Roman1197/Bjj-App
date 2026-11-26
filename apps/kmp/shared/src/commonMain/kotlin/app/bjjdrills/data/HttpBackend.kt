@@ -1,5 +1,8 @@
 package app.bjjdrills.data
 
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.HttpClient
 import app.bjjdrills.i18n.I18n
 import app.bjjdrills.i18n.Language
 import app.bjjdrills.i18n.S
@@ -58,12 +61,14 @@ class HttpBackend(
     baseUrl: String,
     private val store: KeyValueStore,
     private val onSessionEnded: () -> Unit,
+    /** Tests pass a mock engine; the app uses the platform's own. */
+    engine: HttpClientEngine? = null,
 ) : Backend {
     private val base = baseUrl.trimEnd('/')
     override val label: String = base
     override val isDemo: Boolean = false
 
-    private val client = createHttpClient {
+    private val setup: HttpClientConfig<*>.() -> Unit = {
         expectSuccess = false
         install(ContentNegotiation) { json(ApiJson) }
         install(HttpTimeout) {
@@ -71,19 +76,32 @@ class HttpBackend(
             requestTimeoutMillis = 20_000
         }
     }
+    private val client = if (engine != null) HttpClient(engine, setup) else createHttpClient(setup)
     private val refreshLock = Mutex()
 
     val hasSession: Boolean get() = store.get(REFRESH_KEY) != null
 
-    suspend fun login(email: String, password: String) {
-        val response = attempt(HttpMethod.Post, "/auth/login", ApiJson.encodeToJsonElement(LoginInput(email, password)), emptyMap(), null)
+    suspend fun login(email: String, password: String) =
+        authenticate("/auth/login", encode(LoginInput(email, password)))
+
+    suspend fun register(email: String, password: String, displayName: String, belt: Belt, timezone: String) =
+        authenticate("/auth/register", encode(RegisterInput(email, password, displayName, belt, timezone)))
+
+    /** Sends a reset code by email. The server answers the same whether or not the account exists. */
+    suspend fun forgotPassword(email: String, locale: String) {
+        val response = attempt(HttpMethod.Post, "/auth/password/forgot", encode(ForgotPasswordInput(email, locale)), emptyMap(), null)
         if (!response.status.isSuccess()) throw toApiException(response)
-        saveTokens(response.body())
     }
 
-    suspend fun register(email: String, password: String, displayName: String) {
-        val body = ApiJson.encodeToJsonElement(RegisterInput(email, password, displayName))
-        val response = attempt(HttpMethod.Post, "/auth/register", body, emptyMap(), null)
+    suspend fun resetPassword(email: String, code: String, password: String) =
+        authenticate("/auth/password/reset", encode(ResetPasswordInput(email, code, password)))
+
+    suspend fun socialLogin(provider: String, idToken: String, displayName: String?) =
+        authenticate("/auth/social", encode(SocialLoginInput(provider, idToken, displayName)))
+
+    /** Any call that answers with tokens: keeps them, so the session starts. */
+    private suspend fun authenticate(path: String, body: JsonElement) {
+        val response = attempt(HttpMethod.Post, path, body, emptyMap(), null)
         if (!response.status.isSuccess()) throw toApiException(response)
         saveTokens(response.body())
     }
@@ -100,15 +118,26 @@ class HttpBackend(
         clearTokens()
     }
 
-    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?): Page<TechniqueListItem> =
-        get("/techniques", mapOf("limit" to "30", "q" to query?.takeIf { it.isNotBlank() }, "type" to type?.name, "cursor" to cursor))
+    // Content arrives in English and is shown in the app's language (see Localize.kt).
 
-    override suspend fun technique(slug: String): TechniqueDetail = get("/techniques/$slug")
+    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?): Page<TechniqueListItem> =
+        get<Page<TechniqueListItem>>(
+            "/techniques",
+            mapOf("limit" to "30", "q" to query?.takeIf { it.isNotBlank() }, "type" to type?.name, "cursor" to cursor),
+        ).let { page -> page.copy(items = page.items.map { it.translated() }) }
+
+    override suspend fun technique(slug: String): TechniqueDetail = get<TechniqueDetail>("/techniques/$slug").translated()
 
     override suspend fun programs(): List<ProgramListItem> =
-        get<Page<ProgramListItem>>("/programs", mapOf("limit" to "50")).items
+        get<Page<ProgramListItem>>("/programs", mapOf("limit" to "50")).items.map { it.translated() }
 
-    override suspend fun program(slug: String): ProgramDetail = get("/programs/$slug")
+    override suspend fun program(slug: String): ProgramDetail = get<ProgramDetail>("/programs/$slug").translated()
+
+    /** The drill animations the admin site manages, as drills.json text. */
+    override suspend fun drillLibrary(): String? = get<JsonElement>("/drills").toString()
+
+    override suspend fun contentTranslations(language: Language): Map<String, String> =
+        if (language == Language.ENGLISH) emptyMap() else get("/translations/${language.code}")
 
     override suspend fun enroll(programId: String) {
         send(HttpMethod.Post, "/programs/$programId/enroll")

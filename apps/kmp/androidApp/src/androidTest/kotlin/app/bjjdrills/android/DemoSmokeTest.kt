@@ -147,6 +147,26 @@ class DemoSmokeTest {
     }
 
     @Test
+    fun opensTheAccountPagesAndBackOut() {
+        // Create an account: Google first, then the form, with a belt to pick.
+        scrollToAndTap("New here? Create an account")
+        waitFor("Create your account")
+        waitFor("Continue with Google")
+        waitFor("Purple")
+        // Checked before anything is sent: no server needed.
+        tap("Purple")
+        back()
+        waitFor("Explore with demo data")
+
+        // A forgotten password asks for the email, then takes the code.
+        scrollToAndTap("Forgot password?")
+        waitFor("Reset your password")
+        waitFor("Send code")
+        back()
+        waitFor("Explore with demo data")
+    }
+
+    @Test
     fun theAdminSeesEverythingUnlocked() {
         tap("Explore as admin: everything unlocked")
         // A PRO technique plays for the admin: no upgrade offer, the drill instead.

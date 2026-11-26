@@ -1,0 +1,71 @@
+package app.bjjdrills.data
+
+/**
+ * Everything the app asks of a server. Two implementations: [HttpBackend] talks to the real API,
+ * and [DemoBackend] answers from built-in data, so the app can be explored with no server.
+ * Screens only ever see this interface.
+ */
+interface Backend {
+    /** Shown in the Me tab: "Demo data" or the server's address. */
+    val label: String
+    val isDemo: Boolean
+
+    suspend fun me(): MeResponse
+    suspend fun signOut()
+    suspend fun deleteAccount()
+
+    suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?): Page<TechniqueListItem>
+    suspend fun technique(slug: String): TechniqueDetail
+    suspend fun programs(): List<ProgramListItem>
+    suspend fun program(slug: String): ProgramDetail
+    suspend fun enroll(programId: String)
+    suspend fun completeLesson(lessonId: String)
+
+    suspend fun trainingStats(): TrainingStats
+    suspend fun logSession(input: CreateTrainingSessionInput)
+    suspend fun myAssignments(): List<AthleteAssignment>
+    suspend fun setAssignmentStatus(assignmentId: String, status: AssignmentStatus)
+
+    suspend fun createAcademy(input: CreateAcademyInput): CreatedAcademy
+    suspend fun academy(academyId: String): AcademyDetail
+    suspend fun roster(academyId: String, sort: RosterSort, inactiveOnly: Boolean): List<RosterEntry>
+    suspend fun assignableAthletes(academyId: String): List<AssignableAthlete>
+    suspend fun athlete(academyId: String, athleteId: String): AthleteDetail
+    suspend fun coachAssignments(academyId: String, filter: AssignmentFilter): List<CoachAssignment>
+    suspend fun createAssignment(input: CreateAssignmentInput)
+
+    suspend fun classes(academyId: String): List<ClassSessionSummary>
+    suspend fun createClass(academyId: String, input: CreateClassInput): String
+    suspend fun classAttendance(academyId: String, classId: String): ClassAttendance
+    suspend fun markAttendance(academyId: String, classId: String, entries: List<AttendanceEntry>)
+    suspend fun deleteClass(academyId: String, classId: String)
+
+    suspend fun timetable(academyId: String): Timetable
+    suspend fun setTimezone(academyId: String, timezone: String)
+    suspend fun addSlot(academyId: String, input: TimetableSlotInput)
+    suspend fun removeSlot(academyId: String, slotId: String)
+    suspend fun timetableToday(academyId: String): TimetableDay
+    suspend fun openSlot(academyId: String, slotId: String): String
+
+    /** Demo only: what a purchase would do. The real app buys through the stores. */
+    suspend fun demoUpgrade(tier: AccessTier) {}
+}
+
+/**
+ * A refusal from the API, with its message ready to show. [code] carries the API's machine
+ * reason where it gave one: UPGRADE_REQUIRED opens the paywall, EARLY_ACCESS_ONLY shows a date.
+ */
+class ApiException(
+    val status: Int,
+    override val message: String,
+    val code: String? = null,
+) : Exception(message) {
+    val isUnreachable: Boolean get() = status == 0
+    val needsUpgrade: Boolean get() = code == "UPGRADE_REQUIRED"
+}
+
+/** The words a person should see for any failure. */
+fun Throwable.friendlyMessage(): String = when (this) {
+    is ApiException -> message
+    else -> message?.takeIf { it.isNotBlank() } ?: "Something went wrong. Try again."
+}

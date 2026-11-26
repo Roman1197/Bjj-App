@@ -3,9 +3,9 @@
 #   docker compose -f infra/docker-compose.yml up --build      (or: pnpm stack:up)
 #
 # Brings up Postgres and Redis, runs the migrations and the seed once, then starts the API on
-# http://localhost:3000. To use it from a phone on the same wifi, set expo.extra.apiUrl in
-# apps/mobile/app.json to http://<your-computer's-LAN-IP>:3000/v1 — on the phone, "localhost"
-# means the phone.
+# http://localhost:3000 and the admin site on http://localhost:8080. To use it from a phone on
+# the same wifi, set expo.extra.apiUrl in apps/mobile/app.json to
+# http://<your-computer's-LAN-IP>:3000/v1 — on the phone, "localhost" means the phone.
 name: bjj
 
 services:
@@ -97,6 +97,19 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081}
     # 0.0.0.0 so the phone on your wifi can reach it, not just the host.
     ports: ['3000:3000']
+    restart: unless-stopped
+
+  # The admin site, on http://localhost:8080. Sign in with an admin account (the seed creates
+  # admin@bjj.local locally). nginx serves the site and forwards /v1 to the API.
+  admin:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.admin
+    image: bjj-admin
+    container_name: bjj-admin
+    depends_on:
+      api: { condition: service_started }
+    ports: ['8080:80']
     restart: unless-stopped
 
   # Metro, for loading the app onto a phone. Not in the default stack — it is heavier than the

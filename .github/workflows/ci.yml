@@ -56,3 +56,6 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      - name: Build the admin site
+        run: pnpm --filter @bjj/admin build

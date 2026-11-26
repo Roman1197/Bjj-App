@@ -42,8 +42,9 @@ class DemoSmokeTest {
         scenario.close()
     }
 
+    /** Section labels are drawn in capitals ("KEY DETAILS"), so checks ignore case. */
     private fun waitFor(text: String) {
-        compose.waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMillis = 10_000)
+        compose.waitUntilAtLeastOneExists(hasText(text, substring = true, ignoreCase = true), timeoutMillis = 10_000)
     }
 
     /** Exact by default: "Gi" must not hit "Evening gi class", nor "Coach" hit "Demo Coach". */

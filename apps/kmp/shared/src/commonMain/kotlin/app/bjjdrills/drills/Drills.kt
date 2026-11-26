@@ -1,5 +1,8 @@
 package app.bjjdrills.drills
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -171,7 +174,20 @@ fun frameFor(poses: List<Pose>, aspect: Float = 5f / 3f, pad: Float = 10f): Fram
 
 /** Every drill, read once from the embedded drills.json. */
 object DrillLibrary {
-    val all: List<Drill> by lazy { parse(DRILLS_JSON) }
+    private val builtIn: List<Drill> by lazy { parse(DRILLS_JSON) }
+
+    /** Drills from the server's admin-managed library, when signed in to one that has them. */
+    private var fromServer by mutableStateOf<List<Drill>?>(null)
+
+    val all: List<Drill> get() = fromServer ?: builtIn
+
+    /**
+     * Uses the server's drills (drills.json text), or the built-in ones for null. A library that
+     * does not parse, or is empty, is ignored: the built-in drills are better than none.
+     */
+    fun use(json: String?) {
+        fromServer = json?.let { runCatching { parse(it) }.getOrNull() }?.takeIf { it.isNotEmpty() }
+    }
 
     fun forSlug(slug: String): Drill? = all.firstOrNull { it.id == slug }
 

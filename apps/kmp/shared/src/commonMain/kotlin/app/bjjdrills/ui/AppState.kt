@@ -1,5 +1,7 @@
 package app.bjjdrills.ui
 
+import app.bjjdrills.i18n.ServerContent
+import app.bjjdrills.drills.DrillLibrary
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -123,8 +125,15 @@ class AppState(private val store: KeyValueStore) {
     val navigator = Navigator()
     val snackbar = SnackbarHostState()
 
-    var backend by mutableStateOf<Backend?>(null)
-        private set
+    private var backendState by mutableStateOf<Backend?>(null)
+
+    /** Setting it also fetches what the admin site manages: the drills and the translations. */
+    var backend: Backend?
+        get() = backendState
+        private set(value) {
+            backendState = value
+            loadAppData(value)
+        }
     var me by mutableStateOf<MeResponse?>(null)
         private set
     var booting by mutableStateOf(true)
@@ -149,8 +158,44 @@ class AppState(private val store: KeyValueStore) {
         languageChoice = language
         store.set(LANGUAGE_KEY, language?.code)
         I18n.language = language ?: Language.forCode(deviceLanguageCode())
-        // Loaded content (technique notes, programs) is translated as it loads: load it again.
+        // Loaded content (technique notes, programs) is translated as it loads: load it again,
+        // once this language's translations are in from the server.
+        backend?.let { loadTranslations(it) }
         changed()
+    }
+
+    /**
+     * The server's drill animations and content translations, edited on the admin site. Any
+     * failure keeps what the app has built in: a missing extra never stops the app working.
+     */
+    private fun loadAppData(current: Backend?) {
+        if (current == null) {
+            DrillLibrary.use(null)
+            ServerContent.tables = emptyMap()
+            return
+        }
+        scope.launch {
+            DrillLibrary.use(attemptOrNull { current.drillLibrary() })
+            changed()
+        }
+        loadTranslations(current)
+    }
+
+    private fun loadTranslations(current: Backend) {
+        val language = I18n.language
+        scope.launch {
+            val table = attemptOrNull { current.contentTranslations(language) } ?: return@launch
+            ServerContent.tables = ServerContent.tables + (language to table)
+            changed()
+        }
+    }
+
+    private suspend fun <T> attemptOrNull(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     fun restore() {

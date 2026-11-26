@@ -26,6 +26,15 @@ interface Backend {
     suspend fun myAssignments(): List<AthleteAssignment>
     suspend fun setAssignmentStatus(assignmentId: String, status: AssignmentStatus)
 
+    /**
+     * The drill animations as drills.json text, from the server's admin-managed library. Null:
+     * use the ones built into the app (the demo, or a server that has none).
+     */
+    suspend fun drillLibrary(): String? = null
+
+    /** Content translations edited on the admin site, keyed by the English text. */
+    suspend fun contentTranslations(language: app.bjjdrills.i18n.Language): Map<String, String> = emptyMap()
+
     suspend fun createAcademy(input: CreateAcademyInput): CreatedAcademy
 
     /** Admins only: every academy on the platform. */

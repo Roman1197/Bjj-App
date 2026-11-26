@@ -1,5 +1,9 @@
 package app.bjjdrills.i18n
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 /*
  * Translations of the curriculum: technique names and notes, programs, the demo gym's classes,
  * and the drill titles and captions. Keyed by the English text, so anything without a
@@ -9,7 +13,16 @@ package app.bjjdrills.i18n
  */
 
 /** This text in the current language, or as it is when there is no translation. */
-fun String.localized(): String = CONTENT[I18n.language]?.get(this) ?: this
+fun String.localized(): String =
+    ServerContent.tables[I18n.language]?.get(this) ?: CONTENT[I18n.language]?.get(this) ?: this
+
+/**
+ * Translations downloaded from the server, which the admin site edits. They win over the
+ * built-in ones, so a correction made there reaches phones without a new release.
+ */
+object ServerContent {
+    var tables by mutableStateOf<Map<Language, Map<String, String>>>(emptyMap())
+}
 
 internal val CONTENT: Map<Language, Map<String, String>> by lazy {
     mapOf(

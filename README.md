@@ -11,6 +11,7 @@ through subscription tiers, **early access** windows, and premium programs.
 apps/api          NestJS + Fastify + PostgreSQL/Prisma + Redis
 apps/mobile       Expo (React Native) app — athlete and coach in one binary
 apps/kmp          Kotlin Multiplatform app (Compose) — the rewrite, Android APK built in CI
+apps/admin        Admin website (React + Vite): content, drills, translations, users
 packages/shared   Zod schemas + types shared by app and API (the contract)
 infra             docker-compose, API Dockerfile, deploy notes
 docs              architecture, data model, monetization, security, roadmap, ADRs
@@ -161,6 +162,12 @@ an existing account an admin, or take it back:
 pnpm --filter @bjj/api admin:grant you@example.com
 pnpm --filter @bjj/api admin:grant you@example.com --revoke
 ```
+
+**The admin website** is on **http://localhost:8080** once the stack is up. Sign in with an
+admin account to manage everything the app shows: techniques, positions and tags, programs
+with their modules and lessons, the drill animations (with a live preview), the content
+translations, users and their plans, academies, and the audit log of every change. Phones get
+the changes the next time the app loads. See [apps/admin/README.md](apps/admin/README.md).
 
 ```bash
 pnpm typecheck    # shared + api + mobile

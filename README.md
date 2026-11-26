@@ -200,6 +200,21 @@ pnpm typecheck    # shared + api + mobile
 pnpm test
 ```
 
+## Project graph
+
+[graphify-out/](graphify-out/) is a map of the code made with
+[graphify](https://pypi.org/project/graphifyy/): every class, function, screen, route and
+dependency across the API, the app, the admin site and the shared contract, with what calls or
+uses what, grouped into named areas.
+
+- **graph.html**: open it in a browser to explore, search, and switch areas on and off.
+- **GRAPH_REPORT.md**: the most connected pieces, the areas, and cross-cutting links.
+- **graph.json**: the raw graph, for `graphify query "how does password reset work"`,
+  `graphify path "AppState" "PasswordResetService"` or `graphify explain "HttpBackend"`.
+
+It was built from the code alone (no AI, no API key). After changes, refresh it with
+`pip install "graphifyy[sql]" && graphify update .`
+
 ## The three rules this architecture is built on
 
 1. **The server decides what unlocks.** The access token carries no entitlement claim. Every

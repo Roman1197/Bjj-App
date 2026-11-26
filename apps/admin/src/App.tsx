@@ -1,7 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import type { MeResponse } from '@bjj/shared';
-import { api, hasSession, setSignedOutHandler, signIn, signOut } from './api';
+import {
+  api,
+  forgotPassword,
+  hasSession,
+  resetPassword,
+  setSignedOutHandler,
+  signIn,
+  signOut,
+} from './api';
 import { Field, Problems, Toaster, useSave } from './components/ui';
 import { AcademiesPage } from './pages/Academies';
 import { AuditPage } from './pages/Audit';
@@ -96,60 +104,174 @@ export function App() {
   );
 }
 
+type SignInStep = 'sign-in' | 'forgot' | 'reset';
+
+/** Admin accounts only. A forgotten password is reset here, by a code sent to the email. */
 function SignIn({ onSignedIn }: { onSignedIn: (me: MeResponse) => void }) {
+  const [step, setStep] = useState<SignInStep>('sign-in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [again, setAgain] = useState('');
   const save = useSave();
+
+  async function enter() {
+    const me = await api<MeResponse>('GET', '/me');
+    if (me.role !== 'ADMIN') {
+      await signOut();
+      throw new Error('This account is not an admin. Ask an admin to give it the admin role.');
+    }
+    onSignedIn(me);
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     await save.run(async () => {
-      await signIn(email, password);
-      const me = await api<MeResponse>('GET', '/me');
-      if (me.role !== 'ADMIN') {
-        await signOut();
-        throw new Error('This account is not an admin. Ask an admin to give it the admin role.');
+      if (step === 'sign-in') {
+        await signIn(email, password);
+        await enter();
+      } else if (step === 'forgot') {
+        await forgotPassword(email);
+        setPassword('');
+        setStep('reset');
+      } else {
+        if (password !== again) throw new Error("The passwords don't match.");
+        await resetPassword(email, code, password);
+        await enter();
       }
-      onSignedIn(me);
     });
   }
+
+  function go(next: SignInStep) {
+    save.setProblems([]);
+    setStep(next);
+  }
+
+  const emailField = (
+    <Field label="Email">
+      <input
+        id="email"
+        type="email"
+        autoComplete="username"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
+    </Field>
+  );
 
   return (
     <div className="login">
       <form className="card card-pad" onSubmit={submit}>
         <div>
-          <h1>BJJ Drills Admin</h1>
+          <h1>
+            {step === 'sign-in'
+              ? 'BJJ Drills Admin'
+              : step === 'forgot'
+                ? 'Reset your password'
+                : 'Enter the code'}
+          </h1>
           <p className="muted" style={{ margin: '4px 0 0' }}>
-            Techniques, programs, drill animations, translations and users.
+            {step === 'sign-in'
+              ? 'Techniques, programs, drill animations, translations and users.'
+              : step === 'forgot'
+                ? "Enter your account's email. We'll send a six-digit code."
+                : `If there is an account for ${email}, a code is on its way. It works for 30 minutes.`}
           </p>
         </div>
-        <Field label="Email">
-          <input
-            id="email"
-            type="email"
-            autoComplete="username"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        </Field>
-        <Field label="Password">
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </Field>
+
+        {step !== 'reset' && emailField}
+
+        {step === 'sign-in' && (
+          <Field label="Password">
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </Field>
+        )}
+
+        {step === 'reset' && (
+          <>
+            <Field label="Code from the email">
+              <input
+                id="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                required
+              />
+            </Field>
+            <Field label="New password" hint="At least 10 characters, with a letter and a number.">
+              <input
+                id="new-password"
+                type="password"
+                autoComplete="new-password"
+                minLength={10}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </Field>
+            <Field label="Confirm password">
+              <input
+                id="confirm-password"
+                type="password"
+                autoComplete="new-password"
+                value={again}
+                onChange={(e) => setAgain(e.target.value)}
+                required
+              />
+            </Field>
+          </>
+        )}
+
         <Problems items={save.problems} />
         <button className="btn btn-primary" type="submit" disabled={save.busy}>
-          {save.busy ? 'Signing in…' : 'Sign in'}
+          {step === 'sign-in'
+            ? save.busy
+              ? 'Signing in…'
+              : 'Sign in'
+            : step === 'forgot'
+              ? save.busy
+                ? 'Sending…'
+                : 'Send code'
+              : 'Set password and sign in'}
         </button>
-        <p className="muted small" style={{ margin: 0 }}>
-          On the local Docker stack: admin@bjj.local / admin-local-1.
-        </p>
+
+        <div className="row">
+          {step === 'sign-in' ? (
+            <button type="button" className="btn-link" onClick={() => go('forgot')}>
+              Forgot password?
+            </button>
+          ) : (
+            <button type="button" className="btn-link" onClick={() => go('sign-in')}>
+              Back to sign in
+            </button>
+          )}
+          {step === 'reset' && (
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => save.run(() => forgotPassword(email), 'A new code is on its way.')}
+            >
+              Send a new code
+            </button>
+          )}
+        </div>
+        {step === 'sign-in' && (
+          <p className="muted small" style={{ margin: 0 }}>
+            On the local Docker stack: admin@bjj.local / admin-local-1. Reset emails go to Mailpit,
+            at localhost:8025.
+          </p>
+        )}
       </form>
       <Toaster />
     </div>

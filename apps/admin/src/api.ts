@@ -115,6 +115,22 @@ export async function signIn(email: string, password: string): Promise<void> {
   writeSession({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
 }
 
+/** Emails a six-digit code. The answer is the same whether or not the address has an account. */
+export async function forgotPassword(email: string): Promise<void> {
+  await api<void>('POST', '/auth/password/forgot', { email, locale: 'en' }, false);
+}
+
+/** The code and a new password: sets it, ends every other session, and signs this one in. */
+export async function resetPassword(email: string, code: string, password: string): Promise<void> {
+  const tokens = await api<AuthTokens>(
+    'POST',
+    '/auth/password/reset',
+    { email, code: code.trim(), password },
+    false,
+  );
+  writeSession({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken });
+}
+
 export async function signOut(): Promise<void> {
   const current = memory;
   writeSession(null);

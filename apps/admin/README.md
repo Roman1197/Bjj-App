@@ -4,17 +4,17 @@ The browser side of the platform: everything the app shows is managed here, thro
 API's `/v1/admin` routes. Only accounts with the platform role **ADMIN** can sign in, and every
 change is recorded in the audit log.
 
-| Section | What you can do |
-| --- | --- |
-| Overview | Content and user counts; how much of the content each language still needs |
-| Techniques | Search, create, edit, publish or schedule, set the plan needed, early access, tags, links to other techniques, delete |
-| Positions and tags | Add, rename, reorder, delete |
-| Programs | Details and publishing; modules and lessons (add, edit, reorder, free samples, the technique each lesson drills) |
-| Drill animations | Edit each step's instruction, base pose and pose changes, with a live animated preview drawn by the app's own pose model; edit the base poses |
-| Translations | Every English text in the app with its Portuguese, Spanish, Russian and Hebrew; filter to what is missing |
-| Users | Search; give or revoke a plan; make someone a creator or an admin; suspend and reactivate |
-| Academies | Every gym, its members, coaches and classes |
-| Audit log | Who changed what, and when |
+| Section            | What you can do                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overview           | Content and user counts; how much of the content each language still needs                                                                    |
+| Techniques         | Search, create, edit, publish or schedule, set the plan needed, early access, tags, links to other techniques, delete                         |
+| Positions and tags | Add, rename, reorder, delete                                                                                                                  |
+| Programs           | Details and publishing; modules and lessons (add, edit, reorder, free samples, the technique each lesson drills)                              |
+| Drill animations   | Edit each step's instruction, base pose and pose changes, with a live animated preview drawn by the app's own pose model; edit the base poses |
+| Translations       | Every English text in the app with its Portuguese, Spanish, Russian and Hebrew; filter to what is missing                                     |
+| Users              | Search; give or revoke a plan; make someone a creator or an admin; suspend and reactivate                                                     |
+| Academies          | Every gym, its members, coaches and classes                                                                                                   |
+| Audit log          | Who changed what, and when                                                                                                                    |
 
 ## Run it
 
@@ -30,6 +30,9 @@ ADMIN_API_URL=https://api.example.com pnpm admin   # against another API
 
 The local stack seeds `admin@bjj.local` / `admin-local-1`. On a real server, promote an account
 with `pnpm --filter @bjj/api admin:grant you@example.com` instead.
+
+**Forgot password?** on the sign-in page emails a six-digit code; enter it with a new password
+to sign straight in. Locally the email lands in Mailpit, at http://localhost:8025.
 
 ## How the app gets the changes
 

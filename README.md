@@ -77,6 +77,32 @@ then names the root cause rather than the three symptoms it causes.
 Registration is rate-limited to 5 attempts per 15 minutes per IP, so back-to-back runs will
 trip the limiter — `pnpm stack:reset`, or wait it out.
 
+### Accounts: sign-up, Google, forgotten passwords
+
+The app and the admin website both sign in with email and password, create accounts, and
+reset a forgotten password by a six-digit code sent by email (valid 30 minutes, five tries,
+at most three codes an hour per account; a reset signs out every other device).
+
+**Email.** On the local stack every email goes to **Mailpit**, a test inbox at
+**http://localhost:8025**: nothing leaves your computer. On a real server, set `SMTP_URL`
+(for example `smtps://user:password@smtp.example.com:465`) and `MAIL_FROM` for the API.
+Without `SMTP_URL` the API writes the email to its log instead of sending it.
+
+**Continue with Google** needs three things from the
+[Google Cloud console](https://console.cloud.google.com/apis/credentials), in one project:
+
+1. An OAuth client of type **Web application**. Its client ID is what the app asks Google for.
+2. An OAuth client of type **Android**, package `app.bjjdrills.mobile`, with the SHA-1 of the key
+   that signs the APK. Preview builds use the committed key in `apps/kmp/androidApp`, whose SHA-1 is
+   `F7:8E:85:0E:FA:61:80:73:12:0F:A2:A6:71:B5:EC:BA:60:17:3B:05`. A store build adds its own.
+3. The web client ID in two places: the API's `GOOGLE_CLIENT_IDS` (it accepts only tokens made
+   for it), and the app build's `GOOGLE_WEB_CLIENT_ID`: a repository variable of that name for
+   the CI-built APK (Settings → Secrets and variables → Actions → Variables), or
+   `-PgoogleWebClientId=...` locally. It is an identifier, not a secret.
+
+A build without it shows the button and explains what is missing. The first Google sign-in
+creates the account; an existing account with the same verified email is joined to it.
+
 ### Then the app, on your phone
 
 Two ways, both needing your phone on the same wifi.

@@ -149,6 +149,8 @@ class AppState(private val store: KeyValueStore) {
         languageChoice = language
         store.set(LANGUAGE_KEY, language?.code)
         I18n.language = language ?: Language.forCode(deviceLanguageCode())
+        // Loaded content (technique notes, programs) is translated as it loads: load it again.
+        changed()
     }
 
     fun restore() {

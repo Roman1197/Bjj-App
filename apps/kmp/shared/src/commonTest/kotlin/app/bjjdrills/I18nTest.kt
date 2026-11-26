@@ -1,6 +1,11 @@
 package app.bjjdrills
 
+import app.bjjdrills.data.DemoBackend
+import app.bjjdrills.drills.DrillLibrary
+import app.bjjdrills.i18n.CONTENT
 import app.bjjdrills.i18n.I18n
+import app.bjjdrills.i18n.localized
+import kotlinx.coroutines.test.runTest
 import app.bjjdrills.i18n.Language
 import app.bjjdrills.i18n.Ru
 import app.bjjdrills.i18n.S
@@ -52,6 +57,33 @@ class I18nTest {
             listOf(s.library, s.drillIt, s.weekStreak, s.markEveryone, s.signIn, s.stepOf(2, 3), s.saveChanges(5), s.members(21))
                 .forEach { assertTrue(it.isNotBlank(), "${language.name}: blank text") }
         }
+    }
+
+    /** Built-in content: the demo's techniques, programs and classes, and every drill. */
+    private fun englishContent(): List<String> =
+        DemoBackend().englishContent() +
+            DrillLibrary.all.flatMap { drill -> listOf(drill.title) + drill.steps.map { it.caption } }
+
+    @Test
+    fun everyPieceOfContentIsTranslated() {
+        val english = englishContent().distinct()
+        assertTrue(english.size > 200)
+        for (language in Language.entries - Language.ENGLISH) {
+            val missing = english.filter { CONTENT.getValue(language)[it] == null }
+            assertTrue(missing.isEmpty(), "${language.name} is missing: ${missing.take(5)}")
+        }
+    }
+
+    @Test
+    fun contentFollowsTheLanguageAndUnknownTextStaysAsItIs() = runTest {
+        I18n.language = Language.SPANISH
+        assertEquals("Mata león", "Rear Naked Choke".localized())
+        assertEquals("Thursday no-gi", "Thursday no-gi".localized())
+        val demo = DemoBackend()
+        assertEquals("Mata león", demo.technique("rear-naked-choke").name)
+        // Search still finds a technique by its English name.
+        assertTrue(demo.techniques("rear naked", null, null).items.isNotEmpty())
+        assertTrue(demo.techniques("mata", null, null).items.isNotEmpty())
     }
 
     @Test

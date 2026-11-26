@@ -54,7 +54,12 @@ English, Portuguese (Brazil), Spanish, Russian and Hebrew. The app follows the p
 and falls back to English; Me (and the sign-in screen) has a switch. Hebrew mirrors the whole
 layout right to left. The text lives in `shared/src/commonMain/kotlin/app/bjjdrills/i18n/`: `En.kt`
 is the reference, and every language implements all of `Strings`, so a missing translation is a
-compile error. Content (technique names, notes, drill captions) stays in English for now.
+compile error.
+
+Built-in content is translated too: the demo's techniques, programs and classes, and every drill's
+title and captions (`i18n/Content.kt`, keyed by the English text; a test fails if any is missing).
+Content that comes from a server is shown as the server sends it, in English, until the API
+serves translations.
 
 ## Build it yourself
 

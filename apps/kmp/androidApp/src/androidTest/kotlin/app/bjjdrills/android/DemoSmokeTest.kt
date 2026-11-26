@@ -140,8 +140,10 @@ class DemoSmokeTest {
         waitFor("Explorar com dados de demonstração")
         tap("Explorar com dados de demonstração")
         waitFor("Biblioteca")
-        tap("Armbar from Closed Guard")
+        // Content is translated too: the technique's name and its drill.
+        tap("Chave de braço da guarda fechada")
         waitFor("Passo ")
+        waitFor("Controle um braço pelo punho")
     }
 
     @Test

@@ -1,5 +1,6 @@
 package app.bjjdrills.data
 
+import app.bjjdrills.i18n.localized
 import app.bjjdrills.util.defaultClassTitle
 import app.bjjdrills.util.deviceZone
 import app.bjjdrills.util.iso
@@ -72,22 +73,32 @@ class DemoBackend(
 
     // ───────────────────────────── Catalog ────────────────────────────
 
+    /** Text is written in English and shown in the current language (see i18n/Content.kt). */
     private class Tech(
         val slug: String,
-        val name: String,
+        val nameEn: String,
         val type: TechniqueType,
         val level: Level,
         val ruleset: Ruleset,
-        val position: String,
+        val positionEn: String,
         val tier: AccessTier,
-        val summary: String,
-        val details: List<String>,
-        val mistakes: List<String>,
+        val summaryEn: String,
+        val detailsEn: List<String>,
+        val mistakesEn: List<String>,
         val related: List<String> = emptyList(),
         /** For early-access items: when everyone at [tier] can open it; ELITE gets it now. */
         val opensInDays: Int? = null,
     ) {
         val id get() = "t-$slug"
+        val name get() = nameEn.localized()
+        val position get() = positionEn.localized()
+        val positionId get() = positionEn.lowercase().replace(' ', '-')
+        val summary get() = summaryEn.localized()
+        val details get() = detailsEn.map { it.localized() }
+        val mistakes get() = mistakesEn.map { it.localized() }
+
+        /** Search finds a technique by its name in English or in the language shown. */
+        val searchText get() = listOf(nameEn, positionEn, name, position).joinToString(" ").lowercase()
     }
 
     private val techniques = listOf(
@@ -228,7 +239,7 @@ class DemoBackend(
 
     private fun Tech.toListItem() = TechniqueListItem(
         id = id, slug = slug, name = name, type = type, level = level, ruleset = ruleset,
-        position = Named(position.lowercase().replace(' ', '-'), position), durationSeconds = 240,
+        position = Named(positionId, position), durationSeconds = 240,
         accessTier = this.tier, isPlayable = playable(), unlocksAt = unlocksAt(),
     )
 
@@ -236,28 +247,38 @@ class DemoBackend(
 
     private class Lesson(
         val id: String,
-        val title: String,
+        val titleEn: String,
         val technique: String?,
         val reps: Int? = null,
         val minutes: Int? = null,
         val preview: Boolean = false,
-        val notes: String,
-    )
+        val notesEn: String,
+    ) {
+        val title get() = titleEn.localized()
+        val notes get() = notesEn.localized()
+    }
 
-    private class Module(val id: String, val title: String, val summary: String, val lessons: List<Lesson>)
+    private class Module(val id: String, val titleEn: String, val summaryEn: String, val lessons: List<Lesson>) {
+        val title get() = titleEn.localized()
+        val summary get() = summaryEn.localized()
+    }
 
     private class Program(
         val id: String,
         val slug: String,
-        val title: String,
-        val subtitle: String,
-        val description: String,
+        val titleEn: String,
+        val subtitleEn: String,
+        val descriptionEn: String,
         val level: Level,
         val ruleset: Ruleset,
         val tier: AccessTier,
         val coach: String,
         val modules: List<Module>,
-    )
+    ) {
+        val title get() = titleEn.localized()
+        val subtitle get() = subtitleEn.localized()
+        val description get() = descriptionEn.localized()
+    }
 
     private val programs = listOf(
         Program(
@@ -268,15 +289,15 @@ class DemoBackend(
                 Module(
                     "m-survive", "Survive", "Get out from bad spots without panicking.",
                     listOf(
-                        Lesson("l-ekescape", "Elbow-knee escape", "elbow-knee-escape-from-mount", reps = 20, notes = "Frame, turn, shrimp. Twenty a side, slowly."),
-                        Lesson("l-shrimp", "Shrimping drill", null, minutes = 5, notes = "Up and down the mat. Hips back, not up."),
+                        Lesson("l-ekescape", "Elbow-knee escape", "elbow-knee-escape-from-mount", reps = 20, notesEn = "Frame, turn, shrimp. Twenty a side, slowly."),
+                        Lesson("l-shrimp", "Shrimping drill", null, minutes = 5, notesEn = "Up and down the mat. Hips back, not up."),
                     ),
                 ),
                 Module(
                     "m-score", "Score", "Two ways to end up on top.",
                     listOf(
-                        Lesson("l-double", "Double leg takedown", "double-leg-takedown", reps = 15, notes = "Level change first. Partner gives light resistance."),
-                        Lesson("l-scissor", "Scissor sweep", "scissor-sweep", reps = 20, notes = "Off-balance, then chop. Alternate sides."),
+                        Lesson("l-double", "Double leg takedown", "double-leg-takedown", reps = 15, notesEn = "Level change first. Partner gives light resistance."),
+                        Lesson("l-scissor", "Scissor sweep", "scissor-sweep", reps = 20, notesEn = "Off-balance, then chop. Alternate sides."),
                     ),
                 ),
             ),
@@ -289,16 +310,16 @@ class DemoBackend(
                 Module(
                     "m-posture", "Controlling the posture", "Nothing works until they cannot sit up.",
                     listOf(
-                        Lesson("l-break", "Breaking the posture", null, minutes = 5, preview = true, notes = "Heels down, knees pinched. Break the posture before you touch a grip."),
-                        Lesson("l-grips", "Grip fighting from closed guard", null, reps = 30, notes = "Strip their grips, then take your own: collar and sleeve."),
+                        Lesson("l-break", "Breaking the posture", null, minutes = 5, preview = true, notesEn = "Heels down, knees pinched. Break the posture before you touch a grip."),
+                        Lesson("l-grips", "Grip fighting from closed guard", null, reps = 30, notesEn = "Strip their grips, then take your own: collar and sleeve."),
                     ),
                 ),
                 Module(
                     "m-trio", "The attack trio", "One setup, three finishes.",
                     listOf(
-                        Lesson("l-armbar", "Armbar", "armbar-from-closed-guard", reps = 20, notes = "Foot on the hip to angle off. Ten a side."),
-                        Lesson("l-triangle", "Triangle", "triangle-choke-from-closed-guard", reps = 20, notes = "From the failed armbar: they pull the arm, you shoot the leg."),
-                        Lesson("l-hipbump", "Hip bump sweep", "hip-bump-sweep", reps = 20, notes = "When they posture up, sit up into them."),
+                        Lesson("l-armbar", "Armbar", "armbar-from-closed-guard", reps = 20, notesEn = "Foot on the hip to angle off. Ten a side."),
+                        Lesson("l-triangle", "Triangle", "triangle-choke-from-closed-guard", reps = 20, notesEn = "From the failed armbar: they pull the arm, you shoot the leg."),
+                        Lesson("l-hipbump", "Hip bump sweep", "hip-bump-sweep", reps = 20, notesEn = "When they posture up, sit up into them."),
                     ),
                 ),
             ),
@@ -311,17 +332,27 @@ class DemoBackend(
                 Module(
                     "m-entries", "Entries", "Get to the legs.",
                     listOf(
-                        Lesson("l-slx", "Single leg X entry", "single-leg-x-entry", reps = 15, preview = true, notes = "Elevate first."),
-                        Lesson("l-ashi", "Ashi garami control", null, minutes = 6, notes = "Hold the position through their escapes."),
+                        Lesson("l-slx", "Single leg X entry", "single-leg-x-entry", reps = 15, preview = true, notesEn = "Elevate first."),
+                        Lesson("l-ashi", "Ashi garami control", null, minutes = 6, notesEn = "Hold the position through their escapes."),
                     ),
                 ),
                 Module(
                     "m-finish", "Finishing", "Slowly, always.",
-                    listOf(Lesson("l-heel", "Heel hook mechanics", "heel-hook-from-ashi-garami", reps = 10, notes = "Tap early, finish slowly.")),
+                    listOf(Lesson("l-heel", "Heel hook mechanics", "heel-hook-from-ashi-garami", reps = 10, notesEn = "Tap early, finish slowly.")),
                 ),
             ),
         ),
     )
+
+    /** Every piece of English the demo shows as content, for the test that each is translated. */
+    internal fun englishContent(): List<String> =
+        techniques.flatMap { listOf(it.nameEn, it.positionEn, it.summaryEn) + it.detailsEn + it.mistakesEn } +
+            programs.flatMap { p ->
+                listOf(p.titleEn, p.subtitleEn, p.descriptionEn) +
+                    p.modules.flatMap { m -> listOf(m.titleEn, m.summaryEn) + m.lessons.flatMap { listOf(it.titleEn, it.notesEn) } }
+            } +
+            slots.map { it.title } +
+            assignments.mapNotNull { it.message }
 
     private val enrolled = mutableSetOf<String>()
     private val completedLessons = mutableSetOf<String>()
@@ -419,12 +450,15 @@ class DemoBackend(
     private fun classRecord(classId: String) = classes.firstOrNull { it.id == classId }
         ?: throw ApiException(404, "That class could not be found.")
 
+    /** Built-in class names in the current language; a coach's own names stay as typed. */
+    private fun TimetableSlot.localized() = copy(title = title.localized())
+
     private fun ClassRecord.summary(): ClassSessionSummary {
         val roster = athletes.size
         val attended = marks.values.count { it.countsAsAttended() }
         val absent = marks.values.count { !it.countsAsAttended() }
         return ClassSessionSummary(
-            id = id, title = title, startsAt = startsAt.toString(), durationMinutes = durationMinutes,
+            id = id, title = title.localized(), startsAt = startsAt.toString(), durationMinutes = durationMinutes,
             ruleset = ruleset, attended = attended, absent = absent,
             unmarked = (roster - marks.keys.count { k -> athletes.any { it.id == k } }).coerceAtLeast(0),
             rosterSize = roster,
@@ -491,7 +525,7 @@ class DemoBackend(
         val q = query?.trim()?.lowercase().orEmpty()
         val items = techniques
             .filter { type == null || it.type == type }
-            .filter { q.isEmpty() || it.name.lowercase().contains(q) || it.position.lowercase().contains(q) }
+            .filter { q.isEmpty() || it.searchText.contains(q) }
             .map { it.toListItem() }
         return Page(items, null)
     }
@@ -501,7 +535,7 @@ class DemoBackend(
         val t = tech(slug)
         return TechniqueDetail(
             id = t.id, slug = t.slug, name = t.name, type = t.type, level = t.level, ruleset = t.ruleset,
-            position = Named(t.position.lowercase(), t.position), accessTier = t.tier, isPlayable = t.playable(),
+            position = Named(t.positionId, t.position), accessTier = t.tier, isPlayable = t.playable(),
             unlocksAt = t.unlocksAt(), summary = t.summary, keyDetails = t.details, commonMistakes = t.mistakes,
             related = t.related.mapNotNull { slug -> techniques.firstOrNull { it.slug == slug } }.map {
                 TechniqueDetail.Related(
@@ -598,7 +632,7 @@ class DemoBackend(
         pause()
         return assignments.filter { it.athleteId == null || it.athleteId == me }.map { a ->
             AthleteAssignment(
-                id = a.id, message = a.message, dueAt = a.dueAt?.toString(),
+                id = a.id, message = a.message?.localized(), dueAt = a.dueAt?.toString(),
                 isOverdue = a.dueAt != null && a.dueAt < now() && a.isOpenFor(me),
                 myStatus = if (a.isOpenFor(me)) AssignmentStatus.ASSIGNED else AssignmentStatus.COMPLETED,
                 scope = if (a.athleteId == null) "academy" else "personal",
@@ -721,7 +755,7 @@ class DemoBackend(
             val audience = a.athleteId?.let { listOf(it) } ?: athletes.map { it.id }
             val done = audience.count { it in a.completedBy }
             CoachAssignment(
-                id = a.id, message = a.message, dueAt = a.dueAt?.toString(), createdAt = a.createdAt.toString(),
+                id = a.id, message = a.message?.localized(), dueAt = a.dueAt?.toString(), createdAt = a.createdAt.toString(),
                 isOverdue = a.dueAt != null && a.dueAt < now() && done < audience.size,
                 target = if (a.athleteId == null) {
                     CoachAssignment.Target("academy", name = academyName)
@@ -805,7 +839,7 @@ class DemoBackend(
     override suspend fun timetable(academyId: String): Timetable {
         pause()
         if (academyId != this.academyId) return Timetable(null, emptyList())
-        return Timetable(timezone, slots.sortedWith(compareBy({ it.weekday }, { it.startMinute })))
+        return Timetable(timezone, slots.sortedWith(compareBy({ it.weekday }, { it.startMinute })).map { it.localized() })
     }
 
     override suspend fun setTimezone(academyId: String, timezone: String) {
@@ -839,7 +873,7 @@ class DemoBackend(
             todays.sortedBy { it.startMinute }.map { slot ->
                 val opened = openedOn(slot.id, day)
                 TimetableOccurrence(
-                    slot, at(day, slot.startMinute).toString(), opened?.id,
+                    slot.localized(), at(day, slot.startMinute).toString(), opened?.id,
                     opened?.marks?.values?.count { it.countsAsAttended() } ?: 0,
                 )
             },

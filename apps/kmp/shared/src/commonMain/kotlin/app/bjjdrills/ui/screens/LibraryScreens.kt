@@ -1,5 +1,6 @@
 package app.bjjdrills.ui.screens
 
+import app.bjjdrills.i18n.localized
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import app.bjjdrills.i18n.S
@@ -225,8 +226,8 @@ private fun PositionRow(drill: Drill, onClick: () -> Unit) {
                 drawPose(first.pose, emptyList(), drill.frame)
             }
             Column(Modifier.weight(1f)) {
-                Text(drill.title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Muted(first.caption, size = 13)
+                Text(drill.title.localized(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Muted(first.caption.localized(), size = 13)
             }
         }
     }
@@ -238,10 +239,11 @@ fun PositionScreen(id: String) {
     val app = LocalApp.current
     val drill = DrillLibrary.forSlug(id) ?: return
     val from = rememberLoad(id) { backend ->
-        backend.techniques(drill.title, null, null).items.filter { it.position?.name.equals(drill.title, ignoreCase = true) }
+        // Searched in English, matched by the position's id, so it works whatever the language.
+        backend.techniques(drill.title, null, null).items.filter { it.position?.slug == drill.id }
     }
     ScreenList {
-        item { Title(drill.title) }
+        item { Title(drill.title.localized()) }
         item { DrillPlayer(drill) }
         item { Label(S.fromHere) }
         item {

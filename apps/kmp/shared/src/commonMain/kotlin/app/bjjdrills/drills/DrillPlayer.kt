@@ -1,5 +1,6 @@
 package app.bjjdrills.drills
 
+import app.bjjdrills.i18n.localized
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import app.bjjdrills.i18n.S
@@ -180,7 +181,7 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
         Canvas(
             Modifier.fillMaxWidth().aspectRatio(drill.frame.width / drill.frame.height).clip(RoundedCornerShape(16.dp))
                 .border(1.dp, Palette.border, RoundedCornerShape(16.dp))
-                .semantics { contentDescription = "${drill.title}, ${S.stepOf(current + 1, steps.size)}: ${step.caption}" },
+                .semantics { contentDescription = "${drill.title.localized()}, ${S.stepOf(current + 1, steps.size)}: ${step.caption.localized()}" },
         ) {
             val t = progress.value
             val pose = if (from == current) step.pose else steps[from].pose.lerp(step.pose, t)
@@ -189,7 +190,7 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
         if (steps.size > 1) {
             Text(S.stepOf(current + 1, steps.size), color = Palette.coral, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
-        Text(step.caption, fontSize = 16.sp)
+        Text(step.caption.localized(), fontSize = 16.sp)
         if (steps.size > 1) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalAlignment = Alignment.CenterVertically) {
                 // The row mirrors in a right-to-left language; the arrows turn with it.

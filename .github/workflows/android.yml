@@ -50,7 +50,8 @@ jobs:
       # Compiler errors and failed tests, without the stack traces around them.
       - name: Summarize the failure
         if: failure()
-        run: grep -E '^e: |FAILED|Test.*>.*FAILED|AssertionError|expected:' build.log | head -100 || true
+        run: |
+          grep -E '^e: |FAILED|AssertionError|expected:' build.log | head -100 || true
 
       - name: Name the APK
         id: apk

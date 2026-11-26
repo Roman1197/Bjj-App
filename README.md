@@ -10,6 +10,7 @@ through subscription tiers, **early access** windows, and premium programs.
 ```
 apps/api          NestJS + Fastify + PostgreSQL/Prisma + Redis
 apps/mobile       Expo (React Native) app — athlete and coach in one binary
+apps/kmp          Kotlin Multiplatform app (Compose) — the rewrite, Android APK built in CI
 packages/shared   Zod schemas + types shared by app and API (the contract)
 infra             docker-compose, API Dockerfile, deploy notes
 docs              architecture, data model, monetization, security, roadmap, ADRs

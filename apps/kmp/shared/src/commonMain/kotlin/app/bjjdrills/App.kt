@@ -79,7 +79,7 @@ private fun MainShell(state: AppState) {
         topBar = {
             if (route != null) {
                 TopAppBar(
-                    title = { Text(route.title, fontWeight = FontWeight.Bold) },
+                    title = { Text(route.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp) },
                     navigationIcon = {
                         IconButton(onClick = { nav.back() }) { Text("←", fontSize = 22.sp, color = Palette.text) }
                     },
@@ -104,7 +104,7 @@ private fun MainShell(state: AppState) {
                                 selectedTextColor = Palette.accent,
                                 unselectedIconColor = Palette.muted,
                                 unselectedTextColor = Palette.muted,
-                                indicatorColor = Palette.surfaceAlt,
+                                indicatorColor = Palette.accentSoft,
                             ),
                         )
                     }

@@ -14,8 +14,8 @@ const [out = '/tmp/drills-preview.png', ...only] = process.argv.slice(2);
 
 // Same palette as the app: you in a blue gi, your partner in white.
 const STYLE = {
-  a: { gi: '#2F6FDB', edge: '#123A7A', far: '#1F4E9E', skin: '#E8B48F' },
-  b: { gi: '#ECECF2', edge: '#6E6E7E', far: '#B9B9C6', skin: '#C98E6A' },
+  a: { gi: '#1F6FEB', edge: '#0B3C8C', far: '#4A8CF0', skin: '#EDB892' },
+  b: { gi: '#FFFFFF', edge: '#8D97A8', far: '#D3D9E3', skin: '#C9926E' },
 };
 
 function limb(points, color, width) {
@@ -35,7 +35,7 @@ function figure(pose, who, part) {
         limb([j.hip, j.neck], s.gi, 11) +
         `<circle cx="${j.head[0]}" cy="${j.head[1]}" r="${BONES.head + 1}" fill="${s.edge}"/>` +
         `<circle cx="${j.head[0]}" cy="${j.head[1]}" r="${BONES.head}" fill="${s.skin}"/>` +
-        `<circle cx="${j.hip[0]}" cy="${j.hip[1]}" r="5" fill="#111"/>`
+        `<circle cx="${j.hip[0]}" cy="${j.hip[1]}" r="5" fill="#222"/>`
       );
     case 'nearLeg':
       return limb(j.legN, s.edge, 9) + limb(j.legN, s.gi, 7);
@@ -55,14 +55,14 @@ function frame(pose, arrows, box) {
   ];
   const body = order.map(([who, part]) => figure(pose[who], who, part)).join('');
   const arrowSvg = (arrows ?? [])
-    .map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#D7263D" stroke-width="2.5" marker-end="url(#head)"/>`)
+    .map(([x1, y1, x2, y2]) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FF5A36" stroke-width="2.5" marker-end="url(#head)"/>`)
     .join('');
   const [x, y, w, h] = box;
   return `<svg viewBox="${x} ${y} ${w} ${h}" width="400" height="240" xmlns="http://www.w3.org/2000/svg">
-    <defs><marker id="head" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#D7263D"/></marker></defs>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#15151C"/>
-    <rect x="${x}" y="105" width="${w}" height="${h}" fill="#1E1E28"/>
-    <line x1="${x}" y1="105" x2="${x + w}" y2="105" stroke="#2A2A36"/>
+    <defs><marker id="head" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#FF5A36"/></marker></defs>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#FFFFFF"/>
+    <rect x="${x}" y="105" width="${w}" height="${h}" fill="#DCEBFF"/>
+    <line x1="${x}" y1="105" x2="${x + w}" y2="105" stroke="#B5D3FA"/>
     ${body}${arrowSvg}</svg>`;
 }
 
@@ -87,7 +87,7 @@ if (problems.length) {
 }
 
 const html = `<!doctype html><meta charset="utf-8"><style>
-  body{margin:0;padding:16px;background:#0B0B0F;color:#F4F4F6;font:13px system-ui}
+  body{margin:0;padding:16px;background:#F3F7FC;color:#1B2433;font:13px system-ui}
   h2{font-size:16px;margin:16px 0 8px} small{color:#9A9AA8;font-weight:400}
   .row{display:flex;gap:10px;flex-wrap:wrap} figure{margin:0;width:400px}
   figcaption{color:#C9C9D2;margin-top:4px}</style>${cards.join('')}`;

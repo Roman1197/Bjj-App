@@ -2,6 +2,7 @@
 
 package app.bjjdrills.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +41,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,7 +59,12 @@ import app.bjjdrills.data.AccessTier
 import app.bjjdrills.data.Belt
 import app.bjjdrills.data.friendlyMessage
 
-private val cardShape = RoundedCornerShape(12.dp)
+private val cardShape = RoundedCornerShape(16.dp)
+private val pillShape = RoundedCornerShape(50)
+
+/** Cards float on the mat with a soft blue-grey shadow instead of an outline. */
+private fun Modifier.card(shape: androidx.compose.ui.graphics.Shape = cardShape) =
+    shadow(6.dp, shape, ambientColor = Color(0x331B3460), spotColor = Color(0x331B3460)).clip(shape).background(Palette.surface)
 
 /** A scrolling screen body. Forms get [imePadding] so the keyboard never covers a field. */
 @Composable
@@ -87,7 +98,7 @@ fun Centered(content: @Composable () -> Unit) {
 
 @Composable
 fun Label(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), style = androidx.compose.material3.MaterialTheme.typography.labelSmall, modifier = modifier)
+    Text(text, style = androidx.compose.material3.MaterialTheme.typography.labelSmall, modifier = modifier)
 }
 
 @Composable
@@ -100,7 +111,7 @@ fun Muted(text: String, modifier: Modifier = Modifier, size: Int = 14) {
     Text(text, color = Palette.muted, fontSize = size.sp, modifier = modifier)
 }
 
-/** A bordered surface for one object: a class, an athlete, a technique. */
+/** A card for one object: a class, an athlete, a technique. [highlight] outlines a chosen one. */
 @Composable
 fun Panel(
     modifier: Modifier = Modifier,
@@ -109,11 +120,8 @@ fun Panel(
     highlight: Color = Palette.border,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val base = modifier
-        .fillMaxWidth()
-        .clip(cardShape)
-        .background(Palette.surface)
-        .border(1.dp, highlight, cardShape)
+    val plain = modifier.fillMaxWidth().card()
+    val base = if (highlight == Palette.border) plain else plain.border(2.dp, highlight, cardShape)
     val tappable = if (onClick != null || onLongClick != null) {
         base.combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick)
     } else {
@@ -135,7 +143,7 @@ fun PrimaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.fillMaxWidth().heightIn(min = Space.tap),
-        shape = cardShape,
+        shape = pillShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = color,
             contentColor = textColor,
@@ -151,9 +159,9 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.heightIn(min = Space.tap),
-        shape = cardShape,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Palette.border),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.text),
+        shape = pillShape,
+        border = androidx.compose.foundation.BorderStroke(1.5.dp, Palette.border),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Palette.surface, contentColor = Palette.text),
     ) { Text(text, fontWeight = FontWeight.Bold) }
 }
 
@@ -170,11 +178,10 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
     Row(
         modifier
             .fillMaxWidth()
-            .clip(cardShape)
-            .background(Palette.surface)
-            .border(1.dp, Palette.border, cardShape)
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
+            .clip(pillShape)
+            .background(Palette.surfaceAlt)
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         options.forEach { (value, label) ->
             val active = value == selected
@@ -182,15 +189,15 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
                 Modifier
                     .weight(1f)
                     .heightIn(min = 42.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(if (active) Palette.surfaceAlt else Color.Transparent)
+                    .clip(pillShape)
+                    .background(if (active) Palette.accent else Color.Transparent)
                     .combinedClickable(onClick = { onSelect(value) }),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     label,
-                    color = if (active) Palette.text else Palette.muted,
-                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    color = if (active) Color.White else Palette.muted,
+                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
                     fontSize = 14.sp,
                     maxLines = 1,
                 )
@@ -199,23 +206,23 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
     }
 }
 
-/** A small filled tag: PRO, ELITE, NEW, OVERDUE. */
+/** A small rounded tag: PRO, ELITE, NEW, OVERDUE. */
 @Composable
 fun Pill(text: String, color: Color, textColor: Color = Color.White) {
     Text(
         text.uppercase(),
         color = textColor,
         fontSize = 10.sp,
-        fontWeight = FontWeight.ExtraBold,
-        letterSpacing = 0.6.sp,
-        modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(color).padding(horizontal = 6.dp, vertical = 3.dp),
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.4.sp,
+        modifier = Modifier.clip(pillShape).background(color).padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
 
 @Composable
 fun TierBadge(tier: AccessTier) {
     if (tier == AccessTier.FREE) return
-    Pill(tier.name, tierColor(tier), if (tier == AccessTier.ELITE) Palette.mat else Color.White)
+    Pill(tier.name, tierColor(tier), if (tier == AccessTier.ELITE) Palette.text else Color.White)
 }
 
 @Composable
@@ -227,7 +234,7 @@ fun BeltChip(belt: Belt, stripes: Int = 0) {
     ) {
         Text(
             belt.name,
-            color = if (dark) Palette.mat else Color.White,
+            color = if (dark) Palette.text else Color.White,
             fontSize = 10.sp,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
@@ -250,10 +257,10 @@ fun Avatar(name: String, size: Int = 40) {
 }
 
 @Composable
-fun ProgressLine(fraction: Float, color: Color = Palette.success, modifier: Modifier = Modifier) {
+fun ProgressLine(fraction: Float, color: Color = Palette.coral, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
         progress = { fraction.coerceIn(0f, 1f) },
-        modifier = modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+        modifier = modifier.fillMaxWidth().height(8.dp).clip(pillShape),
         color = color,
         trackColor = Palette.surfaceAlt,
         drawStopIndicator = {},
@@ -266,14 +273,39 @@ fun RowScope.StatTile(value: String, label: String, valueColor: Color = Palette.
     Column(
         Modifier
             .weight(1f)
-            .clip(cardShape)
-            .background(Palette.surface)
-            .border(1.dp, Palette.border, cardShape)
+            .card()
             .padding(Space.md),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(value, color = valueColor, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+        Text(value, color = valueColor, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
         Text(label, color = Palette.muted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * The week streak as a ring: the number is the streak, the ring fills with this week's sessions
+ * toward [goal], so it shows at a glance whether this week still needs a session.
+ */
+@Composable
+fun RowScope.StreakTile(weeks: Int, thisWeek: Int, goal: Int = 3) {
+    Column(
+        Modifier.weight(1.3f).card().padding(vertical = Space.md, horizontal = Space.sm),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(Modifier.size(76.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val stroke = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
+                val inset = stroke.width / 2
+                val box = Size(size.width - stroke.width, size.height - stroke.width)
+                drawArc(Palette.coralSoft, 0f, 360f, false, Offset(inset, inset), box, style = stroke)
+                val sweep = 360f * (thisWeek.coerceAtMost(goal).toFloat() / goal)
+                if (sweep > 0f) drawArc(Palette.coral, -90f, sweep, false, Offset(inset, inset), box, style = stroke)
+            }
+            Text("$weeks", color = Palette.coral, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        }
+        Text("Week streak", color = Palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text("${thisWeek.coerceAtMost(99)} of $goal this week", color = Palette.muted, fontSize = 11.sp)
     }
 }
 
@@ -314,11 +346,11 @@ fun Field(
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
         modifier = modifier.fillMaxWidth(),
-        shape = cardShape,
+        shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = Palette.accent,
             unfocusedBorderColor = Palette.border,
-            focusedLabelColor = Palette.text,
+            focusedLabelColor = Palette.accent,
             unfocusedLabelColor = Palette.muted,
             cursorColor = Palette.accent,
             focusedTextColor = Palette.text,
@@ -346,7 +378,7 @@ fun ConfirmDialog(
         text = { Text(text, color = Palette.muted) },
         confirmButton = {
             TextButton(onClick = { onConfirm(); onDismiss() }) {
-                Text(confirmLabel, color = if (destructive) Palette.accent else Palette.text, fontWeight = FontWeight.Bold)
+                Text(confirmLabel, color = if (destructive) Palette.danger else Palette.accent, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Palette.muted) } },

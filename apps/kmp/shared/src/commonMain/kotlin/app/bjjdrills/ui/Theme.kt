@@ -2,27 +2,55 @@ package app.bjjdrills.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.bjjdrills.data.AccessTier
 import app.bjjdrills.data.Belt
+import app.bjjdrills.resources.Res
+import app.bjjdrills.resources.lexend_bold
+import app.bjjdrills.resources.lexend_extrabold
+import app.bjjdrills.resources.lexend_medium
+import app.bjjdrills.resources.lexend_regular
+import app.bjjdrills.resources.lexend_semibold
+import org.jetbrains.compose.resources.Font
 
-/** One place for colors, carried over from the first app so the look stays the same. */
+/**
+ * Open Mat: bright and friendly. Mat blue for anything you can act on, coral for progress and
+ * the step you're on, gold for ELITE and early access. Names say what a colour is for.
+ */
 object Palette {
-    val mat = Color(0xFF0B0B0F)
-    val surface = Color(0xFF15151C)
-    val surfaceAlt = Color(0xFF1E1E28)
-    val text = Color(0xFFF4F4F6)
-    val muted = Color(0xFF9A9AA8)
-    val border = Color(0xFF2A2A36)
-    val accent = Color(0xFFD7263D) // mat red
-    val gold = Color(0xFFE0B44A) // early access / elite
-    val success = Color(0xFF3FBF7F)
+    /** The screen background. */
+    val mat = Color(0xFFF3F7FC)
+    val surface = Color(0xFFFFFFFF)
+    val surfaceAlt = Color(0xFFE6EEF8)
+    val text = Color(0xFF1B2433)
+    val muted = Color(0xFF6B7689)
+    val border = Color(0xFFE3EAF3)
+
+    /** Mat blue: buttons, selection, links. */
+    val accent = Color(0xFF1F6FEB)
+    val accentSoft = Color(0xFFE3EEFF)
+
+    /** Streaks, progress, the drill step you're on. */
+    val coral = Color(0xFFFF5A36)
+    val coralSoft = Color(0xFFFFE6DF)
+
+    /** Errors, overdue, destructive actions. */
+    val danger = Color(0xFFD83A14)
+
+    /** ELITE and early access. [gold] is a fill (dark text on it); [goldInk] is gold for text. */
+    val gold = Color(0xFFFFC83D)
+    val goldInk = Color(0xFF8A5A00)
+    val goldSoft = Color(0xFFFFF4D6)
+
+    val success = Color(0xFF138A45)
+    val successSoft = Color(0xFFE2F7EA)
 }
 
 object Space {
@@ -37,7 +65,7 @@ object Space {
 }
 
 fun beltColor(belt: Belt): Color = when (belt) {
-    Belt.WHITE -> Color(0xFFF4F4F6)
+    Belt.WHITE -> Color(0xFFFFFFFF)
     Belt.BLUE -> Color(0xFF2F6FDB)
     Belt.PURPLE -> Color(0xFF7B3FC4)
     Belt.BROWN -> Color(0xFF7A4B2A)
@@ -48,31 +76,56 @@ fun beltColor(belt: Belt): Color = when (belt) {
 
 fun tierColor(tier: AccessTier): Color = if (tier == AccessTier.ELITE) Palette.gold else Palette.accent
 
+/** Lexend, bundled with the app. */
+@Composable
+fun lexend(): FontFamily = FontFamily(
+    Font(Res.font.lexend_regular, FontWeight.Normal),
+    Font(Res.font.lexend_medium, FontWeight.Medium),
+    Font(Res.font.lexend_semibold, FontWeight.SemiBold),
+    Font(Res.font.lexend_bold, FontWeight.Bold),
+    Font(Res.font.lexend_extrabold, FontWeight.ExtraBold),
+)
+
 @Composable
 fun BjjTheme(content: @Composable () -> Unit) {
+    val font = lexend()
     val base = Typography()
+    fun TextStyle.lexend() = copy(fontFamily = font)
     MaterialTheme(
-        colorScheme = darkColorScheme(
+        colorScheme = lightColorScheme(
             primary = Palette.accent,
             onPrimary = Color.White,
-            secondary = Palette.gold,
-            onSecondary = Palette.mat,
+            primaryContainer = Palette.accentSoft,
+            onPrimaryContainer = Palette.accent,
+            secondary = Palette.coral,
+            onSecondary = Color.White,
             background = Palette.mat,
             onBackground = Palette.text,
             surface = Palette.surface,
             onSurface = Palette.text,
             surfaceVariant = Palette.surfaceAlt,
             onSurfaceVariant = Palette.muted,
+            surfaceContainer = Palette.surface,
+            surfaceContainerHigh = Palette.surface,
             outline = Palette.border,
-            error = Palette.accent,
+            error = Palette.danger,
         ),
-        typography = base.copy(
-            headlineMedium = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Palette.text),
-            titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Palette.text),
-            titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Palette.text),
-            bodyLarge = TextStyle(fontSize = 16.sp, color = Palette.text, lineHeight = 22.sp),
-            bodyMedium = TextStyle(fontSize = 14.sp, color = Palette.text, lineHeight = 20.sp),
-            labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, color = Palette.muted),
+        typography = Typography(
+            displayLarge = base.displayLarge.lexend(),
+            displayMedium = base.displayMedium.lexend(),
+            displaySmall = base.displaySmall.lexend(),
+            headlineLarge = base.headlineLarge.lexend(),
+            headlineMedium = TextStyle(fontFamily = font, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp, color = Palette.text),
+            headlineSmall = base.headlineSmall.lexend(),
+            titleLarge = TextStyle(fontFamily = font, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Palette.text),
+            titleMedium = TextStyle(fontFamily = font, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Palette.text),
+            titleSmall = base.titleSmall.lexend(),
+            bodyLarge = TextStyle(fontFamily = font, fontSize = 16.sp, color = Palette.text, lineHeight = 23.sp),
+            bodyMedium = TextStyle(fontFamily = font, fontSize = 14.sp, color = Palette.text, lineHeight = 20.sp),
+            bodySmall = base.bodySmall.lexend(),
+            labelLarge = base.labelLarge.lexend(),
+            labelMedium = base.labelMedium.lexend(),
+            labelSmall = TextStyle(fontFamily = font, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.text),
         ),
         content = content,
     )

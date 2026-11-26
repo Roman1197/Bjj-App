@@ -98,7 +98,7 @@ fun CoachScreen() {
         if (isAdmin) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                    Pill("Admin", Palette.gold, Palette.mat)
+                    Pill("Admin", Palette.gold, Palette.text)
                     Muted(
                         if (mine.any { it.id == academyId }) {
                             "You coach here."
@@ -124,7 +124,7 @@ fun CoachScreen() {
         item {
             val athletes = roster.value?.filter { it.role.name == "ATHLETE" }.orEmpty()
             StatRow {
-                StatTile("${athletes.count { it.isQuiet() }}", "Gone quiet (14 days)", Palette.accent)
+                StatTile("${athletes.count { it.isQuiet() }}", "Gone quiet (14 days)", Palette.danger)
                 StatTile("${open.value?.size ?: 0}", "Open assignments")
             }
         }
@@ -195,13 +195,13 @@ private fun RosterRow(entry: RosterEntry, onClick: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     Text(entry.displayName, fontWeight = FontWeight.Bold)
-                    if (entry.role.name != "ATHLETE") Pill(entry.role.name, Palette.surfaceAlt, Palette.gold)
+                    if (entry.role.name != "ATHLETE") Pill(entry.role.name, Palette.goldSoft, Palette.goldInk)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     BeltChip(entry.belt, entry.stripes)
                     Text(
                         if (entry.lastTrainedAt == null) "never trained" else "trained ${relativeDay(entry.lastTrainedAt)}",
-                        color = if (entry.isQuiet()) Palette.accent else Palette.muted,
+                        color = if (entry.isQuiet()) Palette.danger else Palette.muted,
                         fontSize = 12.sp,
                     )
                 }
@@ -289,8 +289,8 @@ fun AthleteScreen(academyId: String, athleteId: String) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         Text(assignment.title, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         when {
-                            assignment.status == AssignmentStatus.COMPLETED -> Pill("Done", Palette.success, Palette.mat)
-                            assignment.isOverdue -> Pill("Overdue", Palette.accent)
+                            assignment.status == AssignmentStatus.COMPLETED -> Pill("Done", Palette.successSoft, Palette.success)
+                            assignment.isOverdue -> Pill("Overdue", Palette.coralSoft, Palette.danger)
                         }
                     }
                 }
@@ -337,7 +337,7 @@ fun CoachAssignmentsScreen(academyId: String) {
                         Panel {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                                 Text(a.content.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                if (a.isOverdue) Pill("Overdue", Palette.accent)
+                                if (a.isOverdue) Pill("Overdue", Palette.coralSoft, Palette.danger)
                             }
                             Muted(
                                 (if (a.target.kind == "academy") "Whole gym" else a.target.displayName.orEmpty()) +

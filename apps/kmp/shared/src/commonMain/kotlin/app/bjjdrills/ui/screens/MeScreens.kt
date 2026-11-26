@@ -1,6 +1,7 @@
 package app.bjjdrills.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -42,6 +43,7 @@ import app.bjjdrills.ui.Segmented
 import app.bjjdrills.ui.Space
 import app.bjjdrills.ui.StatRow
 import app.bjjdrills.ui.StatTile
+import app.bjjdrills.ui.StreakTile
 import app.bjjdrills.ui.Tab
 import app.bjjdrills.ui.Title
 import app.bjjdrills.ui.rememberLoad
@@ -65,9 +67,11 @@ fun TrainScreen() {
         item {
             LoadContent(stats) { s ->
                 StatRow {
-                    StatTile("${s.currentStreakWeeks}", "Week streak")
-                    StatTile("${s.sessionsThisWeek}", "This week")
-                    StatTile("${s.totalMinutes / 60}", "Total hours")
+                    StreakTile(s.currentStreakWeeks, s.sessionsThisWeek)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+                        Row { StatTile("${s.totalSessions}", "Sessions logged") }
+                        Row { StatTile("${s.totalMinutes / 60}", "Total hours") }
+                    }
                 }
             }
         }
@@ -103,7 +107,7 @@ fun TrainScreen() {
                 }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         Text(a.content.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        if (a.isOverdue) Pill("Overdue", Palette.accent)
+                        if (a.isOverdue) Pill("Overdue", Palette.coralSoft, Palette.danger)
                     }
                     Muted(
                         "${a.coach.displayName} · ${if (a.scope == "academy") "whole gym" else "for you"}" +
@@ -132,7 +136,7 @@ fun MeScreen() {
         item {
             Title(me.profile.displayName)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                if (me.isAdmin) Pill("Admin", Palette.gold, Palette.mat)
+                if (me.isAdmin) Pill("Admin", Palette.gold, Palette.text)
                 BeltChip(me.profile.belt, me.profile.stripes)
                 Muted(me.email, size = 13)
             }
@@ -142,7 +146,7 @@ fun MeScreen() {
                 Label("Membership")
                 Text(me.entitlement.tier.name, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 if (me.entitlement.tier != AccessTier.ELITE) {
-                    PrimaryButton("See plans", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.mat)
+                    PrimaryButton("See plans", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
                 }
             }
         }
@@ -176,7 +180,7 @@ fun MeScreen() {
         }
         item {
             Spacer(Modifier.height(Space.sm))
-            LinkButton(if (app.backend?.isDemo == true) "Leave the demo" else "Sign out", { app.signOut() }, color = Palette.accent)
+            LinkButton(if (app.backend?.isDemo == true) "Leave the demo" else "Sign out", { app.signOut() }, color = Palette.danger)
             if (app.backend?.isDemo == false) LinkButton("Delete account", { confirmDelete = true }, color = Palette.muted)
         }
     }
@@ -208,7 +212,7 @@ fun CreateAcademyScreen() {
         item { Field(name, { name = it }, "Academy name", placeholder = "Gracie Barra Riga") }
         item { Field(city, { city = it }, "City (optional)") }
         if (slug.isNotEmpty()) item { Muted("Web address: $slug", size = 12) }
-        error?.let { item { Text(it, color = Palette.accent) } }
+        error?.let { item { Text(it, color = Palette.danger) } }
         item {
             PrimaryButton(if (busy) "Creating…" else "Create academy", {
                 busy = true

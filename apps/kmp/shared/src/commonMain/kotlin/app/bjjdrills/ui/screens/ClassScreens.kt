@@ -160,7 +160,7 @@ fun ClassesScreen(academyId: String) {
                             Row {
                                 Muted("${c.attended} in", size = 12, modifier = Modifier.weight(1f))
                                 if (c.unmarked > 0) {
-                                    Text("${c.unmarked} not marked", color = Palette.gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("${c.unmarked} not marked", color = Palette.goldInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -381,7 +381,7 @@ fun TimetableScreen(academyId: String) {
             }
             item { Segmented(listOf(Ruleset.GI to "Gi", Ruleset.NOGI to "No-gi", Ruleset.BOTH to "Open mat"), ruleset, { ruleset = it }) }
             item { Segmented(listOf(60 to "60 min", 90 to "90 min", 120 to "2 hours"), duration, { duration = it }) }
-            error?.let { item { Text(it, color = Palette.accent) } }
+            error?.let { item { Text(it, color = Palette.danger) } }
             item {
                 val chosen = days.filterValues { it }.keys.sorted()
                 PrimaryButton(if (chosen.size > 1) "Add ${chosen.size} classes" else "Add to timetable", {

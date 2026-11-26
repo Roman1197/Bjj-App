@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.bjjdrills.ui.Muted
 import app.bjjdrills.ui.Palette
+import app.bjjdrills.ui.PrimaryButton
 import app.bjjdrills.ui.SecondaryButton
 import app.bjjdrills.ui.Space
 import kotlinx.coroutines.delay
@@ -55,13 +56,13 @@ import kotlin.math.sin
 /** You in a blue gi, your partner in white: the same colours as the preview tool. */
 private class Look(val gi: Color, val edge: Color, val far: Color, val skin: Color)
 
-private val YOU = Look(Color(0xFF2F6FDB), Color(0xFF123A7A), Color(0xFF1F4E9E), Color(0xFFE8B48F))
-private val PARTNER = Look(Color(0xFFECECF2), Color(0xFF6E6E7E), Color(0xFFB9B9C6), Color(0xFFC98E6A))
-private val BACKGROUND = Color(0xFF15151C)
-private val MAT = Color(0xFF1E1E28)
-private val MAT_LINE = Color(0xFF2A2A36)
-private val BELT = Color(0xFF111111)
-private val ARROW = Color(0xFFD7263D)
+private val YOU = Look(Color(0xFF1F6FEB), Color(0xFF0B3C8C), Color(0xFF4A8CF0), Color(0xFFEDB892))
+private val PARTNER = Look(Color(0xFFFFFFFF), Color(0xFF8D97A8), Color(0xFFD3D9E3), Color(0xFFC9926E))
+private val BACKGROUND = Color(0xFFFFFFFF)
+private val MAT = Color(0xFFDCEBFF)
+private val MAT_LINE = Color(0xFFB5D3FA)
+private val BELT = Color(0xFF222222)
+private val ARROW = Color(0xFFFF5A36)
 
 private const val MOVE_MS = 700
 private const val HOLD_MS = 1600
@@ -174,7 +175,8 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
     val step = steps[current]
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Canvas(
-            Modifier.fillMaxWidth().aspectRatio(drill.frame.width / drill.frame.height).clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().aspectRatio(drill.frame.width / drill.frame.height).clip(RoundedCornerShape(16.dp))
+                .border(1.dp, Palette.border, RoundedCornerShape(16.dp))
                 .semantics { contentDescription = "${drill.title}, step ${current + 1}: ${step.caption}" },
         ) {
             val t = progress.value
@@ -182,13 +184,13 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
             drawPose(pose, if (t >= 1f || from == current) step.arrows else emptyList(), drill.frame)
         }
         if (steps.size > 1) {
-            Text("Step ${current + 1} of ${steps.size}", color = Palette.gold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text("Step ${current + 1} of ${steps.size}", color = Palette.coral, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
         Text(step.caption, fontSize = 16.sp)
         if (steps.size > 1) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalAlignment = Alignment.CenterVertically) {
                 SecondaryButton("◀", { goTo((current - 1 + steps.size) % steps.size) }, Modifier.weight(1f))
-                SecondaryButton(if (playing) "Pause" else "Play", {
+                PrimaryButton(if (playing) "Pause" else "Play", {
                     if (!playing) played = 0
                     playing = !playing
                 }, Modifier.weight(1.4f))
@@ -209,11 +211,11 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
 
 @Composable
 private fun StepPicture(drill: Drill, step: DrillStep, index: Int, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(12.dp)
     Column(Modifier.width(112.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(drill.frame.width / drill.frame.height).clip(shape)
-                .border(2.dp, if (selected) Palette.gold else Palette.border, shape),
+                .border(2.dp, if (selected) Palette.coral else Palette.border, shape),
         ) {
             Canvas(Modifier.fillMaxWidth().aspectRatio(drill.frame.width / drill.frame.height)) {
                 drawPose(step.pose, step.arrows, drill.frame)
@@ -221,7 +223,7 @@ private fun StepPicture(drill: Drill, step: DrillStep, index: Int, selected: Boo
         }
         Text(
             "${index + 1}",
-            color = if (selected) Palette.gold else Palette.muted,
+            color = if (selected) Palette.coral else Palette.muted,
             fontWeight = FontWeight.Bold, fontSize = 12.sp,
             modifier = Modifier.padding(top = Space.xs),
         )

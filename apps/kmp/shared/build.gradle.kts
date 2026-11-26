@@ -27,6 +27,7 @@ kotlin {
             implementation(compose.foundation)
             implementation(compose.material3)
             implementation(compose.ui)
+            implementation(compose.components.resources)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.json)
@@ -47,6 +48,13 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
     }
+}
+
+// The bundled font (Lexend, SIL OFL: see licenses/). Res lives in app.bjjdrills.resources.
+compose.resources {
+    publicResClass = false
+    packageOfResClass = "app.bjjdrills.resources"
+    generateResClass = always
 }
 
 android {

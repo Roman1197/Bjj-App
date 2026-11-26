@@ -128,9 +128,14 @@ fun LibraryScreen() {
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = Palette.surface,
                                 labelColor = Palette.muted,
-                                selectedContainerColor = Palette.accent,
-                                selectedLabelColor = Palette.text,
+                                selectedContainerColor = Palette.text,
+                                selectedLabelColor = Palette.surface,
                             ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true, selected = type == value,
+                                borderColor = Palette.border, selectedBorderColor = Palette.text,
+                            ),
+                            shape = RoundedCornerShape(50),
                         )
                     }
                 }
@@ -182,7 +187,7 @@ fun LibraryScreen() {
                                         (program.coach?.let { " · $it" } ?: ""),
                                     size = 12,
                                 )
-                                if (!program.isUnlocked) Text("🔒 Free sample inside", color = Palette.gold, fontSize = 12.sp)
+                                if (!program.isUnlocked) Text("🔒 Free sample inside", color = Palette.goldInk, fontSize = 12.sp)
                             }
                         }
                     }
@@ -202,7 +207,7 @@ private fun TechniqueRow(technique: TechniqueListItem, onClick: () -> Unit) {
                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             val days = daysUntil(technique.unlocksAt)
-            if (days != null) Pill("Opens in ${days}d", Palette.gold, Palette.mat) else TierBadge(technique.accessTier)
+            if (days != null) Pill("Opens in ${days}d", Palette.gold, Palette.text) else TierBadge(technique.accessTier)
         }
         Muted(
             listOfNotNull(technique.position?.name, technique.type.label(), technique.level.label()).joinToString(" · "),
@@ -289,14 +294,14 @@ fun TechniqueScreen(slug: String) {
                     }
                     t.isPlayable -> VideoBox("The video plays here once video hosting is connected.")
                     days != null -> Panel(highlight = Palette.gold) {
-                        Text("Early access", color = Palette.gold, fontWeight = FontWeight.Bold)
+                        Text("Early access", color = Palette.goldInk, fontWeight = FontWeight.Bold)
                         Muted("ELITE members have this now. It opens for your plan in $days ${if (days == 1) "day" else "days"}.")
-                        PrimaryButton("Get it now with ELITE", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.mat)
+                        PrimaryButton("Get it now with ELITE", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
                     }
                     else -> Panel {
                         Text("🔒 Included with ${t.accessTier.name}", fontWeight = FontWeight.Bold)
                         Muted("The video and drills unlock with a ${t.accessTier.name} plan. The notes below are free.")
-                        PrimaryButton("Unlock with ${t.accessTier.name}", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.mat)
+                        PrimaryButton("Unlock with ${t.accessTier.name}", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
                     }
                 }
             }
@@ -367,7 +372,7 @@ private fun ProgramAction(p: ProgramDetail) {
     val next = p.nextLesson
     when {
         !p.isUnlocked -> {
-            PrimaryButton("Unlock with ${p.accessTier.name}", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.mat)
+            PrimaryButton("Unlock with ${p.accessTier.name}", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
             if (next != null) LinkButton("Try the free sample: ${next.title}", { app.navigator.push(Route.Lesson(p.slug, next.id)) })
         }
         p.enrollment == null -> PrimaryButton("Start program", {
@@ -419,14 +424,14 @@ fun LessonScreen(programSlug: String, lessonId: String) {
                 } else {
                     Panel {
                         Text("🔒 This lesson is part of ${p.accessTier.name}", fontWeight = FontWeight.Bold)
-                        PrimaryButton("See plans", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.mat)
+                        PrimaryButton("See plans", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
                     }
                 }
             }
             item {
                 Label("Lesson ${index + 1} of ${lessons.size}")
                 Title(lesson.title)
-                drillLabel(lesson)?.let { Text("Drill: $it", color = Palette.gold, fontWeight = FontWeight.SemiBold) }
+                drillLabel(lesson)?.let { Text("Drill: $it", color = Palette.coral, fontWeight = FontWeight.SemiBold) }
             }
             lesson.technique?.let { technique ->
                 item { LinkButton("Full breakdown: ${technique.name} →", { app.navigator.push(Route.Technique(technique.slug)) }, color = Palette.accent) }
@@ -483,7 +488,7 @@ fun PaywallScreen() {
                 Panel(highlight = if (current == tier) Palette.success else Palette.border) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         Text(name, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, modifier = Modifier.weight(1f))
-                        if (current == tier) Pill("Your plan", Palette.success, Palette.mat)
+                        if (current == tier) Pill("Your plan", Palette.successSoft, Palette.success)
                     }
                     Muted(body)
                     if (isDemo && !current.atLeast(tier)) {
@@ -495,7 +500,7 @@ fun PaywallScreen() {
                                 backend.demoUpgrade(tier)
                                 app.refreshMe()
                             }
-                        }, color = tierColorFor(tier), textColor = if (tier == AccessTier.ELITE) Palette.mat else Palette.text)
+                        }, color = tierColorFor(tier), textColor = if (tier == AccessTier.ELITE) Palette.text else androidx.compose.ui.graphics.Color.White)
                     }
                 }
             }

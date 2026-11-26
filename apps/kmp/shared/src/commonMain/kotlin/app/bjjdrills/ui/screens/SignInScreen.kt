@@ -69,7 +69,7 @@ fun SignInScreen() {
         }
 
         app.signInNotice?.let { notice ->
-            item { Text(notice, color = Palette.gold) }
+            item { Text(notice, color = Palette.goldInk) }
         }
 
         item {
@@ -83,7 +83,7 @@ fun SignInScreen() {
                 LinkButton(
                     "Explore as admin: everything unlocked",
                     { go { app.startDemo(asAdmin = true) } },
-                    color = Palette.gold,
+                    color = Palette.accent,
                 )
             }
         }
@@ -108,7 +108,7 @@ fun SignInScreen() {
         item { Field(email, { email = it }, "Email", keyboard = KeyboardType.Email) }
         item { Field(password, { password = it }, "Password", keyboard = KeyboardType.Password, password = true) }
 
-        error?.let { message -> item { Text(message, color = Palette.accent) } }
+        error?.let { message -> item { Text(message, color = Palette.danger) } }
 
         item {
             PrimaryButton(

@@ -210,7 +210,7 @@ uses what, grouped into named areas.
 - **graph.html**: open it in a browser to explore, search, and switch areas on and off.
 - **GRAPH_REPORT.md**: the most connected pieces, the areas, and cross-cutting links.
 - **graph.json**: the raw graph, for `graphify query "how does password reset work"`,
-  `graphify path "AppState" "PasswordResetService"` or `graphify explain "HttpBackend"`.
+  `graphify path "AuthController" "MailService"` or `graphify explain "HttpBackend"`.
 
 It was built from the code alone (no AI, no API key). After changes, refresh it with
 `pip install "graphifyy[sql]" && graphify update .`

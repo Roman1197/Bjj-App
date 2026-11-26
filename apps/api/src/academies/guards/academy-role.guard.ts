@@ -30,7 +30,12 @@ export class AcademyRoleGuard implements CanActivate {
     if (!required?.length) return true;
 
     const request = context.switchToHttp().getRequest<
-      RequestWithUser & { params?: Record<string, string>; body?: Record<string, unknown> }
+      RequestWithUser & {
+        params?: Record<string, string>;
+        body?: Record<string, unknown>;
+        method?: string;
+        url?: string;
+      }
     >();
     const user = request.user;
     if (!user) throw new ForbiddenException('Sign in first');
@@ -42,6 +47,23 @@ export class AcademyRoleGuard implements CanActivate {
       where: { academyId_userId: { academyId, userId: user.id } },
       select: { role: true, leftAt: true },
     });
+
+    // Platform admins act as an owner of every academy, to support and review any gym. A
+    // change they make where they are not a member is recorded, so a gym can see who did it.
+    if (user.role === 'ADMIN') {
+      const isMember = membership !== null && membership.leftAt === null;
+      if (!isMember && request.method !== 'GET') {
+        await this.prisma.auditLog.create({
+          data: {
+            actorId: user.id,
+            action: 'admin.academy_write',
+            subject: `academy:${academyId}`,
+            metadata: { method: request.method ?? null, path: request.url ?? null },
+          },
+        });
+      }
+      return true;
+    }
 
     if (!membership || membership.leftAt || !required.includes(membership.role)) {
       // Same message whether the academy doesn't exist or the user isn't in it —

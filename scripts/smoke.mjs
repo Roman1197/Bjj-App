@@ -570,6 +570,60 @@ r = await call('GET', `/academies/${AID}/classes/${opened}`, { token: CT });
 check('the class and register it opened survive', r.status === 200, `status ${r.status}`);
 await call('DELETE', `/academies/${AID}/classes/${opened}`, { token: CT });
 
+section('admin');
+// The local stack seeds this account (infra/docker-compose.yml). Elsewhere, set the variables.
+const adminEmail = process.env.SMOKE_ADMIN_EMAIL ?? 'admin@bjj.local';
+const adminPassword = process.env.SMOKE_ADMIN_PASSWORD ?? 'admin-local-1';
+r = await call('POST', '/auth/login', { body: { email: adminEmail, password: adminPassword } });
+if (r.status !== 200) {
+  skip('admin checks', `no admin account to sign in with (status ${r.status})`);
+} else {
+  const ADM = r.data.accessToken;
+  r = await call('GET', '/me', { token: ADM });
+  check('the admin is an admin', r.data?.role === 'ADMIN', r.data?.role);
+  check('with every plan unlocked', r.data?.entitlement?.tier === 'ELITE', r.data?.entitlement?.tier);
+
+  r = await call('GET', '/academies', { token: ADM });
+  check(
+    'an admin can list every academy',
+    r.status === 200 && r.data.some((a) => a.id === AID),
+    `status ${r.status}`,
+  );
+  r = await call('GET', '/academies', { token: CT });
+  check('a coach cannot', r.status === 403, `status ${r.status}`);
+
+  r = await call('GET', `/academies/${AID}`, { token: ADM });
+  check(
+    "an admin opens a gym they don't belong to, as its owner",
+    r.status === 200 && r.data.myRole === 'OWNER',
+    `status ${r.status} role=${r.data?.myRole}`,
+  );
+  r = await call('GET', `/academies/${AID}/roster`, { token: ADM });
+  check('and reads its roster', r.status === 200, `status ${r.status}`);
+
+  r = await call('POST', `/academies/${AID}/classes`, {
+    token: ADM,
+    body: { durationMinutes: 60, ruleset: 'NOGI' },
+  });
+  check('and can start a class there', r.status === 201, `status ${r.status}`);
+  const adminClass = r.data?.id;
+  if (dbAvailable) {
+    const logged = psql(
+      `select count(*) from "AuditLog" where action = 'admin.academy_write' and subject = 'academy:${AID}'`,
+    );
+    check('which the audit log records', Number(logged) >= 1, `rows=${logged}`);
+  } else {
+    skip('which the audit log records', 'no database access from here');
+  }
+  if (adminClass) await call('DELETE', `/academies/${AID}/classes/${adminClass}`, { token: ADM });
+
+  r = await call('POST', '/assignments', {
+    token: ADM,
+    body: { academyId: AID, techniqueId: techniques[0].id, message: 'From the admin' },
+  });
+  check('and set an assignment for the whole gym', r.status === 201, `status ${r.status}`);
+}
+
 section('billing and privacy');
 r = await call('GET', '/billing/offerings', { token: AT });
 check('offerings load', r.status === 200, `status ${r.status}`);

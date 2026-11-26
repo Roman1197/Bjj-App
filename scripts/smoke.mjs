@@ -917,6 +917,49 @@ if (r.status !== 200) {
   check('and the app no longer shows it', r.status === 404, `status ${r.status}`);
 }
 
+section('password reset');
+{
+  // The local stack's API sends email to Mailpit; its API is how this run reads the code.
+  const MAILPIT = (process.env.SMOKE_MAILPIT_URL ?? 'http://127.0.0.1:8025').replace(/\/$/, '');
+  const inbox = await fetch(`${MAILPIT}/api/v1/messages`).catch(() => null);
+  const resetEmail = `smoke.reset.${stamp}@example.com`;
+  r = await call('POST', '/auth/password/forgot', { body: { email: `nobody.${stamp}@example.com` } });
+  check('asking for an unknown address looks the same as a known one', r.status === 204, `status ${r.status}`);
+  if (!inbox?.ok) {
+    skip('the reset flow', `no Mailpit at ${MAILPIT} to read the emailed code from`);
+  } else {
+    r = await call('POST', '/auth/register', { body: { email: resetEmail, password, displayName: 'Smoke Reset' } });
+    const oldRefresh = r.data?.refreshToken;
+    r = await call('POST', '/auth/password/forgot', { body: { email: resetEmail, locale: 'pt' } });
+    check('ask for a reset code', r.status === 204, `status ${r.status}`);
+    let message = null;
+    for (let i = 0; i < 20 && !message; i++) {
+      const list = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${resetEmail}`)}`)).json();
+      message = list.messages?.[0] ?? null;
+      if (!message) await new Promise((done) => setTimeout(done, 250));
+    }
+    const code = message?.Subject?.match(/\d{6}/)?.[0];
+    check('the code arrives by email, in the language asked for', !!code && /código/.test(message.Subject), message?.Subject);
+    const newPassword = 'Smoke-reset-2';
+    r = await call('POST', '/auth/password/reset', {
+      body: { email: resetEmail, code: code === '000000' ? '111111' : '000000', password: newPassword },
+    });
+    check('a wrong code is refused', r.status === 400, `status ${r.status}`);
+    r = await call('POST', '/auth/password/reset', { body: { email: resetEmail, code, password: 'short' } });
+    check('a weak new password is refused', r.status === 400, `status ${r.status}`);
+    r = await call('POST', '/auth/password/reset', { body: { email: resetEmail, code, password: newPassword } });
+    check('the right code sets the new password and signs in', r.status === 200 && !!r.data?.accessToken, `status ${r.status}`);
+    r = await call('POST', '/auth/password/reset', { body: { email: resetEmail, code, password: newPassword } });
+    check('the code works only once', r.status === 400, `status ${r.status}`);
+    r = await call('POST', '/auth/login', { body: { email: resetEmail, password } });
+    check('the old password no longer works', r.status === 401, `status ${r.status}`);
+    // (The reset itself signed in with the new password; a sixth sign-in here would hit the
+    // per-address limit of five every fifteen minutes.)
+    r = await call('POST', '/auth/refresh', { body: { refreshToken: oldRefresh } });
+    check('and the sessions from before are ended', r.status === 401, `status ${r.status}`);
+  }
+}
+
 section('billing and privacy');
 r = await call('GET', '/billing/offerings', { token: AT });
 check('offerings load', r.status === 200, `status ${r.status}`);

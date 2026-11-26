@@ -6,6 +6,7 @@ import { AppleTokensService } from './apple-tokens.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { OAuthVerifierService } from './oauth-verifier.service';
+import { PasswordResetService } from './password-reset.service';
 import { TokensService } from './tokens.service';
 
 @Module({
@@ -20,7 +21,7 @@ import { TokensService } from './tokens.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokensService, OAuthVerifierService, AppleTokensService],
+  providers: [AuthService, TokensService, OAuthVerifierService, AppleTokensService, PasswordResetService],
   exports: [TokensService, JwtModule, AppleTokensService],
 })
 export class AuthModule {}

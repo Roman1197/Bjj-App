@@ -46,6 +46,7 @@ model User {
   profile         Profile?
   oauthAccounts   OAuthAccount[]
   refreshTokens   RefreshToken[]
+  passwordResets  PasswordReset[]
   devices         Device[]
   memberships     AcademyMembership[]
   enrollments     Enrollment[]
@@ -867,4 +868,19 @@ model ContentTranslation {
   updatedAt DateTime @updatedAt
 
   @@unique([locale, source])
+}
+
+/// A forgotten-password code, emailed to the user. Only a keyed hash of the code is stored. It
+/// lasts 30 minutes, works once, and dies after five wrong tries.
+model PasswordReset {
+  id        String    @id @default(uuid(7))
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }

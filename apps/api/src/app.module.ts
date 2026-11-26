@@ -7,6 +7,7 @@ import { BillingModule } from './billing/billing.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { APP_CONFIG, ConfigModule } from './common/config/config.module';
 import type { AppConfig } from './common/config/config.schema';
+import { MailModule } from './common/mail/mail.module';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { RedisModule } from './common/redis/redis.module';
 import { RedisThrottlerStorage } from './common/throttler/redis-throttler.storage';
@@ -27,6 +28,7 @@ import { UsersModule } from './users/users.module';
     ConfigModule,
     PrismaModule,
     RedisModule,
+    MailModule,
     ThrottlerStorageModule,
     // ONE named throttler only: ThrottlerGuard applies every configured throttler to every
     // route, so a second "auth" bucket here would rate-limit the whole API at 5 req/15min.

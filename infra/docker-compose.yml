@@ -74,6 +74,7 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
+      mailpit: { condition: service_started }
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -95,8 +96,20 @@ services:
       # So this is empty (all cross-origin requests refused) until the web build asks for it —
       # that is `pnpm --filter @bjj/mobile web`, on :8081.
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8081}
+      # Email goes to Mailpit, a local inbox you read at http://localhost:8025: password reset
+      # codes land there instead of anyone's real mailbox. Point it at a real provider to send:
+      #   SMTP_URL=smtp://user:pass@smtp.example.com:587 pnpm stack:up
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+      MAIL_FROM: ${MAIL_FROM:-BJJ Drills <no-reply@bjjdrills.app>}
     # 0.0.0.0 so the phone on your wifi can reach it, not just the host.
     ports: ['3000:3000']
+    restart: unless-stopped
+
+  # A local inbox for the email the API sends (password reset codes): http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: bjj-mailpit
+    ports: ['8025:8025', '1025:1025']
     restart: unless-stopped
 
   # The admin site, on http://localhost:8080. Sign in with an admin account (the seed creates

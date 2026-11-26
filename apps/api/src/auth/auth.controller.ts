@@ -1,21 +1,27 @@
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import {
+  forgotPasswordSchema,
   loginSchema,
   refreshSchema,
   registerSchema,
+  resetPasswordSchema,
   socialLoginSchema,
   type AuthTokens,
 } from '@bjj/shared';
 import { ZodBody } from '../common/pipes/zod-validation.pipe';
 import { AuthService } from './auth.service';
+import { PasswordResetService } from './password-reset.service';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
 import type { AuthenticatedUser, RequestWithUser } from './types';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly passwords: PasswordResetService,
+  ) {}
 
   @Public()
   @Throttle({ default: { limit: 5, ttl: 900_000 } })
@@ -58,6 +64,27 @@ export class AuthController {
     @Req() req: RequestWithUser,
   ): Promise<AuthTokens> {
     return this.auth.refresh(body.refreshToken, clientContext(req));
+  }
+
+  /** Emails a reset code. 204 whether or not the address has an account. */
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 900_000 } })
+  @Post('password/forgot')
+  @HttpCode(204)
+  async forgotPassword(@Body(new ZodBody(forgotPasswordSchema)) body: typeof forgotPasswordSchema._output): Promise<void> {
+    await this.passwords.forgot(body);
+  }
+
+  /** The emailed code and a new password: sets it, ends other sessions, and signs in. */
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 900_000 } })
+  @Post('password/reset')
+  @HttpCode(200)
+  resetPassword(
+    @Body(new ZodBody(resetPasswordSchema)) body: typeof resetPasswordSchema._output,
+    @Req() req: RequestWithUser,
+  ): Promise<AuthTokens> {
+    return this.passwords.reset(body, clientContext(req));
   }
 
   @Post('logout')

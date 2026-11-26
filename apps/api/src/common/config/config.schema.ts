@@ -50,6 +50,11 @@ export const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
 
+  // Email (password reset codes). Any SMTP provider: smtp://user:pass@smtp.example.com:587.
+  // Unset: development logs the email instead; production sends nothing and says so.
+  SMTP_URL: z.string().optional(),
+  MAIL_FROM: z.string().default('BJJ Drills <no-reply@bjjdrills.app>'),
+
   SENTRY_DSN: z.string().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });

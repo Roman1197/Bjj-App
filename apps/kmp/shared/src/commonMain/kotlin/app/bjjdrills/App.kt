@@ -2,6 +2,9 @@
 
 package app.bjjdrills
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import app.bjjdrills.i18n.I18n
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import app.bjjdrills.ui.AppState
@@ -50,8 +56,13 @@ import app.bjjdrills.ui.screens.TrainScreen
 
 @Composable
 fun App(state: AppState) {
+    // Reading the language here redraws the whole app when it changes; Hebrew mirrors the layout.
+    val language = I18n.language
     BjjTheme {
-        CompositionLocalProvider(LocalApp provides state) {
+        CompositionLocalProvider(
+            LocalApp provides state,
+            LocalLayoutDirection provides if (language.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        ) {
             when {
                 state.booting -> Box(Modifier.fillMaxSize().background(Palette.mat), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = Palette.accent)
@@ -81,7 +92,7 @@ private fun MainShell(state: AppState) {
                 TopAppBar(
                     title = { Text(route.title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp) },
                     navigationIcon = {
-                        IconButton(onClick = { nav.back() }) { Text("←", fontSize = 22.sp, color = Palette.text) }
+                        IconButton(onClick = { nav.back() }) { Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "→" else "←", fontSize = 22.sp, color = Palette.text) }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Palette.mat,
@@ -92,7 +103,10 @@ private fun MainShell(state: AppState) {
         },
         bottomBar = {
             if (route == null) {
-                NavigationBar(containerColor = Palette.surface) {
+                NavigationBar(
+                    containerColor = Palette.surface,
+                    modifier = Modifier.drawBehind { drawLine(Palette.border, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) },
+                ) {
                     tabs.forEach { tab ->
                         NavigationBarItem(
                             selected = nav.tab == tab,

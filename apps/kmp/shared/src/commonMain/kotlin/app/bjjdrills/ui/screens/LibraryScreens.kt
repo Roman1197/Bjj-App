@@ -1,5 +1,8 @@
 package app.bjjdrills.ui.screens
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import app.bjjdrills.i18n.S
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -65,25 +68,22 @@ import app.bjjdrills.util.daysUntil
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-fun Level.label() = name.lowercase().replaceFirstChar { it.uppercase() }
+fun Level.label() = S.level(this)
 
-fun Ruleset.label() = when (this) {
-    Ruleset.GI -> "Gi"
-    Ruleset.NOGI -> "No-gi"
-    Ruleset.BOTH -> "Gi & no-gi"
-}
+fun Ruleset.label() = S.ruleset(this)
 
-fun TechniqueType.label() = name.lowercase().replaceFirstChar { it.uppercase() }
+fun TechniqueType.label() = S.techniqueType(this)
 
-private val TYPE_FILTERS = listOf(
-    null to "All",
-    TechniqueType.SUBMISSION to "Submissions",
-    TechniqueType.SWEEP to "Sweeps",
-    TechniqueType.PASS to "Passes",
-    TechniqueType.ESCAPE to "Escapes",
-    TechniqueType.TAKEDOWN to "Takedowns",
-    TechniqueType.GUARD to "Guards",
-)
+private val TYPE_FILTERS: List<Pair<TechniqueType?, String>>
+    get() = listOf(
+        null to S.filterAll,
+        TechniqueType.SUBMISSION to S.filterSubmissions,
+        TechniqueType.SWEEP to S.filterSweeps,
+        TechniqueType.PASS to S.filterPasses,
+        TechniqueType.ESCAPE to S.filterEscapes,
+        TechniqueType.TAKEDOWN to S.filterTakedowns,
+        TechniqueType.GUARD to S.filterGuards,
+    )
 
 private enum class LibraryMode { TECHNIQUES, POSITIONS, PROGRAMS }
 
@@ -108,16 +108,16 @@ fun LibraryScreen() {
     val programs = rememberLoad { it.programs() }
 
     ScreenList {
-        item { Title("Library") }
+        item { Title(S.library) }
         item {
             Segmented(
-                listOf(LibraryMode.TECHNIQUES to "Techniques", LibraryMode.POSITIONS to "Positions", LibraryMode.PROGRAMS to "Programs"),
+                listOf(LibraryMode.TECHNIQUES to S.techniques, LibraryMode.POSITIONS to S.positions, LibraryMode.PROGRAMS to S.programs),
                 mode, { app.navigator.libraryMode = it.ordinal },
             )
         }
 
         if (mode == LibraryMode.TECHNIQUES) {
-            item { Field(query, { query = it }, "Search techniques or positions") }
+            item { Field(query, { query = it }, S.searchHint) }
             item {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     TYPE_FILTERS.forEach { (value, label) ->
@@ -144,13 +144,13 @@ fun LibraryScreen() {
                 LoadContent(techniques) { page ->
                     Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                         val all = page.items + more
-                        if (all.isEmpty()) Muted("Nothing matches that. Try another word or filter.")
+                        if (all.isEmpty()) Muted(S.nothingMatches)
                         all.forEach { technique ->
                             TechniqueRow(technique) { app.navigator.push(Route.Technique(technique.slug)) }
                         }
                         val cursor = if (more.isEmpty()) page.nextCursor else moreCursor
                         if (cursor != null) {
-                            SecondaryButton("Show more", onClick = {
+                            SecondaryButton(S.showMore, onClick = {
                                 scope.launch {
                                     runCatching { app.backend?.techniques(query, type, cursor) }
                                         .onSuccess { next ->
@@ -167,7 +167,7 @@ fun LibraryScreen() {
                 }
             }
         } else if (mode == LibraryMode.POSITIONS) {
-            item { Muted("The places a roll goes through. Know where you are, then what to do from there.") }
+            item { Muted(S.positionsIntro) }
             items(DrillLibrary.positions, key = { it.id }) { drill ->
                 PositionRow(drill) { app.navigator.push(Route.Position(drill.id)) }
             }
@@ -183,11 +183,11 @@ fun LibraryScreen() {
                                 }
                                 program.subtitle?.let { Muted(it) }
                                 Muted(
-                                    "${program.moduleCount} modules · ${program.level.label()} · ${program.ruleset.label()}" +
+                                    "${S.modules(program.moduleCount)} · ${program.level.label()} · ${program.ruleset.label()}" +
                                         (program.coach?.let { " · $it" } ?: ""),
                                     size = 12,
                                 )
-                                if (!program.isUnlocked) Text("🔒 Free sample inside", color = Palette.goldInk, fontSize = 12.sp)
+                                if (!program.isUnlocked) Text(S.freeSampleInside, color = Palette.goldInk, fontSize = 12.sp)
                             }
                         }
                     }
@@ -207,7 +207,7 @@ private fun TechniqueRow(technique: TechniqueListItem, onClick: () -> Unit) {
                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
             val days = daysUntil(technique.unlocksAt)
-            if (days != null) Pill("Opens in ${days}d", Palette.gold, Palette.text) else TierBadge(technique.accessTier)
+            if (days != null) Pill(S.opensIn(days), Palette.gold, Palette.text) else TierBadge(technique.accessTier)
         }
         Muted(
             listOfNotNull(technique.position?.name, technique.type.label(), technique.level.label()).joinToString(" · "),
@@ -243,11 +243,11 @@ fun PositionScreen(id: String) {
     ScreenList {
         item { Title(drill.title) }
         item { DrillPlayer(drill) }
-        item { Label("From here", Modifier.padding(top = Space.sm)) }
+        item { Label(S.fromHere) }
         item {
             LoadContent(from) { list ->
                 Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                    if (list.isEmpty()) Muted("No techniques from here in the library yet.")
+                    if (list.isEmpty()) Muted(S.nothingFromHere)
                     list.forEach { technique ->
                         TechniqueRow(technique) { app.navigator.push(Route.Technique(technique.slug)) }
                     }
@@ -289,33 +289,33 @@ fun TechniqueScreen(slug: String) {
                 val days = daysUntil(t.unlocksAt)
                 when {
                     t.isPlayable && drill != null -> Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                        Label("Drill it")
+                        Label(S.drillIt)
                         DrillPlayer(drill)
                     }
-                    t.isPlayable -> VideoBox("The video plays here once video hosting is connected.")
+                    t.isPlayable -> VideoBox(S.videoPlaceholder)
                     days != null -> Panel(highlight = Palette.gold) {
-                        Text("Early access", color = Palette.goldInk, fontWeight = FontWeight.Bold)
-                        Muted("ELITE members have this now. It opens for your plan in $days ${if (days == 1) "day" else "days"}.")
-                        PrimaryButton("Get it now with ELITE", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
+                        Text(S.earlyAccess, color = Palette.goldInk, fontWeight = FontWeight.Bold)
+                        Muted(S.earlyAccessBody(days))
+                        PrimaryButton(S.getItWithElite, { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
                     }
                     else -> Panel {
-                        Text("🔒 Included with ${t.accessTier.name}", fontWeight = FontWeight.Bold)
-                        Muted("The video and drills unlock with a ${t.accessTier.name} plan. The notes below are free.")
-                        PrimaryButton("Unlock with ${t.accessTier.name}", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
+                        Text(S.includedWith(t.accessTier.name), fontWeight = FontWeight.Bold)
+                        Muted(S.unlockBody(t.accessTier.name))
+                        PrimaryButton(S.unlockWith(t.accessTier.name), { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
                     }
                 }
             }
             t.summary?.let { item { Text(it, fontSize = 16.sp) } }
             if (t.keyDetails.isNotEmpty()) {
-                item { Label("Key details", Modifier.padding(top = Space.sm)) }
+                item { Label(S.keyDetails) }
                 items(t.keyDetails) { Text("•  $it") }
             }
             if (t.commonMistakes.isNotEmpty()) {
-                item { Label("Common mistakes", Modifier.padding(top = Space.sm)) }
+                item { Label(S.commonMistakes) }
                 items(t.commonMistakes) { Text("•  $it", color = Palette.muted) }
             }
             if (t.related.isNotEmpty()) {
-                item { Label("Goes with", Modifier.padding(top = Space.sm)) }
+                item { Label(S.goesWith) }
                 items(t.related) { r ->
                     Panel(onClick = { app.navigator.push(Route.Technique(r.technique.slug)) }) {
                         Text((if (r.technique.isPlayable) "" else "🔒 ") + r.technique.name, fontWeight = FontWeight.SemiBold)
@@ -345,7 +345,7 @@ fun ProgramScreen(slug: String) {
                 val total = p.lessons.size
                 Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                     ProgressLine(if (total == 0) 0f else p.completedCount.toFloat() / total)
-                    Muted("${p.completedCount} of $total lessons done", size = 12)
+                    Muted(S.lessonsDone(p.completedCount, total), size = 12)
                 }
             }
             item { ProgramAction(p) }
@@ -372,13 +372,13 @@ private fun ProgramAction(p: ProgramDetail) {
     val next = p.nextLesson
     when {
         !p.isUnlocked -> {
-            PrimaryButton("Unlock with ${p.accessTier.name}", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
-            if (next != null) LinkButton("Try the free sample: ${next.title}", { app.navigator.push(Route.Lesson(p.slug, next.id)) })
+            PrimaryButton(S.unlockWith(p.accessTier.name), { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
+            if (next != null) LinkButton(S.tryFreeSample(next.title), { app.navigator.push(Route.Lesson(p.slug, next.id)) })
         }
-        p.enrollment == null -> PrimaryButton("Start program", {
-            app.act(onDone = { app.toast("You're enrolled. Lessons you finish are tracked here.") }) { it.enroll(p.id) }
+        p.enrollment == null -> PrimaryButton(S.startProgram, {
+            app.act(onDone = { app.toast(S.enrolled) }) { it.enroll(p.id) }
         })
-        next != null -> PrimaryButton("Continue: ${next.title}", { app.navigator.push(Route.Lesson(p.slug, next.id)) })
+        next != null -> PrimaryButton(S.continueWith(next.title), { app.navigator.push(Route.Lesson(p.slug, next.id)) })
     }
 }
 
@@ -397,21 +397,22 @@ private fun LessonRow(lesson: ProgramLesson, onClick: () -> Unit) {
             )
             Column(Modifier.weight(1f)) {
                 Text(lesson.title, fontWeight = FontWeight.SemiBold)
-                Muted(listOfNotNull(drillLabel(lesson), if (lesson.isPreview) "Free sample" else null).joinToString(" · "), size = 12)
+                Muted(listOfNotNull(drillLabel(lesson), if (lesson.isPreview) S.freeSample else null).joinToString(" · "), size = 12)
             }
         }
     }
 }
 
 private fun drillLabel(lesson: ProgramLesson): String? = when {
-    lesson.drillReps != null -> "${lesson.drillReps} reps"
-    lesson.drillMinutes != null -> "${lesson.drillMinutes} min drill"
+    lesson.drillReps != null -> S.reps(lesson.drillReps)
+    lesson.drillMinutes != null -> S.drillMinutes(lesson.drillMinutes)
     else -> null
 }
 
 @Composable
 fun LessonScreen(programSlug: String, lessonId: String) {
     val app = LocalApp.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val loader = rememberLoad(programSlug) { it.program(programSlug) }
     LoadContent(loader) { p ->
         val lessons = p.lessons
@@ -420,29 +421,29 @@ fun LessonScreen(programSlug: String, lessonId: String) {
         ScreenList {
             item {
                 if (lesson.isUnlocked) {
-                    VideoBox("The lesson video plays here once video hosting is connected.")
+                    VideoBox(S.lessonVideoPlaceholder)
                 } else {
                     Panel {
-                        Text("🔒 This lesson is part of ${p.accessTier.name}", fontWeight = FontWeight.Bold)
-                        PrimaryButton("See plans", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
+                        Text(S.lessonPartOf(p.accessTier.name), fontWeight = FontWeight.Bold)
+                        PrimaryButton(S.seePlans, { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
                     }
                 }
             }
             item {
-                Label("Lesson ${index + 1} of ${lessons.size}")
+                Label(S.lessonOf(index + 1, lessons.size))
                 Title(lesson.title)
-                drillLabel(lesson)?.let { Text("Drill: $it", color = Palette.coral, fontWeight = FontWeight.SemiBold) }
+                drillLabel(lesson)?.let { Text(S.drillLabel(it), color = Palette.coral, fontWeight = FontWeight.SemiBold) }
             }
             lesson.technique?.let { technique ->
-                item { LinkButton("Full breakdown: ${technique.name} →", { app.navigator.push(Route.Technique(technique.slug)) }, color = Palette.accent) }
+                item { LinkButton(S.fullBreakdown(technique.name) + (if (rtl) " ←" else " →"), { app.navigator.push(Route.Technique(technique.slug)) }, color = Palette.accent) }
             }
             lesson.notes?.let { item { Text(it, fontSize = 16.sp) } }
             if (lesson.isUnlocked) {
                 item {
                     if (lesson.isCompleted) {
-                        Text("✓ Done", color = Palette.success, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(S.doneCheck, color = Palette.success, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     } else {
-                        PrimaryButton("Mark as done", { app.act(onDone = { app.toast("Lesson done") }) { it.completeLesson(lesson.id) } })
+                        PrimaryButton(S.markAsDone, { app.act(onDone = { app.toast(S.lessonDone) }) { it.completeLesson(lesson.id) } })
                     }
                 }
             }
@@ -450,8 +451,8 @@ fun LessonScreen(programSlug: String, lessonId: String) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     val previous = lessons.getOrNull(index - 1)
                     val next = lessons.getOrNull(index + 1)
-                    SecondaryButton("← Previous", { previous?.let { app.navigator.replace(Route.Lesson(programSlug, it.id)) } }, Modifier.weight(1f), enabled = previous != null)
-                    SecondaryButton("Next →", { next?.let { app.navigator.replace(Route.Lesson(programSlug, it.id)) } }, Modifier.weight(1f), enabled = next != null)
+                    SecondaryButton((if (rtl) "→ " else "← ") + S.previous, { previous?.let { app.navigator.replace(Route.Lesson(programSlug, it.id)) } }, Modifier.weight(1f), enabled = previous != null)
+                    SecondaryButton(S.next + (if (rtl) " ←" else " →"), { next?.let { app.navigator.replace(Route.Lesson(programSlug, it.id)) } }, Modifier.weight(1f), enabled = next != null)
                 }
             }
         }
@@ -469,32 +470,27 @@ fun PaywallScreen() {
     val isDemo = app.backend?.isDemo == true
 
     ScreenList {
-        item { Title("Train like you have a private coach") }
+        item { Title(S.paywallTitle) }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-                listOf(
-                    "Every technique, sweep, pass and escape, tagged and searchable",
-                    "Structured programs from black belt coaches",
-                    "Drill plans you can follow on the mat",
-                    "ELITE: early access to every new release",
-                ).forEach { Text("✓  $it", color = Palette.muted) }
+                S.perks.forEach { Text("✓  $it", color = Palette.muted) }
             }
         }
         listOf(
-            Triple(AccessTier.PRO, "PRO", "The full library and every PRO program."),
-            Triple(AccessTier.ELITE, "ELITE", "Everything in PRO, the advanced programs, and new releases before anyone else."),
+            Triple(AccessTier.PRO, "PRO", S.proBody),
+            Triple(AccessTier.ELITE, "ELITE", S.eliteBody),
         ).forEach { (tier, name, body) ->
             item {
                 Panel(highlight = if (current == tier) Palette.success else Palette.border) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         Text(name, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, modifier = Modifier.weight(1f))
-                        if (current == tier) Pill("Your plan", Palette.successSoft, Palette.success)
+                        if (current == tier) Pill(S.yourPlan, Palette.successSoft, Palette.success)
                     }
                     Muted(body)
                     if (isDemo && !current.atLeast(tier)) {
-                        PrimaryButton("Try $name in the demo", {
+                        PrimaryButton(S.tryInDemo(name), {
                             app.act(onDone = {
-                                app.toast("You're on $name in the demo")
+                                app.toast(S.onPlan(name))
                                 app.navigator.back()
                             }) { backend ->
                                 backend.demoUpgrade(tier)
@@ -508,20 +504,16 @@ fun PaywallScreen() {
         item {
             if (isDemo) {
                 if (current != AccessTier.FREE) {
-                    LinkButton("Back to FREE", {
+                    LinkButton(S.backToFree, {
                         app.act { backend ->
                             backend.demoUpgrade(AccessTier.FREE)
                             app.refreshMe()
                         }
                     }, color = Palette.muted)
                 }
-                Muted("In the demo, switching plans is free and instant, to show what each one opens.", size = 12)
+                Muted(S.demoPlansNote, size = 12)
             } else {
-                Muted(
-                    "Plans are bought through the App Store and Google Play. This preview build is not connected to " +
-                        "the stores, so purchases are not available here yet.",
-                    size = 12,
-                )
+                Muted(S.storeNote, size = 12)
             }
         }
     }

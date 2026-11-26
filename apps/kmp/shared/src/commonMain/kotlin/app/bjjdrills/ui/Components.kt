@@ -2,6 +2,7 @@
 
 package app.bjjdrills.ui
 
+import app.bjjdrills.i18n.S
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -62,9 +63,12 @@ import app.bjjdrills.data.friendlyMessage
 private val cardShape = RoundedCornerShape(16.dp)
 private val pillShape = RoundedCornerShape(50)
 
-/** Cards float on the mat with a soft blue-grey shadow instead of an outline. */
+/** Cards: white on the blue-grey mat, with an outline and a shadow so each one's edge is clear. */
 private fun Modifier.card(shape: androidx.compose.ui.graphics.Shape = cardShape) =
-    shadow(6.dp, shape, ambientColor = Color(0x331B3460), spotColor = Color(0x331B3460)).clip(shape).background(Palette.surface)
+    shadow(4.dp, shape, ambientColor = Color(0x551B3460), spotColor = Color(0x551B3460))
+        .clip(shape)
+        .background(Palette.surface)
+        .border(1.dp, Palette.border, shape)
 
 /** A scrolling screen body. Forms get [imePadding] so the keyboard never covers a field. */
 @Composable
@@ -84,7 +88,7 @@ fun <T> LoadContent(loader: Loader<T>, content: @Composable (T) -> Unit) {
         is Load.Failed -> Centered {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.md)) {
                 Text(state.error.friendlyMessage(), color = Palette.muted, textAlign = TextAlign.Center)
-                SecondaryButton("Try again", onClick = loader.reload)
+                SecondaryButton(S.tryAgain, onClick = loader.reload)
             }
         }
         is Load.Ready -> content(state.value)
@@ -97,8 +101,9 @@ fun Centered(content: @Composable () -> Unit) {
 }
 
 @Composable
+/** A section heading: bold, with room above it so sections read as separate blocks. */
 fun Label(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = androidx.compose.material3.MaterialTheme.typography.labelSmall, modifier = modifier)
+    Text(text, style = androidx.compose.material3.MaterialTheme.typography.labelSmall, modifier = modifier.padding(top = Space.sm))
 }
 
 @Composable
@@ -233,7 +238,7 @@ fun BeltChip(belt: Belt, stripes: Int = 0) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            belt.name,
+            S.belt(belt).uppercase(),
             color = if (dark) Palette.text else Color.White,
             fontSize = 10.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -304,8 +309,8 @@ fun RowScope.StreakTile(weeks: Int, thisWeek: Int, goal: Int = 3) {
             }
             Text("$weeks", color = Palette.coral, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
         }
-        Text("Week streak", color = Palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        Text("${thisWeek.coerceAtMost(99)} of $goal this week", color = Palette.muted, fontSize = 11.sp)
+        Text(S.weekStreak, color = Palette.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(S.ofThisWeek(thisWeek.coerceAtMost(99), goal), color = Palette.muted, fontSize = 11.sp)
     }
 }
 
@@ -381,6 +386,6 @@ fun ConfirmDialog(
                 Text(confirmLabel, color = if (destructive) Palette.danger else Palette.accent, fontWeight = FontWeight.Bold)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = Palette.muted) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.cancel, color = Palette.muted) } },
     )
 }

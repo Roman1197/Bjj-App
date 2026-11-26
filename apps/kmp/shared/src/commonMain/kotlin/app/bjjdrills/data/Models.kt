@@ -279,11 +279,11 @@ data class RosterEntry(
     val lastTrainedAt: String? = null,
 )
 
-enum class RosterSort(val query: String, val label: String) {
-    ACTIVITY("activity", "Quietest"),
-    NAME("name", "Name"),
-    BELT("belt", "Belt"),
-    JOINED("joined", "Joined"),
+enum class RosterSort(val query: String) {
+    ACTIVITY("activity"),
+    NAME("name"),
+    BELT("belt"),
+    JOINED("joined"),
 }
 
 @Serializable
@@ -358,10 +358,10 @@ data class CoachAssignment(
     @Serializable data class Completion(val completed: Int, val total: Int)
 }
 
-enum class AssignmentFilter(val query: String, val label: String) {
-    OPEN("open", "Open"),
-    COMPLETED("completed", "Done"),
-    ALL("all", "All"),
+enum class AssignmentFilter(val query: String) {
+    OPEN("open"),
+    COMPLETED("completed"),
+    ALL("all"),
 }
 
 @Serializable

@@ -1,5 +1,6 @@
 package app.bjjdrills.util
 
+import app.bjjdrills.i18n.S
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.Instant
@@ -15,14 +16,11 @@ fun deviceZone(): TimeZone = TimeZone.currentSystemDefault()
 fun now(): Instant = Clock.System.now()
 
 /** ISO weekday order, Monday first, as the API numbers them (1 = Monday … 7 = Sunday). */
-val WEEKDAYS: List<Pair<Int, String>> = listOf(
-    1 to "Monday", 2 to "Tuesday", 3 to "Wednesday", 4 to "Thursday",
-    5 to "Friday", 6 to "Saturday", 7 to "Sunday",
-)
+val WEEKDAYS: List<Pair<Int, String>> get() = (1..7).map { it to S.weekday(it) }
 
-fun weekdayName(isoDay: Int): String = WEEKDAYS.firstOrNull { it.first == isoDay }?.second ?: ""
+fun weekdayName(isoDay: Int): String = S.weekday(isoDay)
 
-fun weekdayShort(isoDay: Int): String = weekdayName(isoDay).take(3)
+fun weekdayShort(isoDay: Int): String = S.weekdayShort(isoDay)
 
 fun DayOfWeek.iso(): Int = isoDayNumber
 
@@ -44,29 +42,27 @@ fun parseTime(text: String): Int? {
     return hours * 60 + minutes
 }
 
-private val MONTHS = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-
-/** "Oct 30" in the phone's zone. */
+/** "Oct 30" (or "30 de out", "30 окт") in the phone's zone. */
 fun shortDate(iso: String?, zone: TimeZone = deviceZone()): String {
     val instant = iso?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return "—"
     val date = instant.toLocalDateTime(zone).date
-    return "${MONTHS[date.monthNumber - 1]} ${date.dayOfMonth}"
+    return S.shortDate(date.dayOfMonth, date.monthNumber)
 }
 
-fun shortDate(date: LocalDate): String = "${MONTHS[date.monthNumber - 1]} ${date.dayOfMonth}"
+fun shortDate(date: LocalDate): String = S.shortDate(date.dayOfMonth, date.monthNumber)
 
 /** "today", "yesterday", "3 days ago", "in 2 days"; null input reads "never". */
 fun relativeDay(iso: String?, zone: TimeZone = deviceZone(), at: Instant = now()): String {
-    val instant = iso?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return "never"
+    val instant = iso?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return S.never
     val day = instant.toLocalDateTime(zone).date
     val today = at.toLocalDateTime(zone).date
     val diff = today.toEpochDays() - day.toEpochDays()
     return when {
-        diff == 0 -> "today"
-        diff == 1 -> "yesterday"
-        diff == -1 -> "tomorrow"
-        diff > 1 -> "$diff days ago"
-        else -> "in ${-diff} days"
+        diff == 0 -> S.today
+        diff == 1 -> S.yesterday
+        diff == -1 -> S.tomorrow
+        diff > 1 -> S.daysAgo(diff)
+        else -> S.inDays(-diff)
     }
 }
 
@@ -80,15 +76,15 @@ fun daysUntil(iso: String?, at: Instant = now()): Int? {
 /** "Evening no-gi class": the name a timetable slot or class gets when none is given. */
 fun defaultClassTitle(hour: Int, ruleset: app.bjjdrills.data.Ruleset): String {
     val partOfDay = when {
-        hour < 11 -> "Morning"
-        hour < 15 -> "Midday"
-        hour < 18 -> "Afternoon"
-        else -> "Evening"
+        hour < 11 -> 0
+        hour < 15 -> 1
+        hour < 18 -> 2
+        else -> 3
     }
     val style = when (ruleset) {
-        app.bjjdrills.data.Ruleset.NOGI -> "no-gi"
-        app.bjjdrills.data.Ruleset.GI -> "gi"
-        app.bjjdrills.data.Ruleset.BOTH -> "open mat"
+        app.bjjdrills.data.Ruleset.GI -> 0
+        app.bjjdrills.data.Ruleset.NOGI -> 1
+        app.bjjdrills.data.Ruleset.BOTH -> 2
     }
-    return "$partOfDay $style class"
+    return S.classTitle(partOfDay, style)
 }

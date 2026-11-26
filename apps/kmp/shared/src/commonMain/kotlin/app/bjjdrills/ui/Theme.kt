@@ -26,12 +26,12 @@ import org.jetbrains.compose.resources.Font
  */
 object Palette {
     /** The screen background. */
-    val mat = Color(0xFFF3F7FC)
+    val mat = Color(0xFFE6EDF6)
     val surface = Color(0xFFFFFFFF)
-    val surfaceAlt = Color(0xFFE6EEF8)
+    val surfaceAlt = Color(0xFFD9E3F0)
     val text = Color(0xFF1B2433)
-    val muted = Color(0xFF6B7689)
-    val border = Color(0xFFE3EAF3)
+    val muted = Color(0xFF586378)
+    val border = Color(0xFFCFDAE8)
 
     /** Mat blue: buttons, selection, links. */
     val accent = Color(0xFF1F6FEB)
@@ -125,7 +125,7 @@ fun BjjTheme(content: @Composable () -> Unit) {
             bodySmall = base.bodySmall.lexend(),
             labelLarge = base.labelLarge.lexend(),
             labelMedium = base.labelMedium.lexend(),
-            labelSmall = TextStyle(fontFamily = font, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.text),
+            labelSmall = TextStyle(fontFamily = font, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Palette.text),
         ),
         content = content,
     )

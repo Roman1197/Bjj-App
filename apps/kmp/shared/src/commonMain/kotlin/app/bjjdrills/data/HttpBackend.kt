@@ -1,5 +1,8 @@
 package app.bjjdrills.data
 
+import app.bjjdrills.i18n.I18n
+import app.bjjdrills.i18n.Language
+import app.bjjdrills.i18n.S
 import app.bjjdrills.platform.KeyValueStore
 import app.bjjdrills.platform.createHttpClient
 import io.ktor.client.call.body
@@ -238,11 +241,7 @@ class HttpBackend(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        throw ApiException(
-            0,
-            "Could not reach the server at $base. Check the address, that the server is running, " +
-                "and that this phone is on the same network.",
-        )
+        throw ApiException(0, S.unreachable(base))
     }
 
     /** Returns a usable access token, or null when the session is over. */
@@ -277,13 +276,19 @@ class HttpBackend(
         val status = response.status.value
         val json = runCatching { ApiJson.parseToJsonElement(response.bodyAsText()).jsonObject }.getOrNull()
         val code = (json?.get("code") as? JsonPrimitive)?.contentOrNull
-        val message = json?.let(::messageOf) ?: when (status) {
-            401 -> "Wrong email or password, or your session has ended. Sign in again."
-            403 -> "You don't have access to that."
-            404 -> "That could not be found."
-            429 -> "Too many attempts. Wait a few minutes and try again."
-            else -> "The server had a problem ($status). Try again."
+        val local = when (status) {
+            401 -> S.wrongLogin
+            403 -> S.noAccess
+            404 -> S.notFound
+            429 -> S.tooManyAttempts
+            in 500..599 -> S.serverProblem(status)
+            else -> null
         }
+        // The server writes in English. Its words are more specific, so English keeps them; other
+        // languages get ours for the common cases, and the server's only for the rest (validation).
+        val fromServer = json?.let(::messageOf)
+        val message = (if (I18n.language == Language.ENGLISH) fromServer ?: local else local ?: fromServer)
+            ?: S.serverProblem(status)
         return ApiException(status, message, code)
     }
 

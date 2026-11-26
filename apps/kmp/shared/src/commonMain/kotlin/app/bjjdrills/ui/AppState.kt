@@ -17,6 +17,10 @@ import app.bjjdrills.data.HttpBackend
 import app.bjjdrills.data.MeResponse
 import app.bjjdrills.data.friendlyMessage
 import app.bjjdrills.data.normalizeServerUrl
+import app.bjjdrills.i18n.I18n
+import app.bjjdrills.i18n.Language
+import app.bjjdrills.i18n.S
+import app.bjjdrills.platform.deviceLanguageCode
 import app.bjjdrills.platform.KeyValueStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -24,30 +28,55 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-enum class Tab(val label: String, val glyph: String) {
-    LIBRARY("Library", "▤"),
-    TRAIN("Train", "◷"),
-    COACH("Coach", "◎"),
-    ME("Me", "●"),
+enum class Tab(val glyph: String) {
+    LIBRARY("▤"),
+    TRAIN("◷"),
+    COACH("◎"),
+    ME("●"),
+    ;
+
+    val label: String
+        get() = when (this) {
+            LIBRARY -> S.tabLibrary
+            TRAIN -> S.tabTrain
+            COACH -> S.tabCoach
+            ME -> S.tabMe
+        }
 }
 
 /** Every screen beyond a tab's root. Data, so the back stack survives recomposition. */
 sealed interface Route {
+    /** The top bar's title, in the current language. */
     val title: String
+        get() = when (this) {
+            is Technique -> S.routeTechnique
+            is Program -> S.routeProgram
+            is Position -> S.routePosition
+            is Lesson -> S.routeLesson
+            Paywall -> S.routePlans
+            CreateAcademy -> S.routeNewAcademy
+            is Roster -> S.routeRoster
+            is Athlete -> S.routeAthlete
+            is CoachAssignments -> S.routeAssignments
+            is Assign -> S.routeAssign
+            is Classes -> S.routeClasses
+            is Register -> S.routeRegister
+            is TimetableRoute -> S.routeTimetable
+        }
 
-    data class Technique(val slug: String) : Route { override val title = "Technique" }
-    data class Program(val slug: String) : Route { override val title = "Program" }
-    data class Position(val id: String) : Route { override val title = "Position" }
-    data class Lesson(val programSlug: String, val lessonId: String) : Route { override val title = "Lesson" }
-    data object Paywall : Route { override val title = "Plans" }
-    data object CreateAcademy : Route { override val title = "New academy" }
-    data class Roster(val academyId: String) : Route { override val title = "Roster" }
-    data class Athlete(val academyId: String, val athleteId: String) : Route { override val title = "Athlete" }
-    data class CoachAssignments(val academyId: String) : Route { override val title = "Assignments" }
-    data class Assign(val academyId: String, val athleteId: String? = null) : Route { override val title = "Assign" }
-    data class Classes(val academyId: String) : Route { override val title = "Classes" }
-    data class Register(val academyId: String, val classId: String) : Route { override val title = "Register" }
-    data class TimetableRoute(val academyId: String) : Route { override val title = "Timetable" }
+    data class Technique(val slug: String) : Route
+    data class Program(val slug: String) : Route
+    data class Position(val id: String) : Route
+    data class Lesson(val programSlug: String, val lessonId: String) : Route
+    data object Paywall : Route
+    data object CreateAcademy : Route
+    data class Roster(val academyId: String) : Route
+    data class Athlete(val academyId: String, val athleteId: String) : Route
+    data class CoachAssignments(val academyId: String) : Route
+    data class Assign(val academyId: String, val athleteId: String? = null) : Route
+    data class Classes(val academyId: String) : Route
+    data class Register(val academyId: String, val classId: String) : Route
+    data class TimetableRoute(val academyId: String) : Route
 }
 
 class Navigator {
@@ -108,6 +137,20 @@ class AppState(private val store: KeyValueStore) {
 
     val savedServer: String get() = store.get(SERVER_KEY).orEmpty()
 
+    /** The language picked in Me, or null to follow the phone. */
+    var languageChoice by mutableStateOf(store.get(LANGUAGE_KEY)?.let { code -> Language.entries.firstOrNull { it.code == code } })
+        private set
+
+    init {
+        I18n.language = languageChoice ?: Language.forCode(deviceLanguageCode())
+    }
+
+    fun chooseLanguage(language: Language?) {
+        languageChoice = language
+        store.set(LANGUAGE_KEY, language?.code)
+        I18n.language = language ?: Language.forCode(deviceLanguageCode())
+    }
+
     fun restore() {
         scope.launch {
             try {
@@ -147,7 +190,7 @@ class AppState(private val store: KeyValueStore) {
     /** Throws [ApiException] with a message to show when the server says no. */
     suspend fun signIn(serverInput: String, email: String, password: String, register: Boolean) {
         val server = normalizeServerUrl(serverInput)
-        require(server.isNotEmpty()) { "Enter your server's address, or explore the demo." }
+        require(server.isNotEmpty()) { S.enterServer }
         store.set(SERVER_KEY, server)
         val http = HttpBackend(server, store, ::sessionEnded)
         if (register) {
@@ -195,7 +238,7 @@ class AppState(private val store: KeyValueStore) {
             store.set(MODE_KEY, null)
             backend = null
             me = null
-            signInNotice = "Your session ended. Sign in again."
+            signInNotice = S.sessionEnded
         }
     }
 
@@ -225,6 +268,7 @@ class AppState(private val store: KeyValueStore) {
 
     companion object {
         private const val MODE_KEY = "app.mode"
+        private const val LANGUAGE_KEY = "app.language"
         private const val SERVER_KEY = "app.server"
         private const val MODE_DEMO = "demo"
         private const val MODE_DEMO_ADMIN = "demo-admin"

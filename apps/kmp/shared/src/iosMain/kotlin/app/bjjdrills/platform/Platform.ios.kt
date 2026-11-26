@@ -5,6 +5,9 @@ import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.darwin.Darwin
 import platform.Foundation.NSUserDefaults
 
+actual fun deviceLanguageCode(): String =
+    (platform.Foundation.NSLocale.preferredLanguages.firstOrNull() as? String) ?: "en"
+
 actual fun createHttpClient(config: HttpClientConfig<*>.() -> Unit): HttpClient = HttpClient(Darwin, config)
 
 class IosKeyValueStore : KeyValueStore {

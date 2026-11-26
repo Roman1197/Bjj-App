@@ -70,5 +70,5 @@ class ApiException(
 /** The words a person should see for any failure. */
 fun Throwable.friendlyMessage(): String = when (this) {
     is ApiException -> message
-    else -> message?.takeIf { it.isNotBlank() } ?: "Something went wrong. Try again."
+    else -> message?.takeIf { it.isNotBlank() } ?: app.bjjdrills.i18n.S.somethingWrong
 }

@@ -1,5 +1,12 @@
 package app.bjjdrills.ui.screens
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.padding
+import app.bjjdrills.i18n.Language
+import app.bjjdrills.i18n.I18n
+import app.bjjdrills.i18n.S
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +42,7 @@ import kotlinx.coroutines.launch
  * Two ways in. The demo needs nothing at all, so it comes first: it is how most people will
  * open a preview build. A server sign-in is for when the backend is running somewhere.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SignInScreen() {
     val app = LocalApp.current
@@ -65,7 +73,7 @@ fun SignInScreen() {
         item {
             Spacer(Modifier.height(Space.lg))
             Title("BJJ Drills")
-            Muted("Techniques, programs and your training log. Coach tools for your gym.")
+            Muted(S.tagline)
         }
 
         app.signInNotice?.let { notice ->
@@ -74,14 +82,11 @@ fun SignInScreen() {
 
         item {
             Panel(highlight = Palette.accent) {
-                Text("Explore the app", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                Muted(
-                    "A full demo gym: techniques, programs, a roster, classes and a timetable. " +
-                        "No server needed. Changes reset when the app closes.",
-                )
-                PrimaryButton("Explore with demo data", onClick = { go { app.startDemo() } }, enabled = !busy)
+                Text(S.exploreTitle, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Muted(S.exploreBody)
+                PrimaryButton(S.exploreDemo, onClick = { go { app.startDemo() } }, enabled = !busy)
                 LinkButton(
-                    "Explore as admin: everything unlocked",
+                    S.exploreAdmin,
                     { go { app.startDemo(asAdmin = true) } },
                     color = Palette.accent,
                 )
@@ -90,42 +95,50 @@ fun SignInScreen() {
 
         item {
             Spacer(Modifier.height(Space.md))
-            Label("Or sign in to your server")
+            Label(S.orSignIn)
         }
         item {
             Field(
-                server, { server = it }, "Server address",
+                server, { server = it }, S.serverAddress,
                 keyboard = KeyboardType.Uri, placeholder = "192.168.1.10:3000",
             )
         }
         item {
-            Muted(
-                "The computer running `pnpm stack:up`, on the same wifi as this phone. " +
-                    "Its address and port, like 192.168.1.10:3000.",
-                size = 12,
-            )
+            Muted(S.serverHelp, size = 12)
         }
-        item { Field(email, { email = it }, "Email", keyboard = KeyboardType.Email) }
-        item { Field(password, { password = it }, "Password", keyboard = KeyboardType.Password, password = true) }
+        item { Field(email, { email = it }, S.email, keyboard = KeyboardType.Email) }
+        item { Field(password, { password = it }, S.password, keyboard = KeyboardType.Password, password = true) }
 
         error?.let { message -> item { Text(message, color = Palette.danger) } }
 
         item {
             PrimaryButton(
-                if (busy) "Signing in…" else "Sign in",
+                if (busy) S.signingIn else S.signIn,
                 onClick = { go { app.signIn(server, email, password, register = false) } },
                 enabled = !busy && email.isNotBlank() && password.isNotBlank(),
             )
         }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                LinkButton("Create an account", onClick = {
+                LinkButton(S.createAccount, onClick = {
                     if (password.length < 10) {
-                        error = "Use a password of at least 10 characters, with a letter and a number."
+                        error = S.passwordRule
                     } else {
                         go { app.signIn(server, email, password, register = true) }
                     }
                 }, color = Palette.muted)
+            }
+        }
+        item {
+            // The language, before anything else depends on reading it. Each name in itself.
+            FlowRow(
+                Modifier.fillMaxWidth().padding(top = Space.md),
+                horizontalArrangement = Arrangement.spacedBy(Space.xs, Alignment.CenterHorizontally),
+            ) {
+                Language.entries.forEach { language ->
+                    val current = I18n.language == language
+                    LinkButton(language.nativeName, { app.chooseLanguage(language) }, color = if (current) Palette.accent else Palette.muted)
+                }
             }
         }
     }

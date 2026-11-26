@@ -1,5 +1,6 @@
 package app.bjjdrills.ui.screens
 
+import app.bjjdrills.i18n.S
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,19 @@ import app.bjjdrills.util.shortDate
 import kotlinx.datetime.Instant
 import kotlin.time.Duration.Companion.days
 
+fun RosterSort.label(): String = when (this) {
+    RosterSort.ACTIVITY -> S.sortQuietest
+    RosterSort.NAME -> S.sortName
+    RosterSort.BELT -> S.sortBelt
+    RosterSort.JOINED -> S.sortJoined
+}
+
+fun AssignmentFilter.label(): String = when (this) {
+    AssignmentFilter.OPEN -> S.filterOpen
+    AssignmentFilter.COMPLETED -> S.filterDone
+    AssignmentFilter.ALL -> S.filterAll
+}
+
 /** No session in two weeks, or never: the people a coach opens this app to find. */
 fun RosterEntry.isQuiet(): Boolean {
     val last = lastTrainedAt?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return true
@@ -80,11 +94,7 @@ fun CoachScreen() {
     if (academyId == null) {
         ScreenList {
             item {
-                EmptyBlock(
-                    "No academy yet",
-                    "Create an academy to invite your students, assign drills, and see who is actually training.",
-                    "Create an academy",
-                ) { app.navigator.push(Route.CreateAcademy) }
+                EmptyBlock(S.noAcademyTitle, S.noAcademyBody, S.createAnAcademy) { app.navigator.push(Route.CreateAcademy) }
             }
         }
         return
@@ -98,61 +108,57 @@ fun CoachScreen() {
         if (isAdmin) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                    Pill("Admin", Palette.gold, Palette.text)
+                    Pill(S.admin, Palette.gold, Palette.text)
                     Muted(
-                        if (mine.any { it.id == academyId }) {
-                            "You coach here."
-                        } else {
-                            "You see this gym as its owner would. Changes you make are recorded."
-                        },
+                        if (mine.any { it.id == academyId }) S.youCoachHere else S.adminViewing,
                         size = 12,
                     )
                 }
             }
         }
         if (academies.size > 1) {
-            item { SecondaryButton("Switch academy (${academies.size})", { picking = true }, Modifier.fillMaxWidth()) }
+            item { SecondaryButton(S.switchAcademy(academies.size), { picking = true }, Modifier.fillMaxWidth()) }
         }
         item {
             LoadContent(detail) { a ->
                 Column {
                     Title(a.name)
-                    Muted("${a.memberCount} members · ${a.coachCount} ${if (a.coachCount == 1) "coach" else "coaches"}")
+                    Muted(S.membersAndCoaches(a.memberCount, a.coachCount))
                 }
             }
         }
         item {
             val athletes = roster.value?.filter { it.role.name == "ATHLETE" }.orEmpty()
             StatRow {
-                StatTile("${athletes.count { it.isQuiet() }}", "Gone quiet (14 days)", Palette.danger)
-                StatTile("${open.value?.size ?: 0}", "Open assignments")
+                StatTile("${athletes.count { it.isQuiet() }}", S.goneQuiet, Palette.danger)
+                StatTile("${open.value?.size ?: 0}", S.openAssignments)
             }
         }
-        item { PrimaryButton("Take attendance", { app.navigator.push(Route.Classes(academyId)) }) }
+        item { PrimaryButton(S.takeAttendance, { app.navigator.push(Route.Classes(academyId)) }) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                SecondaryButton("Assign", { app.navigator.push(Route.Assign(academyId)) }, Modifier.weight(1f))
-                SecondaryButton("Roster", { app.navigator.push(Route.Roster(academyId)) }, Modifier.weight(1f))
+                SecondaryButton(S.assign, { app.navigator.push(Route.Assign(academyId)) }, Modifier.weight(1f))
+                SecondaryButton(S.roster, { app.navigator.push(Route.Roster(academyId)) }, Modifier.weight(1f))
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                SecondaryButton("Assignments", { app.navigator.push(Route.CoachAssignments(academyId)) }, Modifier.weight(1f))
-                SecondaryButton("Timetable", { app.navigator.push(Route.TimetableRoute(academyId)) }, Modifier.weight(1f))
+                SecondaryButton(S.assignments, { app.navigator.push(Route.CoachAssignments(academyId)) }, Modifier.weight(1f))
+                SecondaryButton(S.timetable, { app.navigator.push(Route.TimetableRoute(academyId)) }, Modifier.weight(1f))
             }
         }
         detail.value?.let { a ->
             item {
                 Panel {
-                    Label("Invite code")
+                    Label(S.inviteCode)
                     Text(a.inviteCode, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, letterSpacing = 2.sp)
-                    Muted("Athletes join your academy with this code.", size = 12)
+                    Muted(S.inviteHelp, size = 12)
                 }
             }
         }
-        item { Label("Not training lately") }
+        item { Label(S.notTrainingLately) }
         val quiet = roster.value?.filter { it.role.name == "ATHLETE" && it.isQuiet() }.orEmpty()
-        if (roster.value != null && quiet.isEmpty()) item { Muted("Everyone has trained in the last two weeks.") }
+        if (roster.value != null && quiet.isEmpty()) item { Muted(S.everyoneTrained) }
         items(quiet.take(5), key = { it.userId }) { entry -> RosterRow(entry) { app.navigator.push(Route.Athlete(academyId, entry.userId)) } }
     }
 
@@ -160,7 +166,7 @@ fun CoachScreen() {
         AlertDialog(
             onDismissRequest = { picking = false },
             containerColor = Palette.surface,
-            title = { Text("Academy", color = Palette.text, fontWeight = FontWeight.Bold) },
+            title = { Text(S.academy, color = Palette.text, fontWeight = FontWeight.Bold) },
             text = {
                 LazyColumn {
                     items(academies, key = { it.first }) { (id, name) ->
@@ -182,7 +188,7 @@ fun CoachScreen() {
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { picking = false }) { Text("Close", color = Palette.muted) } },
+            dismissButton = { TextButton(onClick = { picking = false }) { Text(S.close, color = Palette.muted) } },
         )
     }
 }
@@ -195,12 +201,12 @@ private fun RosterRow(entry: RosterEntry, onClick: () -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     Text(entry.displayName, fontWeight = FontWeight.Bold)
-                    if (entry.role.name != "ATHLETE") Pill(entry.role.name, Palette.goldSoft, Palette.goldInk)
+                    if (entry.role.name != "ATHLETE") Pill(S.roleAt(entry.role.name), Palette.goldSoft, Palette.goldInk)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     BeltChip(entry.belt, entry.stripes)
                     Text(
-                        if (entry.lastTrainedAt == null) "never trained" else "trained ${relativeDay(entry.lastTrainedAt)}",
+                        if (entry.lastTrainedAt == null) S.neverTrained else S.trained(relativeDay(entry.lastTrainedAt)),
                         color = if (entry.isQuiet()) Palette.danger else Palette.muted,
                         fontSize = 12.sp,
                     )
@@ -208,7 +214,7 @@ private fun RosterRow(entry: RosterEntry, onClick: () -> Unit) {
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text("${entry.sessionsLast30Days}", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                Muted("30d", size = 11)
+                Muted(S.last30Short, size = 11)
             }
         }
     }
@@ -222,12 +228,12 @@ fun RosterScreen(academyId: String) {
     val roster = rememberLoad(academyId, sort, quietOnly) { it.roster(academyId, sort, quietOnly) }
 
     ScreenList {
-        item { Segmented(RosterSort.entries.map { it to it.label }, sort, { sort = it }) }
+        item { Segmented(RosterSort.entries.map { it to it.label() }, sort, { sort = it }) }
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Only who has gone quiet", fontWeight = FontWeight.SemiBold)
-                    Muted("No session in the last 14 days", size = 12)
+                    Text(S.onlyQuiet, fontWeight = FontWeight.SemiBold)
+                    Muted(S.noSession14, size = 12)
                 }
                 Switch(
                     checked = quietOnly,
@@ -239,8 +245,8 @@ fun RosterScreen(academyId: String) {
         item {
             LoadContent(roster) { list ->
                 Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                    Muted("${list.size} ${if (list.size == 1) "member" else "members"}", size = 12)
-                    if (list.isEmpty()) Muted("Nobody here. Share the invite code from the Coach tab.")
+                    Muted(S.members(list.size), size = 12)
+                    if (list.isEmpty()) Muted(S.nobodyHere)
                     list.forEach { entry -> RosterRow(entry) { app.navigator.push(Route.Athlete(academyId, entry.userId)) } }
                 }
             }
@@ -261,57 +267,57 @@ fun AthleteScreen(academyId: String, athleteId: String) {
                         Title(a.displayName)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                             BeltChip(a.belt, a.stripes)
-                            Muted("joined ${relativeDay(a.joinedAt)}", size = 12)
+                            Muted(S.joined(relativeDay(a.joinedAt)), size = 12)
                         }
                     }
                 }
             }
             item {
                 StatRow {
-                    StatTile(relativeDay(a.stats.lastTrainedAt), "Last trained")
-                    StatTile("${a.stats.sessionsLast30Days}", "Sessions, 30 days")
-                    StatTile("${a.stats.totalMinutes / 60}", "Total hours")
+                    StatTile(relativeDay(a.stats.lastTrainedAt), S.lastTrained)
+                    StatTile("${a.stats.sessionsLast30Days}", S.sessions30)
+                    StatTile("${a.stats.totalMinutes / 60}", S.totalHours)
                 }
             }
             item {
                 StatRow {
-                    StatTile("${(a.attendance.rate * 100).toInt()}%", "Class attendance")
-                    StatTile("${a.attendance.attended}/${a.attendance.classesHeld}", "Classes attended")
-                    StatTile("${a.attendance.streak}", "Class streak")
+                    StatTile("${(a.attendance.rate * 100).toInt()}%", S.classAttendance)
+                    StatTile("${a.attendance.attended}/${a.attendance.classesHeld}", S.classesAttended)
+                    StatTile("${a.attendance.streak}", S.classStreak)
                 }
             }
-            item { PrimaryButton("Assign to ${a.displayName.substringBefore(' ')}", { app.navigator.push(Route.Assign(academyId, athleteId)) }) }
+            item { PrimaryButton(S.assignTo(a.displayName.substringBefore(' ')), { app.navigator.push(Route.Assign(academyId, athleteId)) }) }
 
-            item { Label("Assignments") }
-            if (a.assignments.isEmpty()) item { Muted("Nothing assigned yet.") }
+            item { Label(S.assignments) }
+            if (a.assignments.isEmpty()) item { Muted(S.nothingAssignedYet) }
             items(a.assignments, key = { it.id }) { assignment ->
                 Panel {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         Text(assignment.title, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                         when {
-                            assignment.status == AssignmentStatus.COMPLETED -> Pill("Done", Palette.successSoft, Palette.success)
-                            assignment.isOverdue -> Pill("Overdue", Palette.coralSoft, Palette.danger)
+                            assignment.status == AssignmentStatus.COMPLETED -> Pill(S.done, Palette.successSoft, Palette.success)
+                            assignment.isOverdue -> Pill(S.overdue, Palette.coralSoft, Palette.danger)
                         }
                     }
                 }
             }
 
-            item { Label("Programs") }
-            if (a.programs.isEmpty()) item { Muted("Not enrolled in a program yet.") }
+            item { Label(S.programs) }
+            if (a.programs.isEmpty()) item { Muted(S.notEnrolled) }
             items(a.programs, key = { it.programId }) { p ->
                 Panel {
                     Text(p.title, fontWeight = FontWeight.SemiBold)
                     ProgressLine(if (p.lessonTotal == 0) 0f else p.lessonsCompleted.toFloat() / p.lessonTotal)
-                    Muted("${p.lessonsCompleted} of ${p.lessonTotal} lessons", size = 12)
+                    Muted(S.lessonsOf(p.lessonsCompleted, p.lessonTotal), size = 12)
                 }
             }
 
-            item { Label("Recent sessions") }
-            if (a.recentSessions.isEmpty()) item { Muted("No sessions logged yet.") }
+            item { Label(S.recentSessions) }
+            if (a.recentSessions.isEmpty()) item { Muted(S.noSessions) }
             items(a.recentSessions, key = { it.id }) { s ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("${shortDate(s.date)} · ${s.ruleset.label()}")
-                    Muted("${s.minutes} min · ${s.rounds} rounds")
+                    Muted(S.minutesRounds(s.minutes, s.rounds))
                 }
             }
         }
@@ -325,27 +331,27 @@ fun CoachAssignmentsScreen(academyId: String) {
     val loader = rememberLoad(academyId, filter) { it.coachAssignments(academyId, filter) }
 
     ScreenList {
-        item { Segmented(AssignmentFilter.entries.map { it to it.label }, filter, { filter = it }) }
-        item { PrimaryButton("New assignment", { app.navigator.push(Route.Assign(academyId)) }) }
+        item { Segmented(AssignmentFilter.entries.map { it to it.label() }, filter, { filter = it }) }
+        item { PrimaryButton(S.newAssignment, { app.navigator.push(Route.Assign(academyId)) }) }
         item {
             LoadContent(loader) { list ->
                 Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                     if (list.isEmpty()) {
-                        EmptyBlock("No assignments", "Set a technique or a program for one athlete or the whole gym.")
+                        EmptyBlock(S.noAssignments, S.noAssignmentsBody)
                     }
                     list.forEach { a ->
                         Panel {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                                 Text(a.content.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                if (a.isOverdue) Pill("Overdue", Palette.coralSoft, Palette.danger)
+                                if (a.isOverdue) Pill(S.overdue, Palette.coralSoft, Palette.danger)
                             }
                             Muted(
-                                (if (a.target.kind == "academy") "Whole gym" else a.target.displayName.orEmpty()) +
-                                    " · ${a.content.kind} · set ${relativeDay(a.createdAt)}",
+                                (if (a.target.kind == "academy") S.wholeGymTitle else a.target.displayName.orEmpty()) +
+                                    " · ${if (a.content.kind == "program") S.kindProgram else S.kindTechnique} · ${S.setWhen(relativeDay(a.createdAt))}",
                                 size = 12,
                             )
                             ProgressLine(if (a.completion.total == 0) 0f else a.completion.completed.toFloat() / a.completion.total)
-                            Muted("${a.completion.completed} of ${a.completion.total} done", size = 12)
+                            Muted(S.doneOf(a.completion.completed, a.completion.total), size = 12)
                         }
                     }
                 }
@@ -373,8 +379,8 @@ fun AssignScreen(academyId: String, athleteId: String?) {
     val ready = (whole || who != null) && (if (what == AssignWhat.TECHNIQUE) techniqueId != null else programId != null)
 
     ScreenList {
-        item { Label("Who") }
-        item { Segmented(listOf(true to "Whole gym", false to "One athlete"), whole, { whole = it }) }
+        item { Label(S.who) }
+        item { Segmented(listOf(true to S.wholeGymTitle, false to S.oneAthlete), whole, { whole = it }) }
         if (!whole) {
             item {
                 LoadContent(athletes) { list ->
@@ -392,10 +398,10 @@ fun AssignScreen(academyId: String, athleteId: String?) {
             }
         }
 
-        item { Label("What") }
-        item { Segmented(listOf(AssignWhat.TECHNIQUE to "Technique", AssignWhat.PROGRAM to "Program"), what, { what = it }) }
+        item { Label(S.what) }
+        item { Segmented(listOf(AssignWhat.TECHNIQUE to S.technique, AssignWhat.PROGRAM to S.program), what, { what = it }) }
         if (what == AssignWhat.TECHNIQUE) {
-            item { Field(query, { query = it }, "Search techniques") }
+            item { Field(query, { query = it }, S.searchTechniques) }
             item {
                 LoadContent(techniques) { page ->
                     Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
@@ -415,7 +421,7 @@ fun AssignScreen(academyId: String, athleteId: String?) {
                         list.forEach { p ->
                             Panel(onClick = { programId = p.id }, highlight = if (programId == p.id) Palette.accent else Palette.border) {
                                 Text(p.title, fontWeight = FontWeight.SemiBold)
-                                Muted("${p.moduleCount} modules · ${p.level.label()}", size = 12)
+                                Muted("${S.modules(p.moduleCount)} · ${p.level.label()}", size = 12)
                             }
                         }
                     }
@@ -423,11 +429,11 @@ fun AssignScreen(academyId: String, athleteId: String?) {
             }
         }
 
-        item { Field(message, { message = it.take(1000) }, "Note for the athlete (optional)") }
+        item { Field(message, { message = it.take(1000) }, S.noteOptional) }
         item {
-            PrimaryButton("Assign", {
+            PrimaryButton(S.assign, {
                 app.act(onDone = {
-                    app.toast("Assigned")
+                    app.toast(S.assigned)
                     app.navigator.back()
                 }) {
                     it.createAssignment(

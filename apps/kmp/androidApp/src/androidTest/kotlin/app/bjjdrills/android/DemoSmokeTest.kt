@@ -1,5 +1,7 @@
 package app.bjjdrills.android
 
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasScrollAction
 import android.content.Context
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
@@ -122,6 +124,24 @@ class DemoSmokeTest {
         // Me.
         tap("Me")
         waitFor("Membership")
+    }
+
+    /** Scrolls the screen's list until [text] is composed, then taps it. */
+    private fun scrollToAndTap(text: String) {
+        compose.onAllNodes(hasScrollAction()).onFirst().performScrollToNode(hasText(text))
+        tap(text)
+    }
+
+    @Test
+    fun switchesLanguageIncludingRightToLeft() {
+        scrollToAndTap("עברית")
+        waitFor("לגלות עם נתוני הדגמה")
+        scrollToAndTap("Português (Brasil)")
+        waitFor("Explorar com dados de demonstração")
+        tap("Explorar com dados de demonstração")
+        waitFor("Biblioteca")
+        tap("Armbar from Closed Guard")
+        waitFor("Passo ")
     }
 
     @Test

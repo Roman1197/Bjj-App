@@ -48,6 +48,14 @@ you in blue and your partner in white, moving step by step with the step's expla
 them and a still picture of every step to tap through. The poses live in
 [`drills/drills.json`](drills/README.md); see that README to add or change one.
 
+## Languages
+
+English, Portuguese (Brazil), Spanish, Russian and Hebrew. The app follows the phone's language
+and falls back to English; Me (and the sign-in screen) has a switch. Hebrew mirrors the whole
+layout right to left. The text lives in `shared/src/commonMain/kotlin/app/bjjdrills/i18n/`: `En.kt`
+is the reference, and every language implements all of `Strings`, so a missing translation is a
+compile error. Content (technique names, notes, drill captions) stays in English for now.
+
 ## Build it yourself
 
 Needs JDK 17+ and the Android SDK (Android Studio installs both).

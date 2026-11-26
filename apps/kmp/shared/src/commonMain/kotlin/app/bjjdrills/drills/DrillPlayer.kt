@@ -1,5 +1,8 @@
 package app.bjjdrills.drills
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import app.bjjdrills.i18n.S
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -177,24 +180,26 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
         Canvas(
             Modifier.fillMaxWidth().aspectRatio(drill.frame.width / drill.frame.height).clip(RoundedCornerShape(16.dp))
                 .border(1.dp, Palette.border, RoundedCornerShape(16.dp))
-                .semantics { contentDescription = "${drill.title}, step ${current + 1}: ${step.caption}" },
+                .semantics { contentDescription = "${drill.title}, ${S.stepOf(current + 1, steps.size)}: ${step.caption}" },
         ) {
             val t = progress.value
             val pose = if (from == current) step.pose else steps[from].pose.lerp(step.pose, t)
             drawPose(pose, if (t >= 1f || from == current) step.arrows else emptyList(), drill.frame)
         }
         if (steps.size > 1) {
-            Text("Step ${current + 1} of ${steps.size}", color = Palette.coral, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(S.stepOf(current + 1, steps.size), color = Palette.coral, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
         Text(step.caption, fontSize = 16.sp)
         if (steps.size > 1) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalAlignment = Alignment.CenterVertically) {
-                SecondaryButton("◀", { goTo((current - 1 + steps.size) % steps.size) }, Modifier.weight(1f))
-                PrimaryButton(if (playing) "Pause" else "Play", {
+                // The row mirrors in a right-to-left language; the arrows turn with it.
+                val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                SecondaryButton(if (rtl) "▶" else "◀", { goTo((current - 1 + steps.size) % steps.size) }, Modifier.weight(1f))
+                PrimaryButton(if (playing) S.pause else S.play, {
                     if (!playing) played = 0
                     playing = !playing
                 }, Modifier.weight(1.4f))
-                SecondaryButton("▶", { goTo((current + 1) % steps.size) }, Modifier.weight(1f))
+                SecondaryButton(if (rtl) "◀" else "▶", { goTo((current + 1) % steps.size) }, Modifier.weight(1f))
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                 steps.forEachIndexed { i, s ->
@@ -205,7 +210,7 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
                 }
             }
         }
-        Muted("You're in blue, your partner in white.", size = 12)
+        Muted(S.youInBlue, size = 12)
     }
 }
 

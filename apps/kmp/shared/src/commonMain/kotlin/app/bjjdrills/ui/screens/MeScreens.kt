@@ -1,5 +1,12 @@
 package app.bjjdrills.ui.screens
 
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import app.bjjdrills.i18n.Language
+import app.bjjdrills.i18n.S
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,40 +70,40 @@ fun TrainScreen() {
     var rounds by remember { mutableStateOf("5") }
 
     ScreenList {
-        item { Title("Train") }
+        item { Title(S.train) }
         item {
             LoadContent(stats) { s ->
                 StatRow {
                     StreakTile(s.currentStreakWeeks, s.sessionsThisWeek)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                        Row { StatTile("${s.totalSessions}", "Sessions logged") }
-                        Row { StatTile("${s.totalMinutes / 60}", "Total hours") }
+                        Row { StatTile("${s.totalSessions}", S.sessionsLogged) }
+                        Row { StatTile("${s.totalMinutes / 60}", S.totalHours) }
                     }
                 }
             }
         }
 
-        item { Label("Log today's session", Modifier) }
-        item { Segmented(listOf(Ruleset.GI to "Gi", Ruleset.NOGI to "No-gi"), ruleset, { ruleset = it }) }
+        item { Label(S.logToday) }
+        item { Segmented(listOf(Ruleset.GI to S.gi, Ruleset.NOGI to S.noGi), ruleset, { ruleset = it }) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                Field(minutes, { minutes = it.filter(Char::isDigit).take(3) }, "Minutes", Modifier.weight(1f), KeyboardType.Number)
-                Field(rounds, { rounds = it.filter(Char::isDigit).take(2) }, "Rounds rolled", Modifier.weight(1f), KeyboardType.Number)
+                Field(minutes, { minutes = it.filter(Char::isDigit).take(3) }, S.minutes, Modifier.weight(1f), KeyboardType.Number)
+                Field(rounds, { rounds = it.filter(Char::isDigit).take(2) }, S.roundsRolled, Modifier.weight(1f), KeyboardType.Number)
             }
         }
         item {
             val mins = minutes.toIntOrNull() ?: 0
-            PrimaryButton("Log session", {
-                app.act(onDone = { app.toast("Session logged. See you on the mat.") }) {
+            PrimaryButton(S.logSession, {
+                app.act(onDone = { app.toast(S.sessionLoggedToast) }) {
                     it.logSession(CreateTrainingSessionInput(now().toString(), mins, ruleset, rounds.toIntOrNull() ?: 0))
                 }
             }, enabled = mins in 1..600)
         }
 
-        item { Label("From your coach", Modifier) }
+        item { Label(S.fromYourCoach) }
         item {
             LoadContent(assignments) { list ->
-                if (list.isEmpty()) Muted("Nothing assigned. When a coach sets you a drill or a program, it shows up here.")
+                if (list.isEmpty()) Muted(S.nothingAssigned)
             }
         }
         assignments.value?.let { list ->
@@ -107,18 +114,18 @@ fun TrainScreen() {
                 }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         Text(a.content.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        if (a.isOverdue) Pill("Overdue", Palette.coralSoft, Palette.danger)
+                        if (a.isOverdue) Pill(S.overdue, Palette.coralSoft, Palette.danger)
                     }
                     Muted(
-                        "${a.coach.displayName} · ${if (a.scope == "academy") "whole gym" else "for you"}" +
-                            (a.dueAt?.let { " · due ${relativeDay(it)}" } ?: ""),
+                        "${a.coach.displayName} · ${if (a.scope == "academy") S.wholeGym else S.forYou}" +
+                            (a.dueAt?.let { " · " + S.due(relativeDay(it)) } ?: ""),
                         size = 12,
                     )
                     a.message?.let { Text("“$it”", color = Palette.muted, fontSize = 13.sp) }
                     if (done) {
-                        LinkButton("✓ Done (undo)", { app.act { it.setAssignmentStatus(a.id, AssignmentStatus.ASSIGNED) } }, color = Palette.success)
+                        LinkButton(S.doneUndo, { app.act { it.setAssignmentStatus(a.id, AssignmentStatus.ASSIGNED) } }, color = Palette.success)
                     } else {
-                        SecondaryButton("Mark done", { app.act { it.setAssignmentStatus(a.id, AssignmentStatus.COMPLETED) } })
+                        SecondaryButton(S.markDone, { app.act { it.setAssignmentStatus(a.id, AssignmentStatus.COMPLETED) } })
                     }
                 }
             }
@@ -136,28 +143,25 @@ fun MeScreen() {
         item {
             Title(me.profile.displayName)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                if (me.isAdmin) Pill("Admin", Palette.gold, Palette.text)
+                if (me.isAdmin) Pill(S.admin, Palette.gold, Palette.text)
                 BeltChip(me.profile.belt, me.profile.stripes)
                 Muted(me.email, size = 13)
             }
         }
         item {
             Panel {
-                Label("Membership")
+                Label(S.membership)
                 Text(me.entitlement.tier.name, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 if (me.entitlement.tier != AccessTier.ELITE) {
-                    PrimaryButton("See plans", { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
+                    PrimaryButton(S.seePlans, { app.navigator.push(Route.Paywall) }, color = Palette.gold, textColor = Palette.text)
                 }
             }
         }
         if (me.isAdmin) {
             item {
                 Panel(highlight = Palette.gold) {
-                    Label("Admin")
-                    Muted(
-                        "Every technique and program is open, early access included, and the Coach tab " +
-                            "reaches every academy. Changes you make at a gym you don't belong to are recorded.",
-                    )
+                    Label(S.admin)
+                    Muted(S.adminBody)
                 }
             }
         }
@@ -165,31 +169,56 @@ fun MeScreen() {
             // Always shown: the Coach tab stays hidden until you coach somewhere, so this is the
             // way in for someone starting their first academy.
             Panel {
-                Label("Academies")
-                if (me.academies.isEmpty()) Muted("You're not in an academy yet.")
-                me.academies.forEach { Text("${it.name} · ${it.role.name.lowercase()}", fontWeight = FontWeight.SemiBold) }
-                SecondaryButton("Create an academy", { app.navigator.push(Route.CreateAcademy) })
+                Label(S.academies)
+                if (me.academies.isEmpty()) Muted(S.notInAcademy)
+                me.academies.forEach { Text("${it.name} · ${S.roleAt(it.role.name)}", fontWeight = FontWeight.SemiBold) }
+                SecondaryButton(S.createAnAcademy, { app.navigator.push(Route.CreateAcademy) })
             }
         }
         item {
             Panel {
-                Label("Connected to")
-                Text(app.backend?.label ?: "—")
-                if (app.backend?.isDemo == true) Muted("Demo data lives on this phone and resets when the app closes.", size = 12)
+                Label(S.connectedTo)
+                Text(
+                    when {
+                        app.backend?.isDemo != true -> app.backend?.label ?: "—"
+                        me.isAdmin -> S.demoDataAdmin
+                        else -> S.demoData
+                    },
+                )
+                if (app.backend?.isDemo == true) Muted(S.demoNote, size = 12)
+            }
+        }
+        item {
+            Panel {
+                Label(S.language)
+                Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    // Each language is written in itself, so whoever can read it finds it.
+                    (listOf<Language?>(null) + Language.entries).forEach { language ->
+                        val chosen = app.languageChoice == language
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = Space.tap).clickable { app.chooseLanguage(language) },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Space.sm),
+                        ) {
+                            RadioButton(selected = chosen, onClick = { app.chooseLanguage(language) }, colors = RadioButtonDefaults.colors(selectedColor = Palette.accent))
+                            Text(language?.nativeName ?: S.languageAuto, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal)
+                        }
+                    }
+                }
             }
         }
         item {
             Spacer(Modifier.height(Space.sm))
-            LinkButton(if (app.backend?.isDemo == true) "Leave the demo" else "Sign out", { app.signOut() }, color = Palette.danger)
-            if (app.backend?.isDemo == false) LinkButton("Delete account", { confirmDelete = true }, color = Palette.muted)
+            LinkButton(if (app.backend?.isDemo == true) S.leaveDemo else S.signOut, { app.signOut() }, color = Palette.danger)
+            if (app.backend?.isDemo == false) LinkButton(S.deleteAccount, { confirmDelete = true }, color = Palette.muted)
         }
     }
 
     if (confirmDelete) {
         ConfirmDialog(
-            title = "Delete your account?",
-            text = "This permanently deletes your training history, notes and progress. It cannot be undone.",
-            confirmLabel = "Delete",
+            title = S.deleteAccountTitle,
+            text = S.deleteAccountBody,
+            confirmLabel = S.delete,
             onConfirm = { app.signOut(deleteAccount = true) },
             onDismiss = { confirmDelete = false },
         )
@@ -208,13 +237,13 @@ fun CreateAcademyScreen() {
     val slug = slugify(name)
 
     ScreenList {
-        item { Muted("Your academy gets an invite code, a roster, a timetable and the tools to assign drills to your students.") }
-        item { Field(name, { name = it }, "Academy name", placeholder = "Gracie Barra Riga") }
-        item { Field(city, { city = it }, "City (optional)") }
-        if (slug.isNotEmpty()) item { Muted("Web address: $slug", size = 12) }
+        item { Muted(S.createAcademyIntro) }
+        item { Field(name, { name = it }, S.academyName, placeholder = "Gracie Barra Riga") }
+        item { Field(city, { city = it }, S.cityOptional) }
+        if (slug.isNotEmpty()) item { Muted(S.webAddress(slug), size = 12) }
         error?.let { item { Text(it, color = Palette.danger) } }
         item {
-            PrimaryButton(if (busy) "Creating…" else "Create academy", {
+            PrimaryButton(if (busy) S.creating else S.createAcademy, {
                 busy = true
                 error = null
                 scope.launch {
@@ -225,7 +254,7 @@ fun CreateAcademyScreen() {
                         app.refreshMe()
                         app.changed()
                         app.navigator.switchTab(Tab.COACH)
-                        app.toast("${name.trim()} is ready. Share the invite code from the Coach tab.")
+                        app.toast(S.academyReady(name.trim()))
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

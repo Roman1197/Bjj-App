@@ -1,5 +1,6 @@
 package app.bjjdrills.ui.screens
 
+import app.bjjdrills.i18n.S
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -98,15 +99,15 @@ fun ClassesScreen(academyId: String) {
     ScreenList {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Label("Today", Modifier.weight(1f))
+                Label(S.todayHeading, Modifier.weight(1f))
                 LinkButton(
-                    if (timetable.value?.slots?.isNotEmpty() == true) "Edit timetable" else "Set up a timetable",
+                    if (timetable.value?.slots?.isNotEmpty() == true) S.editTimetable else S.setUpTimetable,
                     { app.navigator.push(Route.TimetableRoute(academyId)) },
                 )
             }
         }
         today.value?.let { day ->
-            if (day.classes.isEmpty()) item { Muted("Nothing on the timetable today.") }
+            if (day.classes.isEmpty()) item { Muted(S.nothingToday) }
             items(day.classes, key = { it.slot.id }) { occurrence ->
                 Panel(onClick = {
                     val existing = occurrence.classId
@@ -120,19 +121,19 @@ fun ClassesScreen(academyId: String) {
                         Text(formatMinute(occurrence.slot.startMinute), fontWeight = FontWeight.Bold)
                         Text(occurrence.slot.title, modifier = Modifier.weight(1f), maxLines = 1)
                         if (occurrence.classId != null) {
-                            Text("${occurrence.attended} in", color = Palette.success, fontWeight = FontWeight.Bold)
+                            Text(S.inCount(occurrence.attended), color = Palette.success, fontWeight = FontWeight.Bold)
                         } else {
-                            Text("Take register", color = Palette.accent, fontWeight = FontWeight.Bold)
+                            Text(S.takeRegister, color = Palette.accent, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
         }
 
-        item { Label("Start a class now") }
+        item { Label(S.startClassNow) }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                listOf(Ruleset.GI to "Gi", Ruleset.NOGI to "No-gi", Ruleset.BOTH to "Open mat").forEach { (ruleset, label) ->
+                listOf(Ruleset.GI to S.gi, Ruleset.NOGI to S.noGi, Ruleset.BOTH to S.openMat).forEach { (ruleset, label) ->
                     PrimaryButton(label, {
                         openRegister { app.backend!!.createClass(academyId, CreateClassInput(ruleset)) }
                     }, Modifier.weight(1f), enabled = !busy)
@@ -140,12 +141,12 @@ fun ClassesScreen(academyId: String) {
             }
         }
 
-        item { Label("Classes held") }
+        item { Label(S.classesHeld) }
         item {
             LoadContent(classes) { list ->
                 Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                     if (list.isEmpty()) {
-                        EmptyBlock("No classes yet", "Open today's class above, or start one, to take your first register.")
+                        EmptyBlock(S.noClasses, S.noClassesBody)
                     }
                     list.forEach { c ->
                         Panel(
@@ -158,14 +159,14 @@ fun ClassesScreen(academyId: String) {
                             }
                             ProgressLine(if (c.rosterSize == 0) 0f else c.attended.toFloat() / c.rosterSize)
                             Row {
-                                Muted("${c.attended} in", size = 12, modifier = Modifier.weight(1f))
+                                Muted(S.inCount(c.attended), size = 12, modifier = Modifier.weight(1f))
                                 if (c.unmarked > 0) {
-                                    Text("${c.unmarked} not marked", color = Palette.goldInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(S.notMarked(c.unmarked), color = Palette.goldInk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
                     }
-                    if (list.isNotEmpty()) Muted("Long-press a class to delete it.", size = 12)
+                    if (list.isNotEmpty()) Muted(S.longPressDeleteClass, size = 12)
                 }
             }
         }
@@ -173,21 +174,22 @@ fun ClassesScreen(academyId: String) {
 
     deleting?.let { c ->
         ConfirmDialog(
-            title = "Delete this class?",
-            text = "${c.title} · ${shortDate(c.startsAt)}. Its register goes with it.",
-            confirmLabel = "Delete",
+            title = S.deleteClassTitle,
+            text = S.deleteClassBody(c.title, shortDate(c.startsAt)),
+            confirmLabel = S.delete,
             onConfirm = { app.act { it.deleteClass(academyId, c.id) } },
             onDismiss = { deleting = null },
         )
     }
 }
 
-private val STATUS_LABEL = mapOf(
-    AttendanceStatus.PRESENT to "Present",
-    AttendanceStatus.LATE to "Late",
-    AttendanceStatus.ABSENT to "Absent",
-    AttendanceStatus.EXCUSED to "Excused",
-)
+private val STATUS_LABEL: Map<AttendanceStatus, String>
+    get() = mapOf(
+        AttendanceStatus.PRESENT to S.present,
+        AttendanceStatus.LATE to S.late,
+        AttendanceStatus.ABSENT to S.absent,
+        AttendanceStatus.EXCUSED to S.excused,
+    )
 
 /**
  * The register. Tap a name to mark them in, tap again to clear; long-press for late, absent
@@ -218,7 +220,7 @@ fun RegisterScreen(academyId: String, classId: String) {
                     try {
                         backend.markAttendance(academyId, classId, unsaved)
                         app.changed()
-                        app.toast("Register saved")
+                        app.toast(S.registerSaved)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -234,14 +236,14 @@ fun RegisterScreen(academyId: String, classId: String) {
         ScreenList {
             item {
                 Title(data.session.title)
-                Muted("${shortDate(data.session.startsAt)} · ${data.session.ruleset.label()} · ${data.session.durationMinutes} min")
-                Text("$inCount of ${data.rows.size} on the mat", color = Palette.success, fontWeight = FontWeight.Bold)
+                Muted("${shortDate(data.session.startsAt)} · ${data.session.ruleset.label()} · ${data.session.durationMinutes} ${S.minutesShort}")
+                Text(S.onTheMat(inCount, data.rows.size), color = Palette.success, fontWeight = FontWeight.Bold)
             }
             if (data.rows.isEmpty()) {
-                item { EmptyBlock("No athletes yet", "Athletes appear here once they join with your invite code.") }
+                item { EmptyBlock(S.noAthletes, S.noAthletesBody) }
             } else {
                 item {
-                    LinkButton("Mark everyone present", {
+                    LinkButton(S.markEveryone, {
                         data.rows.filter { statusOf(it) == null }.forEach { edits[it.userId] = AttendanceStatus.PRESENT }
                     })
                 }
@@ -262,11 +264,11 @@ fun RegisterScreen(academyId: String, classId: String) {
                             Text(row.displayName, fontWeight = FontWeight.Bold)
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                                 BeltChip(row.belt, row.stripes)
-                                Muted("${row.recentAttended}/${row.recentTotal} recent", size = 12)
+                                Muted(S.recent(row.recentAttended, row.recentTotal), size = 12)
                             }
                         }
                         Text(
-                            status?.let { STATUS_LABEL[it] } ?: "Tap if here",
+                            status?.let { STATUS_LABEL[it] } ?: S.tapIfHere,
                             color = when {
                                 status.countsAsAttended() -> Palette.success
                                 status != null -> Palette.text
@@ -280,7 +282,7 @@ fun RegisterScreen(academyId: String, classId: String) {
             }
             item {
                 PrimaryButton(
-                    if (pending.isEmpty()) "Saved" else "Save ${pending.size} ${if (pending.size == 1) "change" else "changes"}",
+                    if (pending.isEmpty()) S.saved else S.saveChanges(pending.size),
                     {
                         val toSave = pending
                         app.act(onDone = { edits.clear() }) { it.markAttendance(academyId, classId, toSave) }
@@ -288,7 +290,7 @@ fun RegisterScreen(academyId: String, classId: String) {
                     enabled = pending.isNotEmpty(),
                 )
             }
-            item { Muted("Tap a name to mark them in. Long-press for late, absent or excused.", size = 12) }
+            item { Muted(S.registerHelp, size = 12) }
         }
     }
 
@@ -299,7 +301,7 @@ fun RegisterScreen(academyId: String, classId: String) {
             title = { Text(row.displayName, color = Palette.text, fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    (STATUS_LABEL.entries.map { it.key to it.value } + (null to "Not marked")).forEach { (status, label) ->
+                    (STATUS_LABEL.entries.map { it.key to it.value } + (null to S.notMarkedStatus)).forEach { (status, label) ->
                         TextButton(
                             onClick = {
                                 edits[row.userId] = status
@@ -311,7 +313,7 @@ fun RegisterScreen(academyId: String, classId: String) {
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { choosing = null }) { Text("Cancel", color = Palette.muted) } },
+            dismissButton = { TextButton(onClick = { choosing = null }) { Text(S.cancel, color = Palette.muted) } },
         )
     }
 }
@@ -339,15 +341,15 @@ fun TimetableScreen(academyId: String) {
             if (zone == null) {
                 item {
                     Panel(highlight = Palette.gold) {
-                        Text("Where is the gym?", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        Muted("Class times are kept on your gym's clock, so they stay right when daylight saving starts or ends.")
-                        PrimaryButton("Use $phoneZone", { app.act { it.setTimezone(academyId, phoneZone) } })
+                        Text(S.whereIsGym, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Muted(S.whereIsGymBody)
+                        PrimaryButton(S.useZone(phoneZone), { app.act { it.setTimezone(academyId, phoneZone) } })
                     }
                 }
                 return@ScreenList
             }
 
-            item { Label("Add a class") }
+            item { Label(S.addAClass) }
             item {
                 // Two rows, so every day stays a full-size tap target on a narrow phone.
                 Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
@@ -375,20 +377,20 @@ fun TimetableScreen(academyId: String) {
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                    Field(time, { time = it }, "Start", Modifier.width(110.dp), placeholder = "18:30")
-                    Field(title, { title = it.take(100) }, "Title (optional)", Modifier.weight(1f))
+                    Field(time, { time = it }, S.start, Modifier.width(110.dp), placeholder = "18:30")
+                    Field(title, { title = it.take(100) }, S.titleOptional, Modifier.weight(1f))
                 }
             }
-            item { Segmented(listOf(Ruleset.GI to "Gi", Ruleset.NOGI to "No-gi", Ruleset.BOTH to "Open mat"), ruleset, { ruleset = it }) }
-            item { Segmented(listOf(60 to "60 min", 90 to "90 min", 120 to "2 hours"), duration, { duration = it }) }
+            item { Segmented(listOf(Ruleset.GI to S.gi, Ruleset.NOGI to S.noGi, Ruleset.BOTH to S.openMat), ruleset, { ruleset = it }) }
+            item { Segmented(listOf(60 to S.min60, 90 to S.min90, 120 to S.hours2), duration, { duration = it }) }
             error?.let { item { Text(it, color = Palette.danger) } }
             item {
                 val chosen = days.filterValues { it }.keys.sorted()
-                PrimaryButton(if (chosen.size > 1) "Add ${chosen.size} classes" else "Add to timetable", {
+                PrimaryButton(if (chosen.size > 1) S.addClasses(chosen.size) else S.addToTimetable, {
                     val start = parseTime(time)
                     when {
-                        chosen.isEmpty() -> error = "Pick at least one day."
-                        start == null -> error = "Enter a start time, like 18:30."
+                        chosen.isEmpty() -> error = S.pickDay
+                        start == null -> error = S.enterStart
                         else -> {
                             error = null
                             app.act(onDone = {
@@ -409,12 +411,12 @@ fun TimetableScreen(academyId: String) {
                 })
             }
             item {
-                Muted("Times are in $zone.", size = 12)
-                if (zone != phoneZone) LinkButton("Switch to this phone's zone, $phoneZone", { app.act { it.setTimezone(academyId, phoneZone) } })
+                Muted(S.timesIn(zone), size = 12)
+                if (zone != phoneZone) LinkButton(S.switchZone(phoneZone), { app.act { it.setTimezone(academyId, phoneZone) } })
             }
 
             if (timetable.slots.isEmpty()) {
-                item { EmptyBlock("No classes on the timetable", "Add your gym's regular classes above. Each day's appear on the class list, ready for the register.") }
+                item { EmptyBlock(S.noSlots, S.noSlotsBody) }
             }
             WEEKDAYS.forEach { (day, name) ->
                 val slots = timetable.slots.filter { it.weekday == day }.sortedBy { it.startMinute }
@@ -436,15 +438,15 @@ fun TimetableScreen(academyId: String) {
                     }
                 }
             }
-            if (timetable.slots.isNotEmpty()) item { Muted("Long-press a class to remove it.", size = 12) }
+            if (timetable.slots.isNotEmpty()) item { Muted(S.longPressRemoveSlot, size = 12) }
         }
     }
 
     removing?.let { slot ->
         ConfirmDialog(
-            title = "Remove from the timetable?",
-            text = "${slot.title} · ${weekdayShort(slot.weekday)} ${formatMinute(slot.startMinute)}. Registers already taken for it are kept.",
-            confirmLabel = "Remove",
+            title = S.removeSlotTitle,
+            text = S.removeSlotBody(slot.title, "${weekdayShort(slot.weekday)} ${formatMinute(slot.startMinute)}"),
+            confirmLabel = S.remove,
             onConfirm = { app.act { it.removeSlot(academyId, slot.id) } },
             onDismiss = { removing = null },
         )

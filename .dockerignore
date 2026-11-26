@@ -34,3 +34,6 @@ apps/mobile/screenshots/bundle.js
 # batch files at run time (pnpm stack:curriculum).
 docs/*
 !docs/curriculum
+
+# The Kotlin Multiplatform app builds with Gradle in its own CI job; no image needs it.
+apps/kmp

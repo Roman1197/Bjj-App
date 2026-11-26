@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mat">#FF0B0B0F</color>
+    <color name="surface">#FF15151C</color>
+    <color name="mat_red">#FFD7263D</color>
+</resources>

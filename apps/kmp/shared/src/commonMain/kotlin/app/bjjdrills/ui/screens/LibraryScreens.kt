@@ -4,6 +4,7 @@ import app.bjjdrills.i18n.localized
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import app.bjjdrills.i18n.S
+import app.bjjdrills.i18n.T
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -245,6 +246,7 @@ fun PositionScreen(id: String) {
     ScreenList {
         item { Title(drill.title.localized()) }
         item { DrillPlayer(drill) }
+        item { SecondaryButton(T.warmUpHere, { app.navigator.push(Route.SessionBuilder(id)) }, Modifier.fillMaxWidth()) }
         item { Label(S.fromHere) }
         item {
             LoadContent(from) { list ->

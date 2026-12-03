@@ -570,6 +570,119 @@ r = await call('GET', `/academies/${AID}/classes/${opened}`, { token: CT });
 check('the class and register it opened survive', r.status === 200, `status ${r.status}`);
 await call('DELETE', `/academies/${AID}/classes/${opened}`, { token: CT });
 
+section('session builder');
+// The coach account never gets a tier in this script, so it sees exactly what FREE sees.
+r = await call('GET', '/training-drills?category=WARMUP');
+check(
+  'warm-ups are listed to anyone',
+  r.status === 200 && Array.isArray(r.data),
+  `status ${r.status}`,
+);
+if ((r.data?.length ?? 0) === 0)
+  skip('warm-up content', 'run pnpm stack:curriculum to import the exercises');
+r = await call('POST', '/plans/session/generate', {
+  token: CT,
+  body: { goal: 'GENERAL', minutes: 45, mode: 'PARTNER', seed: 1 },
+});
+const session = r.data?.sessions?.[0];
+check(
+  'a FREE account can generate a session',
+  r.status === 200 && session?.blocks?.length > 0,
+  `status ${r.status}`,
+);
+const total = (session?.blocks ?? []).reduce((n, b) => n + b.seconds, 0);
+check('the session fills its 45 minutes', Math.abs(total - 45 * 60) <= 120, `${total}s`);
+check(
+  'it opens with a warm-up',
+  session?.blocks?.[0]?.phase === 'WARMUP',
+  session?.blocks?.map((b) => b.phase).join(' '),
+);
+r = await call('POST', '/plans/session/generate', {
+  token: CT,
+  body: { goal: 'GENERAL', minutes: 45, mode: 'PARTNER', seed: 1 },
+});
+check(
+  'the same seed gives the same session',
+  JSON.stringify(r.data?.sessions) === JSON.stringify([session]),
+);
+r = await call('POST', '/plans/cycle/generate', { token: CT, body: { goal: 'GENERAL', weeks: 4 } });
+check(
+  'a multi-week cycle is Pro',
+  r.status === 403 && r.data?.code === 'UPGRADE_REQUIRED' && r.data?.requiredTier === 'PRO',
+  `status ${r.status}`,
+);
+r = await call('POST', '/plans', {
+  token: CT,
+  body: {
+    title: 'Mine',
+    kind: 'SESSION',
+    goal: 'GENERAL',
+    minutes: 45,
+    mode: 'PARTNER',
+    ruleset: 'BOTH',
+    sessions: [{ title: 'S', minutes: 45, blocks: session?.blocks ?? [] }],
+  },
+});
+check(
+  'saving a plan is Pro',
+  r.status === 403 && r.data?.code === 'UPGRADE_REQUIRED',
+  `status ${r.status}`,
+);
+r = await call('GET', '/plans', { token: CT });
+check(
+  'the plan list still opens on FREE',
+  r.status === 200 && Array.isArray(r.data),
+  `status ${r.status}`,
+);
+
+if (dbAvailable && session) {
+  grantTier(coachEmail, 'PRO');
+  r = await call('POST', '/plans', {
+    token: CT,
+    body: {
+      title: 'Smoke plan',
+      kind: 'SESSION',
+      goal: 'GENERAL',
+      minutes: 45,
+      mode: 'PARTNER',
+      ruleset: 'BOTH',
+      seed: 1,
+      sessions: [{ title: session.title, minutes: session.minutes, blocks: session.blocks }],
+    },
+  });
+  const saved = r.data;
+  check(
+    'PRO saves the plan',
+    r.status === 201 && saved?.id,
+    `status ${r.status} ${JSON.stringify(r.data).slice(0, 200)}`,
+  );
+  const sessionId = saved?.sessions?.[0]?.id;
+  r = await call('POST', `/plans/sessions/${sessionId}/complete`, {
+    token: CT,
+    body: { intensity: 3 },
+  });
+  check(
+    'completing a session logs it',
+    r.status === 201 && r.data?.trainingSessionId,
+    `status ${r.status}`,
+  );
+  r = await call('POST', `/plans/sessions/${sessionId}/complete`, { token: CT, body: {} });
+  check('a session completes once', r.status === 409, `status ${r.status}`);
+  r = await call('POST', '/plans/cycle/generate', {
+    token: CT,
+    body: { goal: 'COMPETITION_PREP', weeks: 3, sessionsPerWeek: 2, minutes: 60 },
+  });
+  check(
+    'PRO generates a cycle',
+    r.status === 200 && r.data?.sessions?.length === 6,
+    `status ${r.status}`,
+  );
+  r = await call('DELETE', `/plans/${saved?.id}`, { token: CT });
+  check('a plan can be deleted', r.status === 204, `status ${r.status}`);
+} else {
+  skip('PRO plan checks', 'needs docker access to grant a tier');
+}
+
 section('admin');
 // The local stack seeds this account (infra/docker-compose.yml). Elsewhere, set the variables.
 const adminEmail = process.env.SMOKE_ADMIN_EMAIL ?? 'admin@bjj.local';
@@ -923,33 +1036,61 @@ section('password reset');
   const MAILPIT = (process.env.SMOKE_MAILPIT_URL ?? 'http://127.0.0.1:8025').replace(/\/$/, '');
   const inbox = await fetch(`${MAILPIT}/api/v1/messages`).catch(() => null);
   const resetEmail = `smoke.reset.${stamp}@example.com`;
-  r = await call('POST', '/auth/password/forgot', { body: { email: `nobody.${stamp}@example.com` } });
-  check('asking for an unknown address looks the same as a known one', r.status === 204, `status ${r.status}`);
+  r = await call('POST', '/auth/password/forgot', {
+    body: { email: `nobody.${stamp}@example.com` },
+  });
+  check(
+    'asking for an unknown address looks the same as a known one',
+    r.status === 204,
+    `status ${r.status}`,
+  );
   if (!inbox?.ok) {
     skip('the reset flow', `no Mailpit at ${MAILPIT} to read the emailed code from`);
   } else {
-    r = await call('POST', '/auth/register', { body: { email: resetEmail, password, displayName: 'Smoke Reset' } });
+    r = await call('POST', '/auth/register', {
+      body: { email: resetEmail, password, displayName: 'Smoke Reset' },
+    });
     const oldRefresh = r.data?.refreshToken;
     r = await call('POST', '/auth/password/forgot', { body: { email: resetEmail, locale: 'pt' } });
     check('ask for a reset code', r.status === 204, `status ${r.status}`);
     let message = null;
     for (let i = 0; i < 20 && !message; i++) {
-      const list = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${resetEmail}`)}`)).json();
+      const list = await (
+        await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${resetEmail}`)}`)
+      ).json();
       message = list.messages?.[0] ?? null;
       if (!message) await new Promise((done) => setTimeout(done, 250));
     }
     const code = message?.Subject?.match(/\d{6}/)?.[0];
-    check('the code arrives by email, in the language asked for', !!code && /código/.test(message.Subject), message?.Subject);
+    check(
+      'the code arrives by email, in the language asked for',
+      !!code && /código/.test(message.Subject),
+      message?.Subject,
+    );
     const newPassword = 'Smoke-reset-2';
     r = await call('POST', '/auth/password/reset', {
-      body: { email: resetEmail, code: code === '000000' ? '111111' : '000000', password: newPassword },
+      body: {
+        email: resetEmail,
+        code: code === '000000' ? '111111' : '000000',
+        password: newPassword,
+      },
     });
     check('a wrong code is refused', r.status === 400, `status ${r.status}`);
-    r = await call('POST', '/auth/password/reset', { body: { email: resetEmail, code, password: 'short' } });
+    r = await call('POST', '/auth/password/reset', {
+      body: { email: resetEmail, code, password: 'short' },
+    });
     check('a weak new password is refused', r.status === 400, `status ${r.status}`);
-    r = await call('POST', '/auth/password/reset', { body: { email: resetEmail, code, password: newPassword } });
-    check('the right code sets the new password and signs in', r.status === 200 && !!r.data?.accessToken, `status ${r.status}`);
-    r = await call('POST', '/auth/password/reset', { body: { email: resetEmail, code, password: newPassword } });
+    r = await call('POST', '/auth/password/reset', {
+      body: { email: resetEmail, code, password: newPassword },
+    });
+    check(
+      'the right code sets the new password and signs in',
+      r.status === 200 && !!r.data?.accessToken,
+      `status ${r.status}`,
+    );
+    r = await call('POST', '/auth/password/reset', {
+      body: { email: resetEmail, code, password: newPassword },
+    });
     check('the code works only once', r.status === 400, `status ${r.status}`);
     r = await call('POST', '/auth/login', { body: { email: resetEmail, password } });
     check('the old password no longer works', r.status === 401, `status ${r.status}`);

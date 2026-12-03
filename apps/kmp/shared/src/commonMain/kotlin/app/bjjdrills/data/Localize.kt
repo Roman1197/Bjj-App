@@ -41,3 +41,18 @@ internal fun ProgramDetail.translated() = copy(
         )
     },
 )
+
+internal fun TrainingDrillItem.translated() = copy(
+    name = name.localized(),
+    summary = summary?.localized(),
+    cues = cues.map { it.localized() },
+)
+
+/** Titles and notes are English from the server; positional-sparring notes are position names. */
+internal fun Plan.translated() = copy(
+    title = title.localized(),
+    position = position?.let { it.copy(name = it.name.localized()) },
+    sessions = sessions.map { s ->
+        s.copy(blocks = s.blocks.map { b -> b.copy(title = b.title.localized(), note = b.note?.localized()) })
+    },
+)

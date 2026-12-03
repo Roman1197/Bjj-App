@@ -1,5 +1,7 @@
 package app.bjjdrills.data
 
+import app.bjjdrills.i18n.S
+
 /**
  * Everything the app asks of a server. Two implementations: [HttpBackend] talks to the real API,
  * and [DemoBackend] answers from built-in data, so the app can be explored with no server.
@@ -34,6 +36,24 @@ interface Backend {
 
     /** Content translations edited on the admin site, keyed by the English text. */
     suspend fun contentTranslations(language: app.bjjdrills.i18n.Language): Map<String, String> = emptyMap()
+
+    // ─────────── Training engine: warm-ups, drills, and the session builder ───────────
+    // Defaults refuse, so a backend without the feature says so instead of failing to build.
+
+    /** Warm-ups, mobility and drills; [positionSlug] narrows to the ones that suit it. */
+    suspend fun trainingDrills(category: DrillCategory? = null, positionSlug: String? = null): List<TrainingDrillItem> = emptyList()
+
+    /** A session, or with [GeneratePlanInput.weeks] a multi-week cycle (Pro). Not saved. */
+    suspend fun generatePlan(input: GeneratePlanInput): Plan = throw ApiException(501, S.somethingWrong)
+
+    /** Saving is Pro: a FREE account gets UPGRADE_REQUIRED. */
+    suspend fun savePlan(input: SavePlanInput): Plan = throw ApiException(501, S.somethingWrong)
+    suspend fun plans(): List<PlanListItem> = emptyList()
+    suspend fun plan(id: String): Plan = throw ApiException(404, S.somethingWrong)
+    suspend fun deletePlan(id: String) {}
+
+    /** Marks a saved plan's session done and writes it to the training log. */
+    suspend fun completePlanSession(sessionId: String, input: CompletePlanSessionInput) {}
 
     suspend fun createAcademy(input: CreateAcademyInput): CreatedAcademy
 

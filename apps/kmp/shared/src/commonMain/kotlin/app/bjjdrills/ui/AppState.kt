@@ -22,6 +22,8 @@ import app.bjjdrills.data.normalizeServerUrl
 import app.bjjdrills.i18n.I18n
 import app.bjjdrills.i18n.Language
 import app.bjjdrills.i18n.S
+import app.bjjdrills.i18n.T
+import app.bjjdrills.data.Plan
 import app.bjjdrills.platform.deviceLanguageCode
 import app.bjjdrills.platform.KeyValueStore
 import app.bjjdrills.platform.NoPlatformAuth
@@ -68,6 +70,12 @@ sealed interface Route {
             is Classes -> S.routeClasses
             is Register -> S.routeRegister
             is TimetableRoute -> S.routeTimetable
+            is SessionBuilder -> T.routeBuilder
+            is PlanPreview -> T.routePreview
+            is SessionRunner -> T.routeRunner
+            Plans -> T.routePlans
+            is SavedPlan -> T.routePlans
+            Warmups -> T.routeWarmups
         }
 
     data class Technique(val slug: String) : Route
@@ -83,6 +91,16 @@ sealed interface Route {
     data class Classes(val academyId: String) : Route
     data class Register(val academyId: String, val classId: String) : Route
     data class TimetableRoute(val academyId: String) : Route
+
+    /** The session builder, optionally started from a position. */
+    data class SessionBuilder(val positionSlug: String? = null) : Route
+    /** A generated (or saved) plan, before training it. */
+    data class PlanPreview(val plan: Plan) : Route
+    /** The timer, running one session of [plan]. */
+    data class SessionRunner(val plan: Plan, val sessionIndex: Int = 0) : Route
+    data object Plans : Route
+    data class SavedPlan(val id: String) : Route
+    data object Warmups : Route
 }
 
 class Navigator {

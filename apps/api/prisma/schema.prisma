@@ -67,6 +67,7 @@ model User {
   authoredContent Technique[]        @relation("TechniqueAuthor")
   authoredPrograms Program[]         @relation("ProgramAuthor")
   auditLogs       AuditLog[]
+  trainingPlans   TrainingPlan[]
 
   @@index([createdAt])
 }
@@ -240,6 +241,8 @@ model Position {
   family      String
   sortOrder   Int         @default(0)
   techniques  Technique[]
+  drillLinks  DrillLink[]
+  plans       TrainingPlan[]
 }
 
 model Tag {
@@ -296,6 +299,7 @@ model Technique {
   collectionItems CollectionItem[]
   assignments  Assignment[]
   sessionEntries TrainingSessionEntry[]
+  planBlocks   PlanBlock[]
 
   @@index([type, positionId, publishedAt])
   @@index([status, accessTier, publishedAt])
@@ -883,4 +887,151 @@ model PasswordReset {
   createdAt DateTime  @default(now())
 
   @@index([userId, createdAt])
+}
+
+// ─────────────────────────── Training engine ───────────────────────────
+// Warm-ups, mobility and drills (docs/curriculum/drills), and the plans built from them and
+// the technique library. See docs/TRAINING-ENGINE.md.
+
+enum DrillCategory {
+  WARMUP
+  MOBILITY
+  SOLO_MOVEMENT
+  PARTNER_DRILL
+  SITUATIONAL
+  COOLDOWN
+}
+
+enum DrillMode {
+  SOLO
+  PARTNER
+}
+
+enum PlanKind {
+  SESSION
+  CYCLE
+}
+
+enum PlanPhase {
+  WARMUP
+  TECHNIQUE
+  SITUATIONAL
+  COOLDOWN
+}
+
+/// One timed exercise: a warm-up, a mobility routine, a solo movement, a partner drill or a
+/// round of situational sparring. Separate from `Drill`, which is an animation: an exercise
+/// points at one through `animationSlug` when it has one, and plays as caption + timer when not.
+model TrainingDrill {
+  id          String        @id @default(uuid(7))
+  slug        String        @unique
+  name        String
+  category    DrillCategory
+  mode        DrillMode     @default(SOLO)
+  ruleset     Ruleset       @default(BOTH)
+  /// lowest belt it is meant for
+  minBelt     Belt          @default(WHITE)
+  /// 1 easy · 2 moderate · 3 hard
+  intensity   Int           @default(2)
+  summary     String?
+  cues        String[]      @default([])
+  /// one round: work, then rest; `perSide` doubles the work (left, then right)
+  workSeconds Int
+  restSeconds Int           @default(0)
+  rounds      Int           @default(1)
+  perSide     Boolean       @default(false)
+  /// `Drill.slug` of an animation for this exercise, if there is one
+  animationSlug String?
+
+  status          ContentStatus @default(DRAFT)
+  accessTier      AccessTier    @default(FREE)
+  publishedAt     DateTime?
+  earlyAccessFrom DateTime?
+  earlyAccessTier AccessTier    @default(ELITE)
+
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  links      DrillLink[]
+  planBlocks PlanBlock[]
+
+  @@index([status, category, accessTier])
+}
+
+/// What an exercise prepares for: one position, or a whole position family
+/// ("guard" | "top" | "back" | "standing"). An exercise with no links suits any session.
+model DrillLink {
+  id         String        @id @default(uuid(7))
+  drillId    String
+  drill      TrainingDrill @relation(fields: [drillId], references: [id], onDelete: Cascade)
+  positionId String?
+  position   Position?     @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  family     String?
+
+  @@index([drillId])
+  @@index([positionId])
+  @@index([family])
+}
+
+/// A saved session or multi-week cycle. Generated previews are never stored; saving is Pro.
+model TrainingPlan {
+  id              String    @id @default(uuid(7))
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  kind            PlanKind
+  goal            String
+  focusPositionId String?
+  focusPosition   Position? @relation(fields: [focusPositionId], references: [id], onDelete: SetNull)
+  minutes         Int
+  weeks           Int       @default(1)
+  sessionsPerWeek Int       @default(1)
+  mode            DrillMode
+  ruleset         Ruleset
+  belt            Belt
+  seed            Int
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions PlanSession[]
+
+  @@index([userId, createdAt])
+}
+
+model PlanSession {
+  id                String       @id @default(uuid(7))
+  planId            String
+  plan              TrainingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  week              Int          @default(1)
+  day               Int          @default(1)
+  title             String
+  minutes           Int
+  completedAt       DateTime?
+  /// the training-log row written when it was completed
+  trainingSessionId String?
+
+  blocks PlanBlock[]
+
+  @@index([planId, week, day])
+}
+
+model PlanBlock {
+  id          String         @id @default(uuid(7))
+  sessionId   String
+  session     PlanSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sortOrder   Int            @default(0)
+  phase       PlanPhase
+  drillId     String?
+  drill       TrainingDrill? @relation(fields: [drillId], references: [id], onDelete: SetNull)
+  techniqueId String?
+  technique   Technique?     @relation(fields: [techniqueId], references: [id], onDelete: SetNull)
+  /// shown as written: blocks outlive renamed or deleted content
+  title       String
+  seconds     Int
+  rounds      Int            @default(1)
+  reps        Int?
+  note        String?
+
+  @@index([sessionId, sortOrder])
 }

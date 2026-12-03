@@ -35,6 +35,13 @@ Offline downloads, competition-prep timelines, technique-graph "what beats this"
 video upload from athletes for coach feedback, Apple Watch round timer, live Q&A for ELITE,
 Meilisearch when catalog > 2k items, localization (pt-BR first — it's BJJ).
 
+## Training companion (in progress)
+Warm-up and drill library with an interval timer, and a session builder: position or goal,
+belt and time in, warm-up → techniques → positional sparring out. Free single sessions; saved
+plans, multi-week cycles and competition prep are Pro. See [TRAINING-ENGINE.md](TRAINING-ENGINE.md).
+Next: favorites, notes and collections in the app (tables exist, no endpoints yet), then the
+"what beats this" explorer, which first needs the curriculum to fill `TechniqueRelation`.
+
 ## Non-goals for v1
 A social feed, DMs, live streaming, an Android TV app, AI technique recognition from video.
 Each is a product of its own; none of them makes the first 100 subscribers pay.

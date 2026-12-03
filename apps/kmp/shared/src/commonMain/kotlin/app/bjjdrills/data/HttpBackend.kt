@@ -136,6 +136,30 @@ class HttpBackend(
     /** The drill animations the admin site manages, as drills.json text. */
     override suspend fun drillLibrary(): String? = get<JsonElement>("/drills").toString()
 
+    override suspend fun trainingDrills(category: DrillCategory?, positionSlug: String?): List<TrainingDrillItem> =
+        get<List<TrainingDrillItem>>("/training-drills", mapOf("category" to category?.name, "positionSlug" to positionSlug))
+            .map { it.translated() }
+
+    override suspend fun generatePlan(input: GeneratePlanInput): Plan {
+        val path = if (input.weeks != null) "/plans/cycle/generate" else "/plans/session/generate"
+        return send(HttpMethod.Post, path, encode(input)).body<Plan>().translated()
+    }
+
+    override suspend fun savePlan(input: SavePlanInput): Plan =
+        send(HttpMethod.Post, "/plans", encode(input)).body<Plan>().translated()
+
+    override suspend fun plans(): List<PlanListItem> = get("/plans")
+
+    override suspend fun plan(id: String): Plan = get<Plan>("/plans/$id").translated()
+
+    override suspend fun deletePlan(id: String) {
+        send(HttpMethod.Delete, "/plans/$id")
+    }
+
+    override suspend fun completePlanSession(sessionId: String, input: CompletePlanSessionInput) {
+        send(HttpMethod.Post, "/plans/sessions/$sessionId/complete", encode(input))
+    }
+
     override suspend fun contentTranslations(language: Language): Map<String, String> =
         if (language == Language.ENGLISH) emptyMap() else get("/translations/${language.code}")
 

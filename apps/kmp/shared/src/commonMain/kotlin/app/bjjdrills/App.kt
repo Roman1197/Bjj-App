@@ -53,6 +53,12 @@ import app.bjjdrills.ui.screens.SignInScreen
 import app.bjjdrills.ui.screens.TechniqueScreen
 import app.bjjdrills.ui.screens.TimetableScreen
 import app.bjjdrills.ui.screens.TrainScreen
+import app.bjjdrills.ui.screens.PlanPreviewScreen
+import app.bjjdrills.ui.screens.PlansScreen
+import app.bjjdrills.ui.screens.SavedPlanScreen
+import app.bjjdrills.ui.screens.SessionBuilderScreen
+import app.bjjdrills.ui.screens.SessionRunnerScreen
+import app.bjjdrills.ui.screens.WarmupsScreen
 
 @Composable
 fun App(state: AppState) {
@@ -147,6 +153,12 @@ private fun MainShell(state: AppState) {
                 is Route.Classes -> ClassesScreen(route.academyId)
                 is Route.Register -> RegisterScreen(route.academyId, route.classId)
                 is Route.TimetableRoute -> TimetableScreen(route.academyId)
+                is Route.SessionBuilder -> SessionBuilderScreen(route.positionSlug)
+                is Route.PlanPreview -> PlanPreviewScreen(route.plan)
+                is Route.SessionRunner -> SessionRunnerScreen(route.plan, route.sessionIndex)
+                Route.Plans -> PlansScreen()
+                is Route.SavedPlan -> SavedPlanScreen(route.id)
+                Route.Warmups -> WarmupsScreen()
             }
         }
     }

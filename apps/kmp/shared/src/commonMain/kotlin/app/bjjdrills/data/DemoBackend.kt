@@ -654,6 +654,196 @@ class DemoBackend(
 
     // ──────────────────────────── Coaching ───────────────────────────
 
+    // ──────────────────────── Training engine ────────────────────────
+
+    /** A slice of docs/curriculum/drills, enough for every kind of session. */
+    private fun exercise(
+        slug: String, name: String, category: DrillCategory, work: Int, rounds: Int, rest: Int = 0,
+        perSide: Boolean = false, mode: DrillMode = DrillMode.SOLO, families: List<String> = emptyList(),
+        positions: List<String> = emptyList(), tier: AccessTier = AccessTier.FREE, animation: String? = null,
+        summary: String, cues: List<String>,
+    ) = TrainingDrillItem(
+        id = "x-$slug", slug = slug, name = name, category = category, mode = mode, summary = summary, cues = cues,
+        workSeconds = work, restSeconds = rest, rounds = rounds, perSide = perSide,
+        totalSeconds = drillSeconds(work, rest, rounds, perSide), animationSlug = animation,
+        positions = positions, families = families, accessTier = tier,
+    )
+
+    private val exercises = listOf(
+        exercise("joint-rotations", "Joint Rotations", DrillCategory.WARMUP, 90, 1,
+            summary = "Neck, shoulders, wrists, hips, knees and ankles, each through its full range.",
+            cues = listOf("Slow circles, ten each way, top to bottom.", "No bouncing. Move only as far as is comfortable.")),
+        exercise("forward-shoulder-rolls", "Forward Shoulder Rolls", DrillCategory.WARMUP, 30, 2, 15, perSide = true,
+            summary = "Diagonal rolls over the shoulder, never over the neck.",
+            cues = listOf("Lead hand down and turned in, look under your far armpit.", "Roll across the back diagonally, shoulder to opposite hip.")),
+        exercise("shrimp-up-the-mat", "Shrimping Up the Mat", DrillCategory.WARMUP, 40, 2, 20, families = listOf("guard"), positions = listOf("side-control", "mount"),
+            summary = "Hip escapes along the mat: the movement behind every guard recovery.",
+            cues = listOf("Turn onto your side, bottom foot planted.", "Push off the foot and drive your hips back.")),
+        exercise("bridge-and-roll", "Bridge and Roll", DrillCategory.WARMUP, 40, 2, 20, positions = listOf("mount", "side-control"),
+            summary = "Explosive bridges over one shoulder, the engine of the upa.",
+            cues = listOf("Heels close to your hips.", "Drive the hips up and over one shoulder.")),
+        exercise("sprawl-reps", "Sprawl Reps", DrillCategory.WARMUP, 30, 3, 20, families = listOf("standing"),
+            summary = "Hips to the mat, legs back: the first defense to every leg attack.",
+            cues = listOf("Shoot your legs back and drop your hips.", "Chest heavy, head up.")),
+        exercise("hip-90-90-switches", "90/90 Hip Switches", DrillCategory.MOBILITY, 45, 2, 10, families = listOf("guard"),
+            summary = "Internal and external hip rotation, the range every guard player needs.",
+            cues = listOf("Both knees bent at 90 degrees.", "Rotate both knees to the other side without your hands.")),
+        exercise("worlds-greatest-stretch", "World's Greatest Stretch", DrillCategory.MOBILITY, 30, 2, perSide = true,
+            summary = "Lunge, elbow to instep, then rotate and reach to the ceiling.",
+            cues = listOf("Long lunge, back knee off the mat.", "Open the chest and reach up, eyes on the hand.")),
+        exercise("cossack-squats", "Cossack Squats", DrillCategory.MOBILITY, 30, 2, 15, perSide = true, tier = AccessTier.PRO,
+            summary = "Deep side-to-side squats for leg-drag passing and wrestling stance.",
+            cues = listOf("Wide stance, toes slightly out.", "Shift across low, without standing up between sides.")),
+        exercise("childs-pose-breathing", "Child's Pose Breathing", DrillCategory.COOLDOWN, 60, 1,
+            summary = "Bring the heart rate down with long exhales.",
+            cues = listOf("Breathe in for four, out for six.", "Let the shoulders drop.")),
+        exercise("butterfly-stretch", "Butterfly Stretch", DrillCategory.COOLDOWN, 60, 1,
+            summary = "Soles together, knees down, chest forward.",
+            cues = listOf("Feet together, heels close.", "Hinge forward from the hips with a long back.")),
+        exercise("granby-rolls", "Granby Rolls", DrillCategory.SOLO_MOVEMENT, 30, 3, 20, families = listOf("guard"),
+            summary = "Shoulder-to-shoulder rolls that recover guard and escape the turtle.",
+            cues = listOf("Turn your head and put one shoulder to the mat.", "Roll across the upper back to the other shoulder.")),
+        exercise("bridge-shrimp-combo", "Bridge and Shrimp Combination", DrillCategory.SOLO_MOVEMENT, 40, 3, 20, positions = listOf("mount", "side-control"),
+            summary = "Bridge to make space, shrimp to take it: the escape rhythm.",
+            cues = listOf("Bridge into an imaginary opponent.", "As you land, shrimp the hips away and frame.")),
+        exercise("shadow-takedown-entries", "Shadow Takedown Entries", DrillCategory.SOLO_MOVEMENT, 30, 3, 30, families = listOf("standing"),
+            summary = "Stance, motion, level change, shot, sprawl, back to stance.",
+            cues = listOf("Move in your stance for a few steps.", "Level change and shoot, then sprawl.")),
+        exercise("guard-retention-reps", "Guard Retention Reps", DrillCategory.PARTNER_DRILL, 60, 2, 20, mode = DrillMode.PARTNER, families = listOf("guard"),
+            summary = "Partner walks around your guard at half speed; you keep your knees in front.",
+            cues = listOf("Passer moves to the side at walking pace.", "Swap roles each round.")),
+        exercise("closed-guard-rounds", "Closed Guard Rounds", DrillCategory.SITUATIONAL, 180, 1, 60, mode = DrillMode.PARTNER, positions = listOf("closed-guard"), animation = "closed-guard",
+            summary = "Start in closed guard. Bottom wins with a sweep or submission, top by opening the guard.",
+            cues = listOf("Reset when someone wins.", "Swap roles every round.")),
+        exercise("mount-escape-rounds", "Mount Escape Rounds", DrillCategory.SITUATIONAL, 120, 1, 30, mode = DrillMode.PARTNER, positions = listOf("mount"), animation = "mount",
+            summary = "Start mounted. Bottom wins by recovering guard or reversing, top by submitting.",
+            cues = listOf("Reset on any escape.", "Swap roles every round.")),
+        exercise("back-control-rounds", "Back Control Rounds", DrillCategory.SITUATIONAL, 120, 1, 30, mode = DrillMode.PARTNER, positions = listOf("back-control"), tier = AccessTier.PRO, animation = "back-control",
+            summary = "Seatbelt and hooks in. Bottom escapes to guard or top; top finishes.",
+            cues = listOf("Bottom: hands fight first, then hips.", "Swap roles every round.")),
+    )
+
+    private fun TrainingDrillItem.forMe() = copy(
+        name = name.localized(), summary = summary?.localized(), cues = cues.map { it.localized() },
+        isPlayable = userTier.atLeast(accessTier),
+    )
+
+    override suspend fun trainingDrills(category: DrillCategory?, positionSlug: String?): List<TrainingDrillItem> {
+        pause()
+        val family = demoPositions().firstOrNull { it.slug == positionSlug }?.family
+        return exercises
+            .filter { category == null || it.category == category }
+            .filter { positionSlug == null || (it.positions.isEmpty() && it.families.isEmpty()) || positionSlug in it.positions || family in it.families }
+            .map { it.forMe() }
+    }
+
+    private fun familyOf(position: String): String = when (position) {
+        "Closed Guard", "Half Guard", "Open Guard", "De La Riva Guard", "Butterfly Guard" -> "guard"
+        "Mount", "Side Control", "Knee on Belly", "North-South" -> "top"
+        "Back Control", "Turtle" -> "back"
+        "Standing" -> "standing"
+        else -> "guard"
+    }
+
+    private fun demoPositions() = techniques.map { it.positionEn }.distinct().map {
+        SessionGenerator.Position(it.lowercase().replace(' ', '-'), it.localized(), familyOf(it))
+    }
+
+    private fun library(): SessionGenerator.Library {
+        val belt = if (asAdmin) Belt.BLACK else member(me).belt
+        return SessionGenerator.Library(
+            belt = belt,
+            positions = demoPositions(),
+            drills = exercises.map { it.forMe() },
+            techniques = techniques.filter { it.opensInDays == null || userTier.atLeast(AccessTier.ELITE) }.map { t ->
+                SessionGenerator.Technique(
+                    slug = t.slug, name = t.name, type = t.type, ruleset = t.ruleset,
+                    belt = when (t.level) { Level.FUNDAMENTAL -> Belt.WHITE; Level.INTERMEDIATE -> Belt.BLUE; Level.ADVANCED -> Belt.BROWN },
+                    positionSlug = t.positionId, family = familyOf(t.positionEn),
+                    accessTier = t.tier, isPlayable = t.playable(),
+                )
+            },
+        )
+    }
+
+    private fun upgradeRequired(): Nothing =
+        throw ApiException(403, "Upgrade required", "UPGRADE_REQUIRED")
+
+    override suspend fun generatePlan(input: GeneratePlanInput): Plan {
+        pause()
+        if (input.weeks != null && !userTier.atLeast(AccessTier.PRO)) upgradeRequired()
+        return SessionGenerator.generate(library(), input, input.seed ?: kotlin.random.Random.nextInt(0, Int.MAX_VALUE))
+    }
+
+    private val savedPlans = mutableListOf<Plan>()
+
+    override suspend fun savePlan(input: SavePlanInput): Plan {
+        pause()
+        if (!userTier.atLeast(AccessTier.PRO)) upgradeRequired()
+        val planId = id("plan")
+        val position = demoPositions().firstOrNull { it.slug == input.positionSlug }
+        val plan = Plan(
+            id = planId, title = input.title, kind = input.kind, goal = input.goal,
+            position = position?.let { Named(it.slug, it.name) }, minutes = input.minutes,
+            weeks = input.weeks, sessionsPerWeek = input.sessionsPerWeek, mode = input.mode,
+            ruleset = input.ruleset, belt = member(me).belt, seed = input.seed, createdAt = now().toString(),
+            sessions = input.sessions.map { s ->
+                PlanSession(
+                    id = id("ps"), week = s.week, day = s.day, title = s.title, minutes = s.minutes,
+                    blocks = s.blocks.map { b ->
+                        val drill = exercises.firstOrNull { it.slug == b.slug && b.kind == "drill" }
+                        val tech = techniques.firstOrNull { it.slug == b.slug && b.kind == "technique" }
+                        PlanBlock(
+                            phase = b.phase, kind = b.kind, slug = b.slug, title = b.title, seconds = b.seconds,
+                            rounds = b.rounds, workSeconds = drill?.workSeconds ?: (b.seconds / maxOf(1, b.rounds)),
+                            restSeconds = drill?.restSeconds ?: 0, perSide = drill?.perSide ?: false,
+                            reps = b.reps, note = b.note, techniqueType = tech?.type, animationSlug = drill?.animationSlug,
+                            accessTier = drill?.accessTier ?: tech?.tier ?: AccessTier.FREE,
+                            isPlayable = drill?.let { userTier.atLeast(it.accessTier) } ?: tech?.playable() ?: true,
+                        )
+                    },
+                )
+            },
+        )
+        savedPlans.add(0, plan.copy(lockedBlocks = plan.sessions.sumOf { s -> s.blocks.count { !it.isPlayable } }))
+        return savedPlans.first()
+    }
+
+    override suspend fun plans(): List<PlanListItem> {
+        pause()
+        return savedPlans.map { p ->
+            PlanListItem(
+                id = p.id!!, title = p.title, kind = p.kind, goal = p.goal, minutes = p.minutes, weeks = p.weeks,
+                sessionsTotal = p.sessions.size, sessionsDone = p.sessions.count { it.completedAt != null },
+                createdAt = p.createdAt ?: now().toString(),
+            )
+        }
+    }
+
+    override suspend fun plan(id: String): Plan {
+        pause()
+        return savedPlans.firstOrNull { it.id == id } ?: throw ApiException(404, "That plan could not be found.")
+    }
+
+    override suspend fun deletePlan(id: String) {
+        pause()
+        savedPlans.removeAll { it.id == id }
+    }
+
+    override suspend fun completePlanSession(sessionId: String, input: CompletePlanSessionInput) {
+        pause()
+        val index = savedPlans.indexOfFirst { p -> p.sessions.any { it.id == sessionId } }
+        if (index < 0) throw ApiException(404, "That session could not be found.")
+        val plan = savedPlans[index]
+        val session = plan.sessions.first { it.id == sessionId }
+        if (session.completedAt != null) throw ApiException(409, "This session is already done.")
+        val rounds = session.blocks.filter { it.phase == PlanPhase.SITUATIONAL }.sumOf { it.rounds }
+        mySessions += LoggedSession(now(), session.minutes, if (plan.ruleset == Ruleset.NOGI) Ruleset.NOGI else Ruleset.GI, rounds)
+        savedPlans[index] = plan.copy(
+            sessions = plan.sessions.map { if (it.id == sessionId) it.copy(completedAt = now().toString()) else it },
+        )
+    }
+
     override suspend fun createAcademy(input: CreateAcademyInput): CreatedAcademy {
         pause()
         val created = MeResponse.MyAcademy(id("academy"), input.name, input.slug, AcademyRole.OWNER)

@@ -73,7 +73,8 @@ jobs:
 
       - name: Summarize the failure
         if: failure()
-        run: grep -E '^e: |error:|FAILED|AssertionError|expected:' build.log | head -100 || true
+        run: |
+          grep -E '^e: |error:|FAILED|AssertionError|expected:' build.log | head -100 || true
 
       - name: Package the simulator app
         working-directory: apps/kmp/iosApp/build/Build/Products/Debug-iphonesimulator

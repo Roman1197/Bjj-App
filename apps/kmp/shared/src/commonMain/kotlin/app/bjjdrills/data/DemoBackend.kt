@@ -381,8 +381,12 @@ class DemoBackend(
     )
 
     /** Every piece of English the demo shows as content, for the test that each is translated. */
+    /**
+     * The demo's own hand-written text, which ships translated (i18n/Content.kt). The curriculum
+     * techniques are English here and translated on the server, through the admin site.
+     */
     internal fun englishContent(): List<String> =
-        techniques.flatMap { listOf(it.nameEn, it.positionEn, it.summaryEn) + it.detailsEn + it.mistakesEn } +
+        handWritten.flatMap { listOf(it.nameEn, it.positionEn, it.summaryEn) + it.detailsEn + it.mistakesEn } +
             programs.flatMap { p ->
                 listOf(p.titleEn, p.subtitleEn, p.descriptionEn) +
                     p.modules.flatMap { m -> listOf(m.titleEn, m.summaryEn) + m.lessons.flatMap { listOf(it.titleEn, it.notesEn) } }

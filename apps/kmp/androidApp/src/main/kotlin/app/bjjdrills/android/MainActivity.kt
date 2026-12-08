@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
         )
 
         state = AppState(AndroidKeyValueStore(applicationContext), GoogleAuth(this, BuildConfig.GOOGLE_WEB_CLIENT_ID))
-        state.restore()
+        state.restore(allAccess = BuildConfig.ALL_ACCESS)
 
         // Back walks the sign-in pages and the app's own screens first; at the root it leaves.
         onBackPressedDispatcher.addCallback(

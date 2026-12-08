@@ -45,7 +45,7 @@ pnpm stack:up          # postgres + redis + migrations + seed + API on :3000
 That builds the API image, waits for the databases, runs the migrations and the seed once,
 then starts the API. `pnpm stack:down` stops it; `pnpm stack:reset` also wipes the data.
 
-The seed has six demonstration techniques. To load the 500-technique curriculum from
+The seed has six demonstration techniques. To load the 600-technique curriculum from
 [docs/curriculum/](docs/curriculum/):
 
 ```bash

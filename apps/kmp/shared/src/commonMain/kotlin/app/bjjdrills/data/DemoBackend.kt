@@ -88,6 +88,8 @@ class DemoBackend(
         val related: List<String> = emptyList(),
         /** For early-access items: when everyone at [tier] can open it; ELITE gets it now. */
         val opensInDays: Int? = null,
+        /** Position and numbered steps, as the API's `body`; from the curriculum. */
+        val body: String? = null,
     ) {
         val id get() = "t-$slug"
         val name get() = nameEn.localized()
@@ -101,7 +103,7 @@ class DemoBackend(
         val searchText get() = listOf(nameEn, positionEn, name, position).joinToString(" ").lowercase()
     }
 
-    private val techniques = listOf(
+    private val handWritten = listOf(
         Tech(
             "armbar-from-closed-guard", "Armbar from Closed Guard", TechniqueType.SUBMISSION, Level.FUNDAMENTAL, Ruleset.BOTH,
             "Closed Guard", AccessTier.FREE,
@@ -227,6 +229,40 @@ class DemoBackend(
         ),
     )
 
+    /**
+     * The hand-written techniques above, with their steps from the curriculum, followed by every
+     * other curriculum technique (docs/curriculum, exported into CurriculumData.kt). Curriculum
+     * techniques sit behind tiers by belt, so the demo shows locks: white belt free, blue and
+     * purple Pro, brown and black Elite. As admin (and in the all-access build) all of it opens.
+     */
+    private val techniques: List<Tech> = run {
+        val curriculum = Curriculum.techniques
+        val bySlug = curriculum.associateBy { it.slug }
+        val known = handWritten.map { it.slug }.toSet()
+        handWritten.map { t ->
+            val c = bySlug[t.slug] ?: return@map t
+            Tech(t.slug, t.nameEn, t.type, t.level, t.ruleset, t.positionEn, t.tier, t.summaryEn, t.detailsEn, t.mistakesEn, t.related, t.opensInDays, c.body)
+        } + curriculum.filter { it.slug !in known }.map { c ->
+            Tech(
+                slug = c.slug,
+                nameEn = c.name,
+                type = c.type,
+                level = c.level,
+                ruleset = c.ruleset,
+                positionEn = c.position?.let { Curriculum.POSITION_NAMES[it] } ?: "General",
+                tier = when (c.belt) {
+                    Belt.WHITE -> AccessTier.FREE
+                    Belt.BLUE, Belt.PURPLE -> AccessTier.PRO
+                    else -> AccessTier.ELITE
+                },
+                summaryEn = "",
+                detailsEn = listOf(c.goldenRule),
+                mistakesEn = emptyList(),
+                body = c.body,
+            )
+        }
+    }
+
     private fun tech(slug: String) = techniques.firstOrNull { it.slug == slug }
         ?: throw ApiException(404, "That technique could not be found.")
 
@@ -345,8 +381,12 @@ class DemoBackend(
     )
 
     /** Every piece of English the demo shows as content, for the test that each is translated. */
+    /**
+     * The demo's own hand-written text, which ships translated (i18n/Content.kt). The curriculum
+     * techniques are English here and translated on the server, through the admin site.
+     */
     internal fun englishContent(): List<String> =
-        techniques.flatMap { listOf(it.nameEn, it.positionEn, it.summaryEn) + it.detailsEn + it.mistakesEn } +
+        handWritten.flatMap { listOf(it.nameEn, it.positionEn, it.summaryEn) + it.detailsEn + it.mistakesEn } +
             programs.flatMap { p ->
                 listOf(p.titleEn, p.subtitleEn, p.descriptionEn) +
                     p.modules.flatMap { m -> listOf(m.titleEn, m.summaryEn) + m.lessons.flatMap { listOf(it.titleEn, it.notesEn) } }
@@ -536,7 +576,7 @@ class DemoBackend(
         return TechniqueDetail(
             id = t.id, slug = t.slug, name = t.name, type = t.type, level = t.level, ruleset = t.ruleset,
             position = Named(t.positionId, t.position), accessTier = t.tier, isPlayable = t.playable(),
-            unlocksAt = t.unlocksAt(), summary = t.summary, keyDetails = t.details, commonMistakes = t.mistakes,
+            unlocksAt = t.unlocksAt(), summary = t.summary.ifBlank { null }, body = t.body, keyDetails = t.details, commonMistakes = t.mistakes,
             related = t.related.mapNotNull { slug -> techniques.firstOrNull { it.slug == slug } }.map {
                 TechniqueDetail.Related(
                     "SETUP_FOR",
@@ -738,10 +778,11 @@ class DemoBackend(
     }
 
     private fun familyOf(position: String): String = when (position) {
-        "Closed Guard", "Half Guard", "Open Guard", "De La Riva Guard", "Butterfly Guard" -> "guard"
+        "Closed Guard", "Half Guard", "Open Guard", "De La Riva", "De La Riva Guard", "Butterfly Guard" -> "guard"
         "Mount", "Side Control", "Knee on Belly", "North-South" -> "top"
         "Back Control", "Turtle" -> "back"
         "Standing" -> "standing"
+        "General" -> "general"
         else -> "guard"
     }
 

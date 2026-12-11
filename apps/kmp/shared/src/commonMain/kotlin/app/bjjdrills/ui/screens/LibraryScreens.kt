@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import app.bjjdrills.data.parseTechniqueBody
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
@@ -310,6 +312,13 @@ fun TechniqueScreen(slug: String) {
                 }
             }
             t.summary?.let { item { Text(it, fontSize = 16.sp) } }
+            // Curriculum techniques carry their real position and numbered steps in `body`.
+            t.body?.takeIf { t.isPlayable && it.isNotBlank() }?.let { body ->
+                val (position, steps) = parseTechniqueBody(body)
+                item { Label(T.viewTechnique) }
+                position?.let { p -> item { Muted(p) } }
+                itemsIndexed(steps) { i, step -> Text("${i + 1}.  $step") }
+            }
             if (t.keyDetails.isNotEmpty()) {
                 item { Label(S.keyDetails) }
                 items(t.keyDetails) { Text("•  $it") }

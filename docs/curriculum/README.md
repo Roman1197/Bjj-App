@@ -1,12 +1,13 @@
 # Curriculum
 
-The technique curriculum, authored belt by belt in batches: 500 records across five belts, 100
+The technique curriculum, authored belt by belt in batches: 600 records across five belts, 120
 per belt. This is the source text. It is written and reviewed here, then seeded into the
 `Technique` table. Nothing here is live in the app until it is seeded; see **Status** below.
 
 One file per batch, numbered in authoring order, so a batch stays reviewable in a single diff
-and a belt's shape is visible from the directory listing. Every belt has the same five batches:
-escapes and defenses, guards and sweeps, passing and top control, submissions, and takedowns.
+and a belt's shape is visible from the directory listing. Every belt has the same six batches:
+escapes and defenses, guards and sweeps, passing and top control, submissions, takedowns, and
+more submissions (with the counters, escapes and back takes around them).
 
 | Belt   | Batch                       | Techniques | File                                                                           |
 | ------ | --------------------------- | ---------- | ------------------------------------------------------------------------------ |
@@ -15,26 +16,31 @@ escapes and defenses, guards and sweeps, passing and top control, submissions, a
 | White  | 03: Passing and Top Control | 20         | [white-belt-03-passing-top-control.md](white-belt-03-passing-top-control.md)   |
 | White  | 04: Submissions             | 20         | [white-belt-04-submissions.md](white-belt-04-submissions.md)                   |
 | White  | 05: Takedowns               | 20         | [white-belt-05-takedowns.md](white-belt-05-takedowns.md)                       |
+| White  | 06: More Submissions        | 20         | [white-belt-06-more-submissions.md](white-belt-06-more-submissions.md)         |
 | Blue   | 01: Escapes and Defenses    | 20         | [blue-belt-01-escapes-defenses.md](blue-belt-01-escapes-defenses.md)           |
 | Blue   | 02: Guards and Sweeps       | 20         | [blue-belt-02-guards-sweeps.md](blue-belt-02-guards-sweeps.md)                 |
 | Blue   | 03: Passing and Top Control | 20         | [blue-belt-03-passing-top-control.md](blue-belt-03-passing-top-control.md)     |
 | Blue   | 04: Submissions             | 20         | [blue-belt-04-submissions.md](blue-belt-04-submissions.md)                     |
 | Blue   | 05: Takedowns               | 20         | [blue-belt-05-takedowns.md](blue-belt-05-takedowns.md)                         |
+| Blue   | 06: More Submissions        | 20         | [blue-belt-06-more-submissions.md](blue-belt-06-more-submissions.md)           |
 | Purple | 01: Escapes and Defenses    | 20         | [purple-belt-01-escapes-defenses.md](purple-belt-01-escapes-defenses.md)       |
 | Purple | 02: Guards and Sweeps       | 20         | [purple-belt-02-guards-sweeps.md](purple-belt-02-guards-sweeps.md)             |
 | Purple | 03: Passing and Top Control | 20         | [purple-belt-03-passing-top-control.md](purple-belt-03-passing-top-control.md) |
 | Purple | 04: Submissions             | 20         | [purple-belt-04-submissions.md](purple-belt-04-submissions.md)                 |
 | Purple | 05: Takedowns               | 20         | [purple-belt-05-takedowns.md](purple-belt-05-takedowns.md)                     |
+| Purple | 06: More Submissions        | 20         | [purple-belt-06-more-submissions.md](purple-belt-06-more-submissions.md)       |
 | Brown  | 01: Escapes and Defenses    | 20         | [brown-belt-01-escapes-defenses.md](brown-belt-01-escapes-defenses.md)         |
 | Brown  | 02: Guards and Sweeps       | 20         | [brown-belt-02-guards-sweeps.md](brown-belt-02-guards-sweeps.md)               |
 | Brown  | 03: Passing and Top Control | 20         | [brown-belt-03-passing-top-control.md](brown-belt-03-passing-top-control.md)   |
 | Brown  | 04: Submissions             | 20         | [brown-belt-04-submissions.md](brown-belt-04-submissions.md)                   |
 | Brown  | 05: Takedowns               | 20         | [brown-belt-05-takedowns.md](brown-belt-05-takedowns.md)                       |
+| Brown  | 06: More Submissions        | 20         | [brown-belt-06-more-submissions.md](brown-belt-06-more-submissions.md)         |
 | Black  | 01: Escapes and Defenses    | 20         | [black-belt-01-escapes-defenses.md](black-belt-01-escapes-defenses.md)         |
 | Black  | 02: Guards and Sweeps       | 20         | [black-belt-02-guards-sweeps.md](black-belt-02-guards-sweeps.md)               |
 | Black  | 03: Passing and Top Control | 20         | [black-belt-03-passing-top-control.md](black-belt-03-passing-top-control.md)   |
 | Black  | 04: Submissions             | 20         | [black-belt-04-submissions.md](black-belt-04-submissions.md)                   |
 | Black  | 05: Takedowns               | 20         | [black-belt-05-takedowns.md](black-belt-05-takedowns.md)                       |
+| Black  | 06: More Submissions        | 20         | [black-belt-06-more-submissions.md](black-belt-06-more-submissions.md)         |
 
 ## How the belts differ
 
@@ -68,7 +74,7 @@ work, not a paragraph.
 | Authored field | Column         | Note                                                                                                  |
 | -------------- | -------------- | ----------------------------------------------------------------------------------------------------- |
 | Name           | `name`         |                                                                                                       |
-| Slug           | `slug`         | Unique across all 500 records, so it is prefixed by position where a bare name would collide.         |
+| Slug           | `slug`         | Unique across all 600 records, so it is prefixed by position where a bare name would collide.         |
 | Position       | `positionId`   | Resolved from `Position.slug`. Records that apply across positions have none; the column is optional. |
 | Steps          | `body`         | Markdown, as the column's own comment intends.                                                        |
 | Golden rule    | `keyDetails[]` | One entry. The technique screen renders this under "Key details".                                     |

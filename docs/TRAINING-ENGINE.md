@@ -35,6 +35,16 @@ Every session runs in this order, and its blocks add up to the length asked for:
 | Situational | ~30% (35–50% for competition prep, rising over the cycle): a sparring drill linked to the focus, or generic positional sparring | none                                                                                      |
 | Cooldown    | 5 min in sessions of 45 min or more                                                                                             | ~12% mobility                                                                             |
 
+Techniques are picked **first**, on the time the other phases nominally leave, so everything
+around them can be chosen for them:
+
+- The warm-up starts with exercises written for the picked techniques (an exercise's
+  `Techniques:` list), then ones for the position, its family, and general ones.
+- Partner sessions add one partner drill written for a picked technique to the technique
+  phase, when there is time for it after four minutes per technique.
+- Solo sessions fill their movement time with solo drills for the picked techniques first.
+- Situational sparring prefers rounds written for the picked techniques too.
+
 Technique picks:
 
 - From the focus position first, then its family; for goals, by type (escapes, submissions) or

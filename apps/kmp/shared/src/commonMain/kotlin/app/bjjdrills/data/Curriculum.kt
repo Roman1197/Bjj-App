@@ -47,6 +47,11 @@ internal object Curriculum {
         "standing" to "Standing",
     )
 
+    /** Every exercise (warm-ups, mobility, drills, sparring rounds), parsed once. */
+    val exercises: List<TrainingDrillItem> by lazy {
+        ApiJson.decodeFromString<List<TrainingDrillItem>>(CurriculumData.exercisesJson)
+    }
+
     /** Parsed once, on first use: 600 records, a few hundred kilobytes. */
     val techniques: List<CurriculumTechnique> by lazy {
         ApiJson.decodeFromString<List<CurriculumTechnique>>(CurriculumData.json)

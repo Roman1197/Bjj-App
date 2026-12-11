@@ -54,6 +54,8 @@ export interface DrillCandidate {
   animationSlug: string | null;
   positions: string[];
   families: string[];
+  /** slugs of the techniques it was written for */
+  techniques: string[];
   accessTier: AccessTier;
   isPlayable: boolean;
 }
@@ -251,10 +253,13 @@ function rankDrills(
   random: () => number,
   /** drop exercises linked only to other positions (sparring from the wrong spot is useless) */
   strict = false,
+  /** the session's techniques: an exercise written for one of them comes first of all */
+  picked: ReadonlySet<string> = new Set(),
 ): DrillCandidate[] {
   const family = familyOf(ctx, spec.positionSlug);
   const families = goalFamilies(spec.goal) ?? (family ? [family] : []);
   const rank = (d: DrillCandidate) => {
+    if (d.techniques.some((t) => picked.has(t))) return -1;
     if (spec.positionSlug && d.positions.includes(spec.positionSlug)) return 0;
     if (d.families.some((f) => families.includes(f))) return 1;
     if (d.positions.length === 0 && d.families.length === 0) return 2;
@@ -439,9 +444,32 @@ export function buildSession(
   const share = budget(options.minutes, spec.mode, spec.goal, options.progress);
   const solo = spec.mode === 'SOLO';
 
+  // Techniques first, on the time the other phases nominally leave, so the warm-up and the
+  // drills can be the ones written for them.
+  const nominal = Math.max(120, total - (share.warmup + share.situational + share.cooldown) * 60);
+  const picks = solo
+    ? pickTechniques(
+        ctx,
+        spec,
+        Math.min(2, Math.floor(nominal / 60 / MINUTES_PER_TECHNIQUE)),
+        options.used,
+        random,
+        dayBias(spec, options.index),
+      )
+    : pickTechniques(
+        ctx,
+        spec,
+        clamp(Math.floor(nominal / 60 / MINUTES_PER_TECHNIQUE), 1, MAX_TECHNIQUES),
+        options.used,
+        random,
+        dayBias(spec, options.index),
+      );
+  picks.forEach((t) => options.used.add(t.id));
+  const picked = new Set(picks.map((t) => t.slug));
+
   const warmup = fill(
     'WARMUP',
-    rankDrills(ctx, ['WARMUP'], spec, random),
+    rankDrills(ctx, ['WARMUP'], spec, random, false, picked),
     share.warmup * 60,
     CUSTOM_TITLES.warmup,
   );
@@ -449,7 +477,7 @@ export function buildSession(
   let situational: PlanBlockView[] = [];
   if (!solo && share.situational > 0) {
     const seconds = share.situational * 60;
-    const drill = rankDrills(ctx, ['SITUATIONAL'], spec, random, true)[0];
+    const drill = rankDrills(ctx, ['SITUATIONAL'], spec, random, true, picked)[0];
     const work = drill?.workSeconds ?? SPARRING_WORK;
     const rest = drill?.restSeconds ?? SPARRING_REST;
     const rounds = Math.max(1, Math.round(seconds / (work + rest)));
@@ -484,48 +512,34 @@ export function buildSession(
 
   const technique: PlanBlockView[] = [];
   if (solo) {
-    // Solo: up to two shadow-drilled techniques, then solo movements for the rest.
-    const picks = pickTechniques(
-      ctx,
-      spec,
-      Math.min(2, Math.floor(techniqueSeconds / 60 / MINUTES_PER_TECHNIQUE)),
-      options.used,
-      random,
-      dayBias(spec, options.index),
-    );
+    // Solo: up to two shadow-drilled techniques, then solo movements for the rest, the ones
+    // written for those techniques first.
     let left = techniqueSeconds;
     for (const t of picks) {
       technique.push(techniqueBlock(t, 4 * 60, true));
-      options.used.add(t.id);
       left -= 4 * 60;
     }
     technique.push(
       ...fill(
         'TECHNIQUE',
-        rankDrills(ctx, ['SOLO_MOVEMENT'], spec, random),
+        rankDrills(ctx, ['SOLO_MOVEMENT'], spec, random, false, picked),
         left,
         CUSTOM_TITLES.solo,
       ).map((b) => ({ ...b, phase: 'TECHNIQUE' as const })),
     );
   } else {
-    const count = clamp(
-      Math.floor(techniqueSeconds / 60 / MINUTES_PER_TECHNIQUE),
-      1,
-      MAX_TECHNIQUES,
+    // A partner drill written for one of the techniques, when there is one and time for it.
+    const drill = rankDrills(ctx, ['PARTNER_DRILL'], spec, random, true, picked).find((d) =>
+      d.techniques.some((t) => picked.has(t)),
     );
-    const picks = pickTechniques(
-      ctx,
-      spec,
-      count,
-      options.used,
-      random,
-      dayBias(spec, options.index),
-    );
-    const lengths = split(techniqueSeconds, picks.length);
-    picks.forEach((t, i) => {
-      technique.push(techniqueBlock(t, lengths[i]!, false));
-      options.used.add(t.id);
-    });
+    const drillBlockView =
+      drill && techniqueSeconds - drillSeconds(drill) >= picks.length * 4 * 60
+        ? drillBlock('TECHNIQUE', drill)
+        : null;
+    const forTechniques = techniqueSeconds - (drillBlockView?.seconds ?? 0);
+    const lengths = split(forTechniques, picks.length);
+    picks.forEach((t, i) => technique.push(techniqueBlock(t, lengths[i]!, false)));
+    if (drillBlockView) technique.push(drillBlockView);
     if (picks.length === 0) {
       technique.push(customBlock('TECHNIQUE', CUSTOM_TITLES.sparring, techniqueSeconds, null));
     }

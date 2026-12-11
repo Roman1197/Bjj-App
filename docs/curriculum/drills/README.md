@@ -8,7 +8,8 @@ the techniques:
 pnpm stack:curriculum            # or: pnpm --filter @bjj/api curriculum:import
 ```
 
-Every `.md` file here except this one is read; slugs must be unique across them. New exercises
+`exercises.md` holds the general exercises; `position-<slug>.md` holds the warm-ups, drills and
+sparring rounds for one position's techniques. Every `.md` file here except this one is read; slugs must be unique across them. New exercises
 are published (or stay drafts with `--draft`); edits in the file overwrite the database, except
 status, so an exercise archived in the database stays archived. See
 [../../TRAINING-ENGINE.md](../../TRAINING-ENGINE.md) for how sessions use them.
@@ -23,6 +24,7 @@ status, so an exercise archived in the database stays archived. See
 - **Intensity:** 2
 - **Timing:** 40s × 2, rest 20s
 - **For:** `guard`, `side-control`, `mount`
+- **Techniques:** `armbar-from-closed-guard`, `triangle-choke-from-closed-guard`
 - **Animation:** `closed-guard`
 - **Summary:** One line on what it is for.
 - **Cues:**
@@ -42,6 +44,9 @@ status, so an exercise archived in the database stays archived. See
 | Timing    | `<work>s × <rounds>`, optionally `per side` after the work and `, rest <n>s` at the end                       |
 | For       | `anything`, or position slugs (`closed-guard`) and families (`guard` `top` `back` `standing`) it prepares for |
 | Animation | optional: the slug of a drill animation to show while it runs                                                 |
+
+`drills.spec.ts` checks that every linked technique exists and that every position has at least
+four exercises written for its techniques, one of them a warm-up.
 
 Keep enough `FREE`, `WHITE`-belt exercises in every category that a free white belt gets a
 complete session; `drills.spec.ts` checks it.

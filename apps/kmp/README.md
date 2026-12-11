@@ -9,6 +9,7 @@ shared/        everything the app is: screens, state, API client, demo data
   androidMain  OkHttp engine, SharedPreferences storage
   iosMain      Darwin engine, NSUserDefaults storage, MainViewController()
 androidApp/    the Android host: MainActivity, manifest, icon
+iosApp/        the iOS host: Xcode project, two Swift files, Info.plist
 ```
 
 ## Install it on an Android phone
@@ -77,13 +78,52 @@ cd apps/kmp
 ./gradlew :androidApp:installDebug       # straight onto a connected phone
 ```
 
-**iOS** needs a Mac with Xcode. The shared module builds an `XCFramework` named `Shared`
-(`./gradlew :shared:linkDebugFrameworkIosSimulatorArm64`), and an iOS app shows it with
-`MainViewController()`. The Xcode host project is not in the repository yet.
+## The all-access test build
+
+`./gradlew :androidApp:assembleDebug -PallAccess=true` builds **BJJ All Access**: the same app,
+opening straight into the demo as admin, with every technique, program and early-access item
+unlocked. It has its own application ID, so it installs next to the normal app. CI builds it on
+every push and puts it on the *Android preview* release as `bjj-drills-all-access.apk`.
+
+The demo (in both builds) carries the whole curriculum: all 600 techniques from
+`docs/curriculum`, with their positions, steps and golden rules, exported into
+`shared/.../data/CurriculumData.kt` by `pnpm --filter @bjj/api curriculum:export`.
+
+## iOS
+
+The same code runs on iPhone. `iosApp/` is the whole iOS-specific part: two short Swift files
+that open a window and show `MainViewController()` from the shared module, an Info.plist, and
+the Xcode project. Every screen, every string in all five languages, the networking and the
+demo data come from `shared/`.
+
+```
+iosApp/
+  iosApp.xcodeproj         open this in Xcode
+  iosApp/iOSApp.swift      the app's entry point
+  iosApp/ContentView.swift puts the Compose UI on screen
+  Configuration/Config.xcconfig   team ID, bundle ID, version
+```
+
+**On a Mac** (Xcode 15 or newer, JDK 17):
+
+1. Open `apps/kmp/iosApp/iosApp.xcodeproj` in Xcode.
+2. Pick an iPhone simulator and press Run. The first build takes several minutes: the
+   "Compile Kotlin Framework" step runs Gradle to build the shared code for iOS.
+3. For your own iPhone: set `TEAM_ID` in `Configuration/Config.xcconfig` to your Apple
+   Developer team (a free Apple ID works for your own device, for 7 days at a time), plug the
+   phone in, pick it and press Run.
+
+**Without a Mac:** every push that touches `apps/kmp` runs the **iOS** workflow on a GitHub
+macOS runner. It runs the shared tests on the iOS simulator, builds the app, launches it in a
+simulator and keeps a screenshot. The run's `ios-simulator` artifact has the screenshot and
+`BJJDrills-simulator.zip`, a simulator build. Installing on a real iPhone needs signing with
+an Apple Developer account, which CI does not have yet.
 
 ## Not in this build yet
 
 - Video playback: needs a Cloudflare Stream account; the player area is a placeholder.
 - Purchases: need App Store and Google Play products in RevenueCat.
-- Sign in with Apple: the API supports it; the app has Google only, and iOS has neither yet.
+- Sign in with Apple: the API supports it; the app has Google on Android only, and iOS has neither yet.
+- iOS: the swipe-from-the-edge back gesture; use the ← in the top bar.
+- TestFlight / App Store builds: need an Apple Developer account and signing secrets in CI.
 - Push reminders and offline downloads.

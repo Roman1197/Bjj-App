@@ -1,0 +1,8 @@
+// The iOS app's identity. To run on your own iPhone, set TEAM_ID to your Apple Developer team
+// (Xcode → Settings → Accounts, or developer.apple.com → Membership) and, if that team cannot use
+// this bundle ID, change BUNDLE_ID to one it can, such as com.yourname.bjjdrills.
+TEAM_ID=
+BUNDLE_ID=app.bjjdrills.ios
+APP_NAME=BJJ Drills
+MARKETING_VERSION=0.1.0
+CURRENT_PROJECT_VERSION=1

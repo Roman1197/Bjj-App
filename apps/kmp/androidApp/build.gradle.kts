@@ -11,8 +11,15 @@ android {
     namespace = "app.bjjdrills.android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
+    // The all-access test build (-PallAccess=true): opens straight into the demo as admin, with
+    // every technique, program and early-access item unlocked. It has its own application ID
+    // and name, so it installs next to the normal app instead of over it.
+    val allAccess = (findProperty("allAccess") as String?)?.toBoolean() ?: false
+
     defaultConfig {
-        applicationId = "app.bjjdrills.mobile"
+        applicationId = if (allAccess) "app.bjjdrills.mobile.allaccess" else "app.bjjdrills.mobile"
+        buildConfigField("boolean", "ALL_ACCESS", allAccess.toString())
+        resValue("string", "app_name", if (allAccess) "BJJ All Access" else "BJJ Drills")
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // CI numbers each build, so a newer APK always installs over an older one.

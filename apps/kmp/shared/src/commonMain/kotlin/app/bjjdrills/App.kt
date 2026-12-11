@@ -158,7 +158,7 @@ private fun MainShell(state: AppState) {
                 is Route.SessionRunner -> SessionRunnerScreen(route.plan, route.sessionIndex)
                 Route.Plans -> PlansScreen()
                 is Route.SavedPlan -> SavedPlanScreen(route.id)
-                Route.Warmups -> WarmupsScreen()
+                is Route.Warmups -> WarmupsScreen(route.positionSlug)
             }
         }
     }

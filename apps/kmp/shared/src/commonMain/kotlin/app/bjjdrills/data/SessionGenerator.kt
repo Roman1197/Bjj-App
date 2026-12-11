@@ -85,10 +85,18 @@ object SessionGenerator {
     private fun custom(phase: PlanPhase, title: String, seconds: Int, note: String? = null, work: Int = seconds, rest: Int = 0, rounds: Int = 1) =
         PlanBlock(phase = phase, kind = "custom", title = title, seconds = seconds, rounds = rounds, workSeconds = work, restSeconds = rest, note = note)
 
-    private fun rankDrills(lib: Library, categories: Set<DrillCategory>, input: GeneratePlanInput, random: Random, strict: Boolean = false): List<TrainingDrillItem> {
+    private fun rankDrills(
+        lib: Library,
+        categories: Set<DrillCategory>,
+        input: GeneratePlanInput,
+        random: Random,
+        strict: Boolean = false,
+        picked: Set<String> = emptySet(),
+    ): List<TrainingDrillItem> {
         val family = lib.positions.firstOrNull { it.slug == input.positionSlug }?.family
         val families = if (input.goal == PlanGoal.TAKEDOWN_DEFENSE) listOf("standing") else listOfNotNull(family)
         fun rank(d: TrainingDrillItem) = when {
+            d.techniques.any { it in picked } -> -1
             input.positionSlug != null && input.positionSlug in d.positions -> 0
             d.families.any { it in families } -> 1
             d.positions.isEmpty() && d.families.isEmpty() -> 2
@@ -203,10 +211,20 @@ object SessionGenerator {
         val solo = input.mode == DrillMode.SOLO
         val bias = if (input.weeks != null && input.goal == PlanGoal.POSITION) listOf(ATTACK, DEFENSE, null)[index % 3] else null
 
-        val warmup = fill(PlanPhase.WARMUP, rankDrills(lib, setOf(DrillCategory.WARMUP), input, random), warmMin * 60, GENERAL_WARMUP)
+        // Techniques first, so the warm-up and drills can be the ones written for them.
+        val nominal = maxOf(120, minutes * 60 - (warmMin + sparMin + coolMin) * 60)
+        val picks = if (solo) {
+            pickTechniques(lib, input, minOf(2, nominal / 60 / MINUTES_PER_TECHNIQUE), used, random, bias)
+        } else {
+            pickTechniques(lib, input, (nominal / 60 / MINUTES_PER_TECHNIQUE).coerceIn(1, 6), used, random, bias)
+        }
+        picks.forEach { used += it.slug }
+        val picked = picks.map { it.slug }.toSet()
+
+        val warmup = fill(PlanPhase.WARMUP, rankDrills(lib, setOf(DrillCategory.WARMUP), input, random, picked = picked), warmMin * 60, GENERAL_WARMUP)
         val situational = if (!solo && sparMin > 0) {
             val seconds = sparMin * 60
-            val drill = rankDrills(lib, setOf(DrillCategory.SITUATIONAL), input, random, strict = true).firstOrNull()
+            val drill = rankDrills(lib, setOf(DrillCategory.SITUATIONAL), input, random, strict = true, picked = picked).firstOrNull()
             val work = drill?.workSeconds ?: SPARRING_WORK
             val rest = drill?.restSeconds ?: SPARRING_REST
             val rounds = maxOf(1, (seconds.toDouble() / (work + rest)).roundToInt())
@@ -227,22 +245,21 @@ object SessionGenerator {
 
         val technique = mutableListOf<PlanBlock>()
         if (solo) {
-            val picks = pickTechniques(lib, input, minOf(2, techniqueSeconds / 60 / MINUTES_PER_TECHNIQUE), used, random, bias)
             var left = techniqueSeconds
             picks.forEach {
                 technique += techniqueBlock(it, 240, solo = true)
-                used += it.slug
                 left -= 240
             }
-            technique += fill(PlanPhase.TECHNIQUE, rankDrills(lib, setOf(DrillCategory.SOLO_MOVEMENT), input, random), left, SOLO_FLOW)
+            technique += fill(PlanPhase.TECHNIQUE, rankDrills(lib, setOf(DrillCategory.SOLO_MOVEMENT), input, random, picked = picked), left, SOLO_FLOW)
         } else {
-            val count = (techniqueSeconds / 60 / MINUTES_PER_TECHNIQUE).coerceIn(1, 6)
-            val picks = pickTechniques(lib, input, count, used, random, bias)
-            val lengths = split(techniqueSeconds, picks.size)
-            picks.forEachIndexed { i, t ->
-                technique += techniqueBlock(t, lengths[i], solo = false)
-                used += t.slug
-            }
+            // A partner drill written for one of the techniques, when there is time for it.
+            val drill = rankDrills(lib, setOf(DrillCategory.PARTNER_DRILL), input, random, strict = true, picked = picked)
+                .firstOrNull { d -> d.techniques.any { it in picked } }
+                ?.takeIf { techniqueSeconds - drillSeconds(it.workSeconds, it.restSeconds, it.rounds, it.perSide) >= picks.size * 240 }
+            val drillBlock = drill?.block(PlanPhase.TECHNIQUE)
+            val lengths = split(techniqueSeconds - (drillBlock?.seconds ?: 0), picks.size)
+            picks.forEachIndexed { i, t -> technique += techniqueBlock(t, lengths[i], solo = false) }
+            drillBlock?.let { technique += it }
             if (picks.isEmpty()) technique += custom(PlanPhase.TECHNIQUE, POSITIONAL_SPARRING, techniqueSeconds)
         }
         val blocks = warmup + technique + situational + cooldown

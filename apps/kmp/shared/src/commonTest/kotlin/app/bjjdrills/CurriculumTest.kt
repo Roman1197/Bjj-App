@@ -4,6 +4,11 @@ import app.bjjdrills.data.AccessTier
 import app.bjjdrills.data.Curriculum
 import app.bjjdrills.data.CurriculumData
 import app.bjjdrills.data.DemoBackend
+import app.bjjdrills.data.DrillMode
+import app.bjjdrills.data.GeneratePlanInput
+import app.bjjdrills.data.PlanGoal
+import app.bjjdrills.data.PlanPhase
+import app.bjjdrills.data.Ruleset
 import app.bjjdrills.data.TechniqueType
 import app.bjjdrills.data.parseTechniqueBody
 import kotlinx.coroutines.test.runTest
@@ -50,5 +55,34 @@ class CurriculumTest {
         val demo = DemoBackend(asAdmin = true)
         assertTrue(demo.techniques("tarikoplata", null, null).items.isNotEmpty())
         assertTrue(demo.techniques("heel hook", TechniqueType.SUBMISSION, null).items.size >= 3)
+    }
+
+    @Test
+    fun everyExerciseIsInTheAppAndLinksToRealTechniques() {
+        val exercises = Curriculum.exercises
+        assertEquals(CurriculumData.EXERCISE_COUNT, exercises.size)
+        val slugs = Curriculum.techniques.map { it.slug }.toSet()
+        val linked = exercises.flatMap { it.techniques }
+        assertTrue(linked.size >= 200, "links: ${linked.size}")
+        assertTrue(linked.all { it in slugs }, "unknown: ${linked.filterNot { it in slugs }.take(5)}")
+    }
+
+    @Test
+    fun aTechniqueListsTheExercisesWrittenForIt() = runTest {
+        val drills = DemoBackend().trainingDrills(techniqueSlug = "armbar-from-closed-guard")
+        assertTrue(drills.size >= 2)
+        assertTrue(drills.all { "armbar-from-closed-guard" in it.techniques })
+    }
+
+    @Test
+    fun aPositionSessionWarmsUpForItsOwnTechniques() = runTest {
+        val plan = DemoBackend(asAdmin = true).generatePlan(
+            GeneratePlanInput(PlanGoal.POSITION, "mount", 60, DrillMode.PARTNER, Ruleset.BOTH, seed = 3),
+        )
+        val blocks = plan.sessions.single().blocks
+        val picked = blocks.filter { it.kind == "technique" }.mapNotNull { it.slug }.toSet()
+        val firstWarmup = Curriculum.exercises.first { it.slug == blocks.first { b -> b.phase == PlanPhase.WARMUP }.slug }
+        assertTrue(firstWarmup.techniques.any { it in picked } || firstWarmup.positions.contains("mount"),
+            "warm-up ${firstWarmup.slug} is not for ${picked}")
     }
 }

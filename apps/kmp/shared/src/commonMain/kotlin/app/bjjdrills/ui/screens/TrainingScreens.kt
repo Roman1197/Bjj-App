@@ -562,14 +562,20 @@ fun PlansScreen() {
 // ─────────────────────────────── Exercise library ───────────────────────────────
 
 @Composable
-fun WarmupsScreen() {
+fun WarmupsScreen(positionSlug: String? = null) {
     val app = LocalApp.current
-    var category by remember { mutableStateOf<DrillCategory?>(DrillCategory.WARMUP) }
+    // From a position, open on everything written for it; the library opens on warm-ups.
+    var category by remember { mutableStateOf(if (positionSlug == null) DrillCategory.WARMUP else null) }
     var open by remember { mutableStateOf<String?>(null) }
-    val drills = rememberLoad(category) { it.trainingDrills(category) }
+    val drills = rememberLoad(category, positionSlug) { backend ->
+        backend.trainingDrills(category, positionSlug).let { list ->
+            // The position's own exercises first, then the general ones that also suit it.
+            if (positionSlug == null) list else list.sortedByDescending { positionSlug in it.positions || positionSlug in it.families }
+        }
+    }
 
     ScreenList {
-        item { Title(T.exerciseLibrary) }
+        item { Title(if (positionSlug == null) T.exerciseLibrary else T.positionDrills) }
         item {
             ChipRow(
                 listOf<Pair<DrillCategory?, String>>(null to T.allCategories) + DrillCategory.entries.map { it to T.category(it) },
@@ -619,7 +625,25 @@ fun BuildSessionCard() {
         PrimaryButton(T.buildButton, { app.navigator.push(Route.SessionBuilder()) })
         Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
             SecondaryButton(T.myPlans, { app.navigator.push(Route.Plans) }, Modifier.weight(1f))
-            SecondaryButton(T.exerciseLibrary, { app.navigator.push(Route.Warmups) }, Modifier.weight(1f))
+            SecondaryButton(T.exerciseLibrary, { app.navigator.push(Route.Warmups()) }, Modifier.weight(1f))
+        }
+    }
+}
+
+/**
+ * The warm-ups and drills written for one technique, on its screen. Nothing shows when there
+ * are none; tapping one runs it in the timer, or opens the paywall if it is locked.
+ */
+@Composable
+fun TechniqueDrills(slug: String) {
+    val drills = rememberLoad(slug) { it.trainingDrills(techniqueSlug = slug) }
+    var open by remember(slug) { mutableStateOf<String?>(null) }
+    val list = drills.value ?: return
+    if (list.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+        Label(T.drillsForTechnique)
+        list.sortedBy { it.category.ordinal }.forEach { d ->
+            ExerciseRow(d, open == d.slug) { open = if (open == d.slug) null else d.slug }
         }
     }
 }

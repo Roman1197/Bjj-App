@@ -64,6 +64,8 @@ export const trainingDrillQuerySchema = z.object({
   ruleset: Ruleset.optional(),
   /** exercises linked to this position, its family, or to nothing in particular */
   positionSlug: z.string().max(60).optional(),
+  /** only the exercises written for this technique */
+  techniqueSlug: z.string().max(140).optional(),
 });
 export type TrainingDrillQuery = z.infer<typeof trainingDrillQuerySchema>;
 
@@ -87,6 +89,8 @@ export interface TrainingDrillItem {
   animationSlug: string | null;
   positions: string[];
   families: string[];
+  /** slugs of the techniques it prepares for */
+  techniques: string[];
   accessTier: AccessTier;
   isPlayable: boolean;
   unlocksAt: string | null;

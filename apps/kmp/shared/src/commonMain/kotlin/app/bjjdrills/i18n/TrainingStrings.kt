@@ -79,6 +79,8 @@ abstract class TrainingStrings {
     abstract val viewTechnique: String
     abstract val startTimer: String
     abstract val warmUpHere: String
+    abstract val drillsForTechnique: String
+    abstract val positionDrills: String
 }
 
 private object TrainingEn : TrainingStrings() {
@@ -168,6 +170,8 @@ private object TrainingEn : TrainingStrings() {
     override val viewTechnique = "How to do it"
     override val startTimer = "Start timer"
     override val warmUpHere = "Build a session from here"
+    override val drillsForTechnique = "Warm-ups and drills for this"
+    override val positionDrills = "Warm-ups and drills for this position"
 }
 
 private object TrainingPt : TrainingStrings() {
@@ -257,6 +261,8 @@ private object TrainingPt : TrainingStrings() {
     override val viewTechnique = "Como fazer"
     override val startTimer = "Iniciar cronômetro"
     override val warmUpHere = "Montar treino a partir daqui"
+    override val drillsForTechnique = "Aquecimentos e drills para esta técnica"
+    override val positionDrills = "Aquecimentos e drills desta posição"
 }
 
 private object TrainingEs : TrainingStrings() {
@@ -346,6 +352,8 @@ private object TrainingEs : TrainingStrings() {
     override val viewTechnique = "Cómo hacerla"
     override val startTimer = "Iniciar temporizador"
     override val warmUpHere = "Armar sesión desde aquí"
+    override val drillsForTechnique = "Calentamientos y drills para esta técnica"
+    override val positionDrills = "Calentamientos y drills de esta posición"
 }
 
 private object TrainingRu : TrainingStrings() {
@@ -444,6 +452,8 @@ private object TrainingRu : TrainingStrings() {
     override val viewTechnique = "Как выполнять"
     override val startTimer = "Запустить таймер"
     override val warmUpHere = "Собрать тренировку отсюда"
+    override val drillsForTechnique = "Разминки и дриллы для этой техники"
+    override val positionDrills = "Разминки и дриллы для этой позиции"
 }
 
 private object TrainingHe : TrainingStrings() {
@@ -532,6 +542,8 @@ private object TrainingHe : TrainingStrings() {
     override val viewTechnique = "איך עושים"
     override val startTimer = "להפעיל טיימר"
     override val warmUpHere = "לבנות אימון מכאן"
+    override val drillsForTechnique = "חימומים ותרגילים לטכניקה הזו"
+    override val positionDrills = "חימומים ותרגילים לעמדה הזו"
 }
 
 /** The current language's training text: `T.buildTitle`. */

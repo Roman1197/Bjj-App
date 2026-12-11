@@ -249,6 +249,7 @@ fun PositionScreen(id: String) {
         item { Title(drill.title.localized()) }
         item { DrillPlayer(drill) }
         item { SecondaryButton(T.warmUpHere, { app.navigator.push(Route.SessionBuilder(id)) }, Modifier.fillMaxWidth()) }
+        item { SecondaryButton(T.positionDrills, { app.navigator.push(Route.Warmups(id)) }, Modifier.fillMaxWidth()) }
         item { Label(S.fromHere) }
         item {
             LoadContent(from) { list ->
@@ -319,6 +320,7 @@ fun TechniqueScreen(slug: String) {
                 position?.let { p -> item { Muted(p) } }
                 itemsIndexed(steps) { i, step -> Text("${i + 1}.  $step") }
             }
+            item(key = "drills-$slug") { TechniqueDrills(slug) }
             if (t.keyDetails.isNotEmpty()) {
                 item { Label(S.keyDetails) }
                 items(t.keyDetails) { Text("•  $it") }

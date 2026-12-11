@@ -136,8 +136,11 @@ class HttpBackend(
     /** The drill animations the admin site manages, as drills.json text. */
     override suspend fun drillLibrary(): String? = get<JsonElement>("/drills").toString()
 
-    override suspend fun trainingDrills(category: DrillCategory?, positionSlug: String?): List<TrainingDrillItem> =
-        get<List<TrainingDrillItem>>("/training-drills", mapOf("category" to category?.name, "positionSlug" to positionSlug))
+    override suspend fun trainingDrills(category: DrillCategory?, positionSlug: String?, techniqueSlug: String?): List<TrainingDrillItem> =
+        get<List<TrainingDrillItem>>(
+            "/training-drills",
+            mapOf("category" to category?.name, "positionSlug" to positionSlug, "techniqueSlug" to techniqueSlug),
+        )
             .map { it.translated() }
 
     override suspend fun generatePlan(input: GeneratePlanInput): Plan {

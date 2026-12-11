@@ -32,6 +32,7 @@ function drill(overrides: Partial<DrillCandidate> & Pick<DrillCandidate, 'slug'>
     animationSlug: null,
     positions: [],
     families: [],
+    techniques: [],
     accessTier: 'FREE',
     isPlayable: true,
     ...overrides,
@@ -215,6 +216,54 @@ describe('generatePlan: a single session', () => {
     const plan = generatePlan(ctx, spec({ ruleset: 'NOGI' }));
     for (const b of plan.sessions[0]!.blocks.filter((x) => x.kind === 'technique')) {
       expect(ctx.techniques.find((t) => t.slug === b.slug)?.ruleset).toBe('NOGI');
+    }
+  });
+});
+
+describe('exercises written for a technique', () => {
+  // A library where only one closed-guard technique exists, so we know what gets picked.
+  function focused() {
+    const ctx = library();
+    const target = ctx.techniques.find(
+      (t) => t.positionSlug === 'closed-guard' && t.type === 'SUBMISSION' && t.belt === 'WHITE',
+    )!;
+    ctx.techniques = [target];
+    ctx.drills.push(
+      drill({ slug: 'for-the-target', techniques: [target.slug], workSeconds: 30, rounds: 2 }),
+      drill({
+        slug: 'partner-drill-for-target',
+        category: 'PARTNER_DRILL',
+        mode: 'PARTNER',
+        techniques: [target.slug],
+        workSeconds: 60,
+        restSeconds: 20,
+        rounds: 2,
+      }),
+    );
+    return { ctx, target };
+  }
+
+  it('warm up for the techniques the session picked, before anything else', () => {
+    const { ctx } = focused();
+    const warmup = generatePlan(ctx, spec()).sessions[0]!.blocks.filter(
+      (b) => b.phase === 'WARMUP',
+    );
+    expect(warmup[0]!.slug).toBe('for-the-target');
+  });
+
+  it('add the partner drill written for a picked technique to the technique phase', () => {
+    const { ctx, target } = focused();
+    const technique = generatePlan(ctx, spec()).sessions[0]!.blocks.filter(
+      (b) => b.phase === 'TECHNIQUE',
+    );
+    expect(technique.map((b) => b.slug)).toEqual([target.slug, 'partner-drill-for-target']);
+  });
+
+  it('still fill the session length', () => {
+    const { ctx } = focused();
+    for (const minutes of [30, 60]) {
+      const blocks = generatePlan(ctx, spec({ minutes })).sessions[0]!.blocks;
+      expect(Math.abs(seconds(blocks) - minutes * 60)).toBeLessThanOrEqual(90);
     }
   });
 });

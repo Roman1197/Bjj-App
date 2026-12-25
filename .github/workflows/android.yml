@@ -156,7 +156,7 @@ jobs:
 
           Install: open this page on the phone, download **bjj-drills.apk**, and allow installs from your browser when Android asks. A newer build installs over the old one.
 
-          **bjj-drills-all-access.apk** is a test build: it opens straight into the demo as admin, with all 600 techniques, every program and every early-access item unlocked, and installs next to the normal app as *BJJ All Access*."
+          **bjj-drills-all-access.apk** is a test build: it opens straight into the demo as admin, with every technique in the curriculum, every program and every early-access item unlocked, and installs next to the normal app as *BJJ All Access*."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --prerelease --title "Android preview" --notes "$notes" --target "$GITHUB_SHA"
           fi

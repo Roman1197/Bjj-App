@@ -4,6 +4,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasScrollAction
 import android.content.Context
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -46,6 +47,11 @@ class DemoSmokeTest {
     /** Section labels are drawn in capitals ("KEY DETAILS"), so checks ignore case. */
     private fun waitFor(text: String) {
         compose.waitUntilAtLeastOneExists(hasText(text, substring = true, ignoreCase = true), timeoutMillis = 10_000)
+    }
+
+    /** An animation is found by what it tells a screen reader: the drill's name. */
+    private fun waitForPicture(description: String) {
+        compose.waitUntilAtLeastOneExists(hasContentDescription(description), timeoutMillis = 10_000)
     }
 
     /** Exact by default: "Gi" must not hit "Evening gi class", nor "Coach" hit "Demo Coach". */
@@ -104,6 +110,16 @@ class DemoSmokeTest {
         waitFor("Week streak")
         tap("Log session")
         waitFor("Session logged")
+
+        // The exercise library: an exercise opens with its animation, and the timer shows it too.
+        tap("Warm-ups and drills")
+        tap("Joint Rotations")
+        waitForPicture("Joint Rotations")
+        tap("Start timer")
+        waitFor("keep the screen on")
+        waitForPicture("Joint Rotations")
+        back()
+        back()
 
         // Coach: dashboard, attendance with today's timetable, the register, the timetable.
         tap("Coach")

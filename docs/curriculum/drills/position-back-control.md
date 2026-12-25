@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 2, rest 15s
 - **For:** `back-control`
 - **Techniques:** `back-two-on-one-hand-fight`, `rear-naked-choke-defense`
+- **Animation:** `back-control-hand-fight-reps`
 - **Summary:** Both hands on one wrist, pulling it down off your neck, side to side.
 - **Cues:**
   1. Chin tucked, both hands grab an imaginary choking wrist.
@@ -28,6 +29,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `back-control`
 - **Techniques:** `back-escape-shoulder-walk`, `back-chair-sit-escape`, `back-hook-removal`
+- **Animation:** `back-control-shoulder-walks`
 - **Summary:** On your back, walk your shoulders to the mat beside an imaginary partner's hips.
 - **Cues:**
   1. Lie on your back with your knees bent.
@@ -44,6 +46,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 15s
 - **For:** `back-control`
 - **Techniques:** `back-control-seatbelt-and-hooks`, `back-control-switching-sides`, `body-triangle`
+- **Animation:** `back-control-seatbelt-switches`
 - **Summary:** Seated, switch your seatbelt and hooks from side to side as if they escape.
 - **Cues:**
   1. Sit with your arms in a seatbelt around an imaginary chest.
@@ -58,6 +61,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `back-control`
 - **Techniques:** `rear-naked-choke`, `short-choke`, `arm-trap-rear-naked-choke`
+- **Animation:** `back-control-choke-mechanics`
 - **Summary:** The arm positions of the rear naked choke and its short choke, in the air.
 - **Cues:**
   1. Choking arm across, biceps where the neck would be.
@@ -74,6 +78,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `back-control`
 - **Techniques:** `back-retention`, `back-control-switching-sides`, `body-triangle`
+- **Animation:** `back-control`
 - **Summary:** Partner slowly tries each escape; you follow and keep the back.
 - **Cues:**
   1. Partner shoulder-walks, hand-fights or turns in, at half speed.
@@ -88,6 +93,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 45s × 2, rest 15s
 - **For:** `back-control`
 - **Techniques:** `bow-and-arrow-choke`, `sliding-collar-choke`, `ezekiel-choke-from-back-control`
+- **Animation:** `bow-and-arrow-choke`
 - **Summary:** Feed the collar, switch grips and set each gi choke without finishing.
 - **Cues:**
   1. Deep collar grip with the choking hand.
@@ -104,6 +110,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 90s × 1, rest 30s
 - **For:** `back-control`
 - **Techniques:** `back-escape-shoulder-walk`, `rear-naked-choke-defense`, `back-control-seatbelt-and-hooks`
+- **Animation:** `back-control`
 - **Summary:** Start with seatbelt and hooks. Bottom escapes; top submits or keeps the back.
 - **Cues:**
   1. Tap early to the choke.

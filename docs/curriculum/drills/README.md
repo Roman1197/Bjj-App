@@ -43,10 +43,15 @@ status, so an exercise archived in the database stays archived. See
 | Intensity | 1 easy · 2 moderate · 3 hard                                                                                  |
 | Timing    | `<work>s × <rounds>`, optionally `per side` after the work and `, rest <n>s` at the end                       |
 | For       | `anything`, or position slugs (`closed-guard`) and families (`guard` `top` `back` `standing`) it prepares for |
-| Animation | optional: the slug of a drill animation to show while it runs                                                 |
+| Animation | the slug of a drill animation in `apps/kmp/drills/drills.json` to show while it runs                          |
 
-`drills.spec.ts` checks that every linked technique exists and that every position has at least
-four exercises written for its techniques, one of them a warm-up.
+Solo exercises use an exercise animation (`kind: exercise`, one person); several can share one
+when it is the same movement, as the shrimping exercises share `shrimp-up-the-mat`. Partner
+exercises show the technique they drill or, failing that, their position.
+
+`drills.spec.ts` checks that every linked technique exists, that every exercise has an animation
+the app has, and that every position has at least four exercises written for its techniques, one
+of them a warm-up.
 
 Keep enough `FREE`, `WHITE`-belt exercises in every category that a free white belt gets a
 complete session; `drills.spec.ts` checks it.

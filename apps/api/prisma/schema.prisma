@@ -843,9 +843,9 @@ model AuditLog {
 model Drill {
   id        String        @id @default(uuid(7))
   slug      String        @unique
-  kind      String // "position" | "technique"
+  kind      String // "position" | "technique" | "exercise"
   title     String
-  /// Array of steps: { from?, caption, front?, a?, b?, arrows? }
+  /// Array of steps: { from?, caption, front?, a?, b?, arrows? }; no b anywhere = solo
   steps     Json
   status    ContentStatus @default(PUBLISHED)
   sortOrder Int           @default(0)

@@ -129,9 +129,19 @@ fun Figure.lerp(o: Figure, t: Float) = Figure(
     legF = legF.lerp(o.legF, t),
 )
 
-/** Both people at one moment. [front] is whose body is drawn nearer the viewer. */
-data class Pose(val a: Figure, val b: Figure, val front: Char) {
-    fun lerp(o: Pose, t: Float) = Pose(a.lerp(o.a, t), b.lerp(o.b, t), if (t < 0.5f) front else o.front)
+/**
+ * Both people at one moment. [front] is whose body is drawn nearer the viewer. [b] is null in a
+ * solo drill: an exercise done alone.
+ */
+data class Pose(val a: Figure, val b: Figure?, val front: Char) {
+    fun lerp(o: Pose, t: Float) = Pose(a.lerp(o.a, t), partner(o, t) { p, q -> p.lerp(q, t) }, if (t < 0.5f) front else o.front)
+
+    /** The partner on the way to [o]'s, or whichever exists when only one step has a partner. */
+    private fun partner(o: Pose, t: Float, between: (Figure, Figure) -> Figure): Figure? {
+        val p = b
+        val q = o.b
+        return if (p != null && q != null) between(p, q) else if (t < 0.5f) p ?: q else q ?: p
+    }
 
     /**
      * On the way to [o] at time [t] (0 to 1), the way a body moves: the hips and torso lead,
@@ -150,7 +160,7 @@ data class Pose(val a: Figure, val b: Figure, val front: Char) {
             legN = legN.lerp(to.legN, tLimbs),
             legF = legF.lerp(to.legF, tLimbs),
         )
-        return Pose(a.toward(o.a), b.toward(o.b), if (t < 0.5f) front else o.front)
+        return Pose(a.toward(o.a), partner(o, t) { p, q -> p.toward(q) }, if (t < 0.5f) front else o.front)
     }
 
     /** A slow breath at [phase] (0 to 1 round the cycle): chests rise and heads follow a little. */
@@ -159,7 +169,7 @@ data class Pose(val a: Figure, val b: Figure, val front: Char) {
             val w = 2f * PI.toFloat() * (phase + shift)
             return copy(torso = torso + 1.0f * sin(w), head = head + 1.6f * sin(w - 0.9f))
         }
-        return copy(a = a.breath(0f), b = b.breath(0.37f))
+        return copy(a = a.breath(0f), b = b?.breath(0.37f))
     }
 }
 
@@ -171,7 +181,7 @@ private fun ease(t: Float, start: Float, end: Float): Float {
 
 /** How long a move takes: a small adjustment is quick, a roll across the mat takes longer. */
 fun moveMillis(from: Pose, to: Pose): Int {
-    fun points(p: Pose) = listOf(p.a, p.b).flatMap { f ->
+    fun points(p: Pose) = listOfNotNull(p.a, p.b).flatMap { f ->
         val j = f.joints()
         listOf(j.hip, j.neck, j.head) + j.armN + j.armF + j.legN + j.legF
     }
@@ -188,6 +198,9 @@ data class Frame(val x: Float, val y: Float, val width: Float, val height: Float
 
 data class Drill(val id: String, val kind: String, val title: String, val steps: List<DrillStep>) {
     val isPosition: Boolean get() = kind == "position"
+
+    /** An exercise's animation, shown while it runs in a session; often solo. */
+    val isExercise: Boolean get() = kind == "exercise"
     val frame: Frame by lazy { frameFor(steps.map { it.pose }) }
 }
 
@@ -200,7 +213,7 @@ private fun Figure.extent(): List<Pt> {
 
 /** Padded box at the player's 5:3 shape, extra room going above so the mat stays at the bottom. */
 fun frameFor(poses: List<Pose>, aspect: Float = 5f / 3f, pad: Float = 10f): Frame {
-    val pts = poses.flatMap { it.a.extent() + it.b.extent() }
+    val pts = poses.flatMap { it.a.extent() + (it.b?.extent() ?: emptyList()) }
     var x0 = pts.minOf { it.x } - pad
     val x1 = pts.maxOf { it.x } + pad
     var y0 = pts.minOf { it.y } - pad
@@ -256,7 +269,9 @@ object DrillLibrary {
                         caption = step.string("caption"),
                         pose = Pose(
                             a = solve(merge(base?.get("a")?.jsonObject, step["a"]?.jsonObject)),
-                            b = solve(merge(base?.get("b")?.jsonObject, step["b"]?.jsonObject)),
+                            // Solo: no partner in the base pose or the step.
+                            b = if (base?.get("b") == null && step["b"] == null) null
+                            else solve(merge(base?.get("b")?.jsonObject, step["b"]?.jsonObject)),
                             front = (step["front"] ?: base?.get("front"))?.jsonPrimitive?.content?.firstOrNull() ?: 'a',
                         ),
                         arrows = step["arrows"]?.jsonArray?.map { a ->

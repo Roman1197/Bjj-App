@@ -17,7 +17,10 @@ import { SCENE, sceneShapes } from '../../../kmp/drills/figure.mjs';
  */
 
 function path(points: Point[], open?: boolean): string {
-  return points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)},${y.toFixed(2)}`).join('') + (open ? '' : 'Z');
+  return (
+    points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)},${y.toFixed(2)}`).join('') +
+    (open ? '' : 'Z')
+  );
 }
 
 /** One moment: the wall, the mat, both people (back to front) and the step's arrows. */
@@ -80,7 +83,7 @@ export function resolveDrill(
     const resolved = steps.map((s) => resolveStep(poses as never, s as never));
     const problems = resolved.flatMap((p, i) => [
       ...validatePose(p.a, `Step ${i + 1}, you (a)`),
-      ...validatePose(p.b, `Step ${i + 1}, partner (b)`),
+      ...(p.b ? validatePose(p.b, `Step ${i + 1}, partner (b)`) : []),
     ]);
     if (problems.length) return { error: `Missing: ${problems.slice(0, 4).join('; ')}` };
     if (resolved.length === 0) return { error: 'No steps yet' };
@@ -176,7 +179,7 @@ export function DrillPlayer({
       ? b
       : {
           a: lerpFigure(a.a, b.a, t),
-          b: lerpFigure(a.b, b.b, t),
+          b: a.b && b.b ? lerpFigure(a.b, b.b, t) : (a.b ?? b.b),
           front: t < 0.5 ? a.front : b.front,
         };
   const step = steps[Math.min(current, count - 1)]!;

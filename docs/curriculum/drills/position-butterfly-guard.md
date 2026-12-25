@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `butterfly-guard`
 - **Techniques:** `butterfly-guard-posture-and-hooks`, `butterfly-hook-sweep`
+- **Animation:** `butterfly-hook-lifts`
 - **Summary:** Seated, lift one hook and fall to your side: the hook sweep's motion.
 - **Cues:**
   1. Sit up tall with both feet hooked as if under thighs.
@@ -30,6 +31,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 3, rest 15s
 - **For:** `butterfly-guard`
 - **Techniques:** `butterfly-wrestle-up`, `butterfly-arm-drag-back-take`
+- **Animation:** `butterfly-wrestle-up-reps`
 - **Summary:** From seated butterfly, post a hand and come up to one knee, reaching behind an imaginary partner.
 - **Cues:**
   1. Sit, post one hand behind you.
@@ -46,6 +48,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `butterfly-guard`
 - **Techniques:** `butterfly-hook-sweep`, `butterfly-guard-pass`, `body-lock-pass-defense`
+- **Animation:** `butterfly-hook-sweep`
 - **Summary:** Bottom sweeps; top passes. Take turns, one technique each.
 - **Cues:**
   1. Bottom gets the underhook and sweeps.
@@ -60,6 +63,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `butterfly-guard`
 - **Techniques:** `butterfly-arm-drag-back-take`, `arm-drag-defense`
+- **Animation:** `butterfly-guard`
 - **Summary:** Arm drag from butterfly and climb to the back; partner defends every other rep.
 - **Cues:**
   1. Cross grip the wrist and drag.
@@ -76,6 +80,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 90s × 1, rest 30s
 - **For:** `butterfly-guard`
 - **Techniques:** `butterfly-hook-sweep`, `butterfly-guard-pass`, `butterfly-wrestle-up`
+- **Animation:** `butterfly-guard`
 - **Summary:** Start in butterfly with an underhook each. Sweep or wrestle up for bottom, pass for top.
 - **Cues:**
   1. Reset on a sweep, wrestle-up or pass.

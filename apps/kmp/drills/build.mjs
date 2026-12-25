@@ -20,15 +20,16 @@ const ids = new Set();
 for (const drill of data.drills) {
   if (ids.has(drill.id)) problems.push(`duplicate id ${drill.id}`);
   ids.add(drill.id);
-  if (!['position', 'technique'].includes(drill.kind)) problems.push(`${drill.id}: kind`);
+  if (!['position', 'technique', 'exercise'].includes(drill.kind)) problems.push(`${drill.id}: kind`);
   if (!drill.steps?.length) problems.push(`${drill.id}: no steps`);
   drill.steps.forEach((step, i) => {
     if (!step.caption) problems.push(`${drill.id} step ${i + 1}: no caption`);
     const pose = resolveStep(data.poses, step);
-    const invalid = [...validatePose(pose.a, `${drill.id} step ${i + 1} a`), ...validatePose(pose.b, `${drill.id} step ${i + 1} b`)];
+    const invalid = [...validatePose(pose.a, `${drill.id} step ${i + 1} a`), ...(pose.b ? validatePose(pose.b, `${drill.id} step ${i + 1} b`) : [])];
     problems.push(...invalid);
     if (invalid.length) return;
-    for (const who of ['a', 'b']) {
+    if (drill.kind !== 'exercise' && !pose.b) problems.push(`${drill.id} step ${i + 1}: only exercises may be solo`);
+    for (const who of pose.b ? ['a', 'b'] : ['a']) {
       const wrong = bentWrong(pose[who]);
       if (wrong.length) problems.push(`${drill.id} step ${i + 1} ${who}: ${wrong.join(', ')} bent backward (flip its bend)`);
     }
@@ -77,7 +78,7 @@ const expected = data.drills.flatMap((drill) =>
       const j = joints(fig);
       return [j.hip, j.neck, j.head, ...j.armN.slice(1), ...j.armF.slice(1), ...j.legN.slice(1), ...j.legF.slice(1)].map(round);
     };
-    return { id: drill.id, step: i, a: pts(pose.a), b: pts(pose.b) };
+    return { id: drill.id, step: i, a: pts(pose.a), b: pose.b ? pts(pose.b) : null };
   }),
 );
 // What this model draws, for the Kotlin test that checks the app draws the same: which way each
@@ -86,7 +87,7 @@ const centre = (pts) => round([pts.reduce((a, q) => a + q[0], 0) / pts.length, p
 const figures = data.drills.flatMap((drill) =>
   drill.steps.map((step, i) => {
     const pose = resolveStep(data.poses, step);
-    const entry = { id: drill.id, step: i, faces: [facing(pose.a), facing(pose.b)] };
+    const entry = { id: drill.id, step: i, faces: pose.b ? [facing(pose.a), facing(pose.b)] : [facing(pose.a)] };
     if (i === 0) entry.shapes = sceneShapes(pose).map((s) => [s.fill ?? s.edge, ...centre(s.pts)]);
     return entry;
   }),

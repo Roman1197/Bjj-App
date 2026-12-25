@@ -24,6 +24,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 90s × 1
 - **For:** anything
+- **Animation:** `joint-rotations`
 - **Summary:** Neck, shoulders, wrists, hips, knees and ankles, each through its full range.
 - **Cues:**
   1. Slow circles, ten each way, top to bottom.
@@ -37,6 +38,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 120s × 1
 - **For:** anything
+- **Animation:** `light-jog-direction-changes`
 - **Summary:** Easy laps of the mat, changing direction and stance on the coach's call.
 - **Cues:**
   1. Jog lightly on the balls of your feet.
@@ -50,6 +52,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** anything
+- **Animation:** `forward-shoulder-rolls`
 - **Summary:** Diagonal rolls over the shoulder, never over the neck.
 - **Cues:**
   1. Lead hand down and turned in, look under your far armpit.
@@ -63,6 +66,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** anything
+- **Animation:** `backward-shoulder-rolls`
 - **Summary:** Back rolls over one shoulder, head turned away.
 - **Cues:**
   1. Sit down close to your heels, turn your head to one side.
@@ -76,6 +80,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 40s × 2, rest 20s
 - **For:** `guard`, `side-control`, `mount`
+- **Animation:** `shrimp-up-the-mat`
 - **Summary:** Hip escapes along the mat: the movement behind every guard recovery.
 - **Cues:**
   1. Turn onto your side, bottom foot planted.
@@ -89,6 +94,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 40s × 2, rest 20s
 - **For:** `mount`, `side-control`
+- **Animation:** `bridge-and-roll`
 - **Summary:** Explosive bridges over one shoulder, the engine of the upa.
 - **Cues:**
   1. Heels close to your hips.
@@ -102,6 +108,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `standing`, `open-guard`
+- **Animation:** `technical-stand-up-reps`
 - **Summary:** Getting up from the ground without giving up your base or your head.
 - **Cues:**
   1. Post the hand behind you and the opposite foot in front.
@@ -115,6 +122,7 @@ the record format and how it is imported.
 - **Intensity:** 3
 - **Timing:** 30s × 3, rest 20s
 - **For:** `standing`
+- **Animation:** `sprawl-reps`
 - **Summary:** Hips to the mat, legs back: the first defense to every leg attack.
 - **Cues:**
   1. From your stance, shoot your legs back and drop your hips to the mat.
@@ -128,6 +136,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `standing`
+- **Animation:** `penetration-steps`
 - **Summary:** Level change and step through: the entry to every double and single leg.
 - **Cues:**
   1. Bend at the knees, not the waist, to change levels.
@@ -141,6 +150,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 40s × 2, rest 20s
 - **For:** `top`
+- **Animation:** `bear-crawl-crab-walk`
 - **Summary:** Down the mat on hands and feet, then back face-up.
 - **Cues:**
   1. Bear crawl: knees an inch off the mat, back flat.
@@ -154,6 +164,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s × 2, rest 20s
 - **For:** `turtle`, `back`
+- **Animation:** `sit-outs`
 - **Summary:** From all fours, thread one leg under and turn to face the other way.
 - **Cues:**
   1. Start on hands and feet, knees off the mat.
@@ -167,6 +178,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `open-guard`, `standing`
+- **Animation:** `hip-heists`
 - **Summary:** From seated, post and swing the leg through to come up on a knee.
 - **Cues:**
   1. Sit with one hand posted behind you.
@@ -180,6 +192,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s × 3, rest 20s
 - **For:** `guard`
+- **Animation:** `inversion-prep`
 - **Summary:** Shoulder-stand rolls that get the neck and spine ready for inverted guard.
 - **Cues:**
   1. Roll back onto the shoulders, never the neck; turn the head slightly.
@@ -195,6 +208,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 45s × 2, rest 10s
 - **For:** `guard`
+- **Animation:** `hip-90-90-switches`
 - **Summary:** Internal and external hip rotation, the range every guard player needs.
 - **Cues:**
   1. Sit with both knees bent at 90 degrees, one leg in front, one to the side.
@@ -208,6 +222,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 30s per side × 2
 - **For:** anything
+- **Animation:** `worlds-greatest-stretch`
 - **Summary:** Lunge, elbow to instep, then rotate and reach to the ceiling.
 - **Cues:**
   1. Long lunge, back knee off the mat.
@@ -221,6 +236,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 30s per side × 2
 - **For:** `back`, `top`
+- **Animation:** `thoracic-rotations`
 - **Summary:** Upper-back rotation on all fours, for frames and framing escapes.
 - **Cues:**
   1. On hands and knees, one hand behind your head.
@@ -234,6 +250,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 45s × 2, rest 10s
 - **For:** `guard`
+- **Animation:** `frog-stretch-rocks`
 - **Summary:** Knees wide, rock the hips back and forward to open the groin.
 - **Cues:**
   1. Knees wide, shins parallel, forearms on the mat.
@@ -247,6 +264,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 40s × 2, rest 10s
 - **For:** anything
+- **Animation:** `shoulder-dislocates-with-belt`
 - **Summary:** Straight arms over and behind with a wide grip on your belt.
 - **Cues:**
   1. Hold your belt with a wide grip.
@@ -260,6 +278,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `standing`, `top`
+- **Animation:** `cossack-squats`
 - **Summary:** Deep side-to-side squats for leg-drag passing and wrestling stance.
 - **Cues:**
   1. Wide stance, toes slightly out.
@@ -273,6 +292,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 30s per side × 2
 - **For:** `open-guard`
+- **Animation:** `ankle-knee-circles`
 - **Summary:** Joint prep for leg entanglements: circles under load, slowly.
 - **Cues:**
   1. Kneel on one knee, the other foot flat in front.
@@ -288,6 +308,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 60s × 1
 - **For:** anything
+- **Animation:** `childs-pose-breathing`
 - **Summary:** Bring the heart rate down with long exhales.
 - **Cues:**
   1. Sit back onto your heels, arms long in front.
@@ -301,6 +322,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 60s × 1
 - **For:** anything
+- **Animation:** `butterfly-stretch`
 - **Summary:** Soles together, knees down, chest forward.
 - **Cues:**
   1. Feet together, heels close.
@@ -314,6 +336,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 30s per side × 1
 - **For:** anything
+- **Animation:** `lying-spinal-twist`
 - **Summary:** Knees across, shoulders flat: undoes all the bridging.
 - **Cues:**
   1. On your back, bring one knee across your body.
@@ -327,6 +350,7 @@ the record format and how it is imported.
 - **Intensity:** 1
 - **Timing:** 45s per side × 1
 - **For:** `guard`
+- **Animation:** `pigeon-stretch`
 - **Summary:** Front shin across, back leg long: the hip opener for guard players.
 - **Cues:**
   1. Front shin across the body, back leg straight behind.
@@ -342,6 +366,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s × 3, rest 20s
 - **For:** `guard`, `turtle`
+- **Animation:** `granby-rolls`
 - **Summary:** Shoulder-to-shoulder rolls that recover guard and escape the turtle.
 - **Cues:**
   1. From your knees, turn your head and put one shoulder to the mat.
@@ -355,6 +380,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s × 3, rest 20s
 - **For:** `side-control`, `top`
+- **Animation:** `hip-switches`
 - **Summary:** Switch from side control to scarf hold and back, hips low.
 - **Cues:**
   1. Start on your toes, chest on an imaginary partner.
@@ -368,6 +394,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s × 3, rest 20s
 - **For:** `guard`, `open-guard`
+- **Animation:** `guard-recovery-leg-circles`
 - **Summary:** On your back, circle the legs around an imaginary passer's arms.
 - **Cues:**
   1. On your back, knees bent, feet off the mat.
@@ -381,6 +408,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 40s × 3, rest 20s
 - **For:** `mount`, `side-control`
+- **Animation:** `bridge-shrimp-combo`
 - **Summary:** Bridge to make space, shrimp to take it: the escape rhythm.
 - **Cues:**
   1. Bridge into an imaginary opponent.
@@ -394,6 +422,7 @@ the record format and how it is imported.
 - **Intensity:** 3
 - **Timing:** 30s × 3, rest 20s
 - **For:** `turtle`, `back`
+- **Animation:** `sit-outs`
 - **Summary:** Fast sit-outs side to side, the base for turtle escapes and scrambles.
 - **Cues:**
   1. On hands and feet, knees off the mat.
@@ -407,6 +436,7 @@ the record format and how it is imported.
 - **Intensity:** 3
 - **Timing:** 30s × 3, rest 30s
 - **For:** `standing`
+- **Animation:** `shadow-takedown-entries`
 - **Summary:** Stance, motion, level change, shot, sprawl, back to stance.
 - **Cues:**
   1. Move in your stance for a few steps.
@@ -420,6 +450,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s per side × 2, rest 20s
 - **For:** `half-guard`, `open-guard`
+- **Animation:** `knee-cut-shadow`
 - **Summary:** The knee-cut footwork without a partner: cut, base, settle.
 - **Cues:**
   1. From a low stance, slide one knee diagonally across the mat.
@@ -433,6 +464,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 30s × 3, rest 20s
 - **For:** `open-guard`, `de-la-riva`
+- **Animation:** `leg-pummeling-solo`
 - **Summary:** Hooks in and out on an imaginary leg: De La Riva, reverse, shin-on-shin.
 - **Cues:**
   1. On your back, one foot hooking an imaginary lead leg.
@@ -448,6 +480,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 60s × 2, rest 20s
 - **For:** `standing`, `half-guard`
+- **Animation:** `standing`
 - **Summary:** Chest to chest, swim for double underhooks in rhythm.
 - **Cues:**
   1. Start with one over, one under.
@@ -461,6 +494,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 60s × 2, rest 20s
 - **For:** `guard`, `open-guard`
+- **Animation:** `open-guard`
 - **Summary:** Partner walks around your guard at half speed; you keep your knees in front.
 - **Cues:**
   1. Passer moves to the side at walking pace.
@@ -474,6 +508,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 60s × 2, rest 20s
 - **For:** `mount`, `side-control`
+- **Animation:** `elbow-knee-escape-from-mount`
 - **Summary:** Top player shifts between mount and side control; bottom escapes the moment they settle.
 - **Cues:**
   1. Top player moves slowly between positions.
@@ -487,6 +522,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 45s × 2, rest 15s
 - **For:** `standing`, `closed-guard`
+- **Animation:** `closed-guard`
 - **Summary:** Partner takes collar and sleeve grips; you strip each within two seconds.
 - **Cues:**
   1. Two hands on one grip, pull against the thumb.
@@ -500,6 +536,7 @@ the record format and how it is imported.
 - **Intensity:** 2
 - **Timing:** 60s × 2, rest 20s
 - **For:** `side-control`, `mount`
+- **Animation:** `knee-on-belly`
 - **Summary:** Light flow from side control to knee on belly, mount and back.
 - **Cues:**
   1. Partner offers a slight reaction each time.
@@ -585,6 +622,7 @@ the record format and how it is imported.
 - **Intensity:** 3
 - **Timing:** 120s × 1, rest 60s
 - **For:** `standing`
+- **Animation:** `double-leg-takedown`
 - **Summary:** From standing, first clean takedown wins; the winner stays, a new partner steps in.
 - **Cues:**
   1. Agree on the rules: guard pulls do not count.
@@ -598,6 +636,7 @@ the record format and how it is imported.
 - **Intensity:** 3
 - **Timing:** 120s × 1, rest 30s
 - **For:** `open-guard`, `butterfly-guard`, `de-la-riva`
+- **Animation:** `toreando-pass`
 - **Summary:** Passer against open guard. Pass for three seconds or sweep to win; the winner stays.
 - **Cues:**
   1. Passer starts standing, guard player seated or on their back.
@@ -611,6 +650,7 @@ the record format and how it is imported.
 - **Intensity:** 3
 - **Timing:** 90s × 1, rest 30s
 - **For:** anything
+- **Animation:** `standing`
 - **Summary:** Short rounds with a scoreline: one of you starts down two points with ninety seconds left.
 - **Cues:**
   1. The one behind must score or submit; the one ahead must stay safe and legal.
@@ -624,6 +664,7 @@ the record format and how it is imported.
 - **Intensity:** 3
 - **Timing:** 120s × 1, rest 30s
 - **For:** `open-guard`
+- **Animation:** `open-guard`
 - **Summary:** Start in ashi garami. Attacker wins with a controlled finish, defender by clearing the knee line.
 - **Cues:**
   1. Tap early; heel hooks give no warning.

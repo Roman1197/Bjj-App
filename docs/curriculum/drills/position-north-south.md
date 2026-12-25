@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 2, rest 15s
 - **For:** `north-south`
 - **Techniques:** `north-south-control`, `north-south-choke`
+- **Animation:** `north-south-circle-walks`
 - **Summary:** Walk around an imaginary partner's head from side control to north-south and back.
 - **Cues:**
   1. On your toes, chest low on the imaginary chest.
@@ -28,6 +29,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `north-south`
 - **Techniques:** `north-south-escape`, `north-south-choke-defense`
+- **Animation:** `side-control-turn-to-knees`
 - **Summary:** Frame on imaginary hips above you and turn to your side, then to your knees.
 - **Cues:**
   1. Frame both hands on hips above your head.
@@ -44,6 +46,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 45s × 2, rest 15s
 - **For:** `north-south`
 - **Techniques:** `north-south-choke`, `kimura-from-north-south`, `north-south-kimura-defense`
+- **Animation:** `north-south-choke`
 - **Summary:** From north-south, set the choke; when they defend the neck, switch to the kimura.
 - **Cues:**
   1. Arm under the neck, chest down, set the choke.
@@ -60,6 +63,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 1, rest 30s
 - **For:** `north-south`
 - **Techniques:** `north-south-control`, `north-south-escape`, `north-south-choke`
+- **Animation:** `north-south`
 - **Summary:** Start in north-south. Top holds or chokes; bottom escapes.
 - **Cues:**
   1. Tap early to the choke.

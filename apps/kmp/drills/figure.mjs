@@ -314,8 +314,13 @@ export function contactShadow(p) {
   return ellipse([(x0 + x1) / 2, MAT + 1.6], [1, 0], [0, 1], (x1 - x0) / 2 + 5, 2.3);
 }
 
-/** Back to front: both far sides, both bodies, then near legs and arms. */
+/** Back to front: both far sides, both bodies, then near legs and arms. Alone in a solo drill. */
 export function sceneShapes(pose) {
+  if (!pose.b) {
+    const you = figureParts(pose.a, 'a');
+    const shadow = contactShadow(pose.a);
+    return [...(shadow ? [{ pts: shadow, fill: SCENE.shadow }] : []), ...you.far, ...you.body, ...you.nearLeg, ...you.nearArm];
+  }
   const [back, front] = pose.front === 'b' ? ['a', 'b'] : ['b', 'a'];
   const parts = { a: figureParts(pose.a, 'a'), b: figureParts(pose.b, 'b') };
   const order = [

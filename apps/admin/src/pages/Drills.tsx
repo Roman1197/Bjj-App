@@ -231,6 +231,7 @@ export function DrillEditPage() {
                 >
                   <option value="technique">Technique</option>
                   <option value="position">Position</option>
+                  <option value="exercise">Exercise</option>
                 </select>
               </Field>
               <Field label="Status" hint="Only published drills reach the app.">

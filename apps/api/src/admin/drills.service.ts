@@ -20,8 +20,9 @@ const FIGURE_KEYS = ['hip', 'head', 'armN', 'armF', 'legN', 'legF'] as const;
 
 /**
  * What the app needs to draw every step: a base pose that exists, and, once the step is laid
- * over it, both people complete (a hip, a torso or neck, a head and four limbs). The app's
- * parser fails on anything less, so this is checked before a drill is saved, not on a phone.
+ * over it, both people complete (a hip, a torso or neck, a head and four limbs). A step with no
+ * partner in its base pose or itself is solo (an exercise done alone) and needs only you. The
+ * app's parser fails on anything less, so this is checked before a drill is saved, not on a phone.
  */
 export function drillProblems(steps: DrillStep[], poses: Record<string, DrillPose>): string[] {
   const problems: string[] = [];
@@ -32,7 +33,8 @@ export function drillProblems(steps: DrillStep[], poses: Record<string, DrillPos
       problems.push(`${label}: there is no base pose called "${step.from}"`);
       return;
     }
-    for (const who of ['a', 'b'] as const) {
+    const solo = !base?.b && !step.b;
+    for (const who of solo ? (['a'] as const) : (['a', 'b'] as const)) {
       const merged: Record<string, unknown> = { ...(base?.[who] ?? {}) };
       for (const [k, v] of Object.entries(step[who] ?? {})) {
         merged[k] = v;
@@ -146,7 +148,7 @@ export class DrillsService {
       poses,
       drills: drills.map((d) => ({
         id: d.slug,
-        kind: d.kind as 'position' | 'technique',
+        kind: d.kind as 'position' | 'technique' | 'exercise',
         title: d.title,
         steps: d.steps as unknown as DrillStep[],
       })),

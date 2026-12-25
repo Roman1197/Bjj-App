@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 15s
 - **For:** `mount`
 - **Techniques:** `upa-trap-and-roll`, `upa-to-elbow-escape-combination`
+- **Animation:** `bridge-and-roll`
 - **Summary:** Trap an imaginary arm and foot, then bridge over that shoulder: the upa, rehearsed.
 - **Cues:**
   1. Hug an imaginary arm tight to your chest.
@@ -28,6 +29,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `mount`
 - **Techniques:** `elbow-knee-escape-from-mount`, `heel-drag-mount-escape`
+- **Animation:** `shrimp-up-the-mat`
 - **Summary:** Turn on your side, frame, shrimp and bring your knee to your elbow.
 - **Cues:**
   1. Frame on an imaginary hip.
@@ -44,6 +46,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 15s
 - **For:** `mount`
 - **Techniques:** `climbing-to-high-mount`, `mount-riding-the-bridge`, `low-mount-control`
+- **Animation:** `mount-hip-heaviness-walks`
 - **Summary:** Walk your knees up toward an imaginary armpit and back, hips low and heavy.
 - **Cues:**
   1. Kneel wide, hips low, hands posted as if on a chest.
@@ -58,6 +61,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 3, rest 20s
 - **For:** `mount`
 - **Techniques:** `armbar-from-mount`, `americana-to-armbar-from-mount`, `armbar-from-s-mount`
+- **Animation:** `mount-armbar-swing-reps`
 - **Summary:** From kneeling, swing one leg over an imaginary head and sit back down, hips close.
 - **Cues:**
   1. Kneel with your hands as if trapping an arm to your chest.
@@ -74,6 +78,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `mount`
 - **Techniques:** `americana-from-mount`, `kimura-from-mount`, `armbar-from-mount`
+- **Animation:** `americana-from-mount`
 - **Summary:** Partner pushes with one arm, then the other; you take the americana or kimura each time.
 - **Cues:**
   1. Bent arm pinned down: americana.
@@ -88,6 +93,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `mount`
 - **Techniques:** `upa-trap-and-roll`, `elbow-knee-escape-from-mount`, `high-mount-frame-and-scoot`
+- **Animation:** `upa-trap-and-roll`
 - **Summary:** Top player climbs slowly; bottom escapes the instant weight shifts.
 - **Cues:**
   1. Top climbs toward high mount at half speed.
@@ -104,6 +110,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 90s × 1, rest 30s
 - **For:** `mount`
 - **Techniques:** `mount-retention`, `grapevine-mount`, `mount-riding-the-bridge`, `kipping-escape`
+- **Animation:** `mount`
 - **Summary:** Top holds mount without attacking; bottom escapes. Ninety seconds or an escape ends it.
 - **Cues:**
   1. Top may not submit, only stay.

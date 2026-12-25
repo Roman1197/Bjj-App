@@ -96,13 +96,17 @@ export function merge(base, over = {}) {
   return out;
 }
 
-/** A step's two figures: its base pose from the library, with the step's changes on top. */
+/**
+ * A step's figures: its base pose from the library, with the step's changes on top. A solo
+ * drill (an exercise done alone) has no partner in its base pose or its steps: `b` is null.
+ */
 export function resolveStep(library, step) {
   const base = step.from ? library[step.from] : null;
   if (step.from && !base) throw new Error(`Unknown pose "${step.from}"`);
+  const solo = !base?.b && !step.b;
   return {
     a: solve(merge(base?.a ?? {}, step.a)),
-    b: solve(merge(base?.b ?? {}, step.b)),
+    b: solo ? null : solve(merge(base?.b ?? {}, step.b)),
     front: step.front ?? base?.front ?? 'a',
   };
 }
@@ -130,7 +134,7 @@ export function extent(p) {
  * player's 5:3 shape, and never below the mat. Fixed per drill, so the view doesn't jump.
  */
 export function frameFor(poses, aspect = 5 / 3, pad = 10) {
-  const pts = poses.flatMap((p) => [...extent(p.a), ...extent(p.b)]);
+  const pts = poses.flatMap((p) => [...extent(p.a), ...(p.b ? extent(p.b) : [])]);
   let x0 = Math.min(...pts.map((q) => q[0])) - pad;
   let x1 = Math.max(...pts.map((q) => q[0])) + pad;
   let y0 = Math.min(...pts.map((q) => q[1])) - pad;

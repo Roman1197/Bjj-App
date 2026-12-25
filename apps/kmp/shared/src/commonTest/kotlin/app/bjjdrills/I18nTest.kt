@@ -59,10 +59,14 @@ class I18nTest {
         }
     }
 
-    /** Built-in content: the demo's techniques, programs and classes, and every drill. */
+    /**
+     * Built-in content: the demo's techniques, programs and classes, and every position and
+     * technique drill. An exercise's animation shows no text of its own (the exercise's name and
+     * cues are the words beside it), so its titles and captions are notes for whoever edits it.
+     */
     private fun englishContent(): List<String> =
         DemoBackend().englishContent() +
-            DrillLibrary.all.flatMap { drill -> listOf(drill.title) + drill.steps.map { it.caption } }
+            DrillLibrary.all.filter { !it.isExercise }.flatMap { drill -> listOf(drill.title) + drill.steps.map { it.caption } }
 
     @Test
     fun everyPieceOfContentIsTranslated() {

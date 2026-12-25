@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `half-guard`
 - **Techniques:** `half-guard-knee-shield`, `recover-full-guard-from-half`, `half-guard-free-the-leg`
+- **Animation:** `half-guard-knee-shield-frames`
 - **Summary:** On your side, build the knee shield and frame, then shrimp to recover full guard.
 - **Cues:**
   1. Turn on your side, top knee up across an imaginary chest.
@@ -28,6 +29,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `half-guard`
 - **Techniques:** `half-guard-underhook-to-dogfight`, `dogfight-knee-tap`, `old-school-sweep`
+- **Animation:** `closed-guard-sit-up-reps`
 - **Summary:** From your side, swim an underhook and come up onto your knee: the dogfight in one move.
 - **Cues:**
   1. Lie on your side, top arm reaching as if for an underhook.
@@ -44,6 +46,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 3, rest 15s
 - **For:** `half-guard`
 - **Techniques:** `knee-cut-pass`, `float-pass`, `knee-shield-pass`
+- **Animation:** `knee-cut-shadow`
 - **Summary:** Slide a knee across the mat with the back leg long: the passing half of the half guard.
 - **Cues:**
   1. From a low stance, slide one knee diagonally across.
@@ -58,6 +61,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 15s
 - **For:** `half-guard`
 - **Techniques:** `hip-switch-pass`, `smash-pass`, `backstep-pass`
+- **Animation:** `hip-switches`
 - **Summary:** From top half guard position, switch your hips to face their legs and back again.
 - **Cues:**
   1. Start on your toes with your chest low.
@@ -74,6 +78,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `half-guard`
 - **Techniques:** `half-guard-underhook-to-dogfight`, `beating-the-crossface`, `half-guard-top-crossface-underhook`
+- **Animation:** `half-guard`
 - **Summary:** Bottom fights for the underhook; top fights for the crossface. Reset when someone wins.
 - **Cues:**
   1. Start in half guard with neither grip.
@@ -88,6 +93,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `half-guard`
 - **Techniques:** `deep-half-entry`, `waiter-sweep`, `deep-half-back-door`
+- **Animation:** `half-guard`
 - **Summary:** From half guard, dive under your partner's hips into deep half, then come out.
 - **Cues:**
   1. Partner stands their posture up in your half guard.
@@ -102,6 +108,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `half-guard`
 - **Techniques:** `kimura-from-half-guard`, `kimura-grip-sweep`, `kimura-grip-back-take`
+- **Animation:** `half-guard`
 - **Summary:** Hold the kimura grip and move between the sweep, the back take and the finish.
 - **Cues:**
   1. Get the kimura grip from bottom half guard.
@@ -118,6 +125,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 120s × 1, rest 30s
 - **For:** `half-guard`
 - **Techniques:** `half-guard-underhook-to-dogfight`, `knee-cut-pass`, `old-school-sweep`
+- **Animation:** `half-guard`
 - **Summary:** Start in half guard with the bottom player's underhook in. Sweep or back for bottom, pass for top.
 - **Cues:**
   1. Bottom starts with the underhook, top with a whizzer.

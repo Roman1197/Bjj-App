@@ -123,9 +123,14 @@ internal fun DrawScope.drawPose(pose: Pose, arrows: List<Arrow>, frame: Frame) {
 /**
  * The drill, animated: it moves from step to step on its own, with the step's caption under it.
  * Below, a still picture of every step; tapping one goes to it.
+ *
+ * [compact] is for an exercise, in the library or while a session runs: just the animation,
+ * going round for as long as it is on screen (a tap pauses it), with the step's caption only for
+ * a position or technique. An exercise animation has no captions to show: it is a picture of the
+ * movement, next to the exercise's name, and the library lists its cues in words.
  */
 @Composable
-fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
+fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier, compact: Boolean = false) {
     val steps = drill.steps
     var from by remember(drill.id) { mutableIntStateOf(0) }
     var current by remember(drill.id) { mutableIntStateOf(0) }
@@ -149,7 +154,7 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
             delay(HOLD_MS.toLong())
             if (current == steps.lastIndex) {
                 played++
-                if (played >= LOOPS) {
+                if (played >= LOOPS && !compact) {
                     playing = false
                     return@LaunchedEffect
                 }
@@ -174,13 +179,49 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
         Canvas(
             Modifier.fillMaxWidth().aspectRatio(drill.frame.width / drill.frame.height).clip(RoundedCornerShape(16.dp))
                 .border(1.dp, Palette.border, RoundedCornerShape(16.dp))
-                .semantics { contentDescription = "${drill.title.localized()}, ${S.stepOf(current + 1, steps.size)}: ${step.caption.localized()}" },
+                .then(
+                    if (compact && steps.size > 1) {
+                        Modifier.clickable {
+                            if (!playing) played = 0
+                            playing = !playing
+                        }
+                    } else {
+                        Modifier
+                    },
+                )
+                .semantics {
+                    contentDescription = if (drill.isExercise) {
+                        drill.title.localized()
+                    } else {
+                        "${drill.title.localized()}, ${S.stepOf(current + 1, steps.size)}: ${step.caption.localized()}"
+                    }
+                },
         ) {
             val t = progress.value
             val moving = if (from == current) step.pose else steps[from].pose.move(step.pose, t)
             val pose = breath?.let { moving.breathe(it) } ?: moving
             drawPose(pose, if (t >= 1f || from == current) step.arrows else emptyList(), drill.frame)
         }
+        if (compact) {
+            if (!drill.isExercise) Muted(step.caption.localized(), size = 14)
+        } else {
+            Controls(drill, current, playing, onStep = ::goTo, onPlay = {
+                if (!playing) played = 0
+                playing = !playing
+            }, onPick = {
+                playing = false
+                goTo(it)
+            })
+        }
+    }
+}
+
+/** The full player's caption, buttons and a still of every step. */
+@Composable
+private fun Controls(drill: Drill, current: Int, playing: Boolean, onStep: (Int) -> Unit, onPlay: () -> Unit, onPick: (Int) -> Unit) {
+    val steps = drill.steps
+    val step = steps[current]
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         if (steps.size > 1) {
             Text(S.stepOf(current + 1, steps.size), color = Palette.coral, fontWeight = FontWeight.Bold, fontSize = 13.sp)
         }
@@ -189,23 +230,17 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalAlignment = Alignment.CenterVertically) {
                 // The row mirrors in a right-to-left language; the arrows turn with it.
                 val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-                SecondaryButton(if (rtl) "▶" else "◀", { goTo((current - 1 + steps.size) % steps.size) }, Modifier.weight(1f))
-                PrimaryButton(if (playing) S.pause else S.play, {
-                    if (!playing) played = 0
-                    playing = !playing
-                }, Modifier.weight(1.4f))
-                SecondaryButton(if (rtl) "◀" else "▶", { goTo((current + 1) % steps.size) }, Modifier.weight(1f))
+                SecondaryButton(if (rtl) "▶" else "◀", { onStep((current - 1 + steps.size) % steps.size) }, Modifier.weight(1f))
+                PrimaryButton(if (playing) S.pause else S.play, onPlay, Modifier.weight(1.4f))
+                SecondaryButton(if (rtl) "◀" else "▶", { onStep((current + 1) % steps.size) }, Modifier.weight(1f))
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                 steps.forEachIndexed { i, s ->
-                    StepPicture(drill, s, i, selected = i == current) {
-                        playing = false
-                        goTo(i)
-                    }
+                    StepPicture(drill, s, i, selected = i == current) { onPick(i) }
                 }
             }
         }
-        Muted(S.youInBlue, size = 12)
+        if (steps.any { it.pose.b != null }) Muted(S.youInBlue, size = 12)
     }
 }
 

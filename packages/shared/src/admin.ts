@@ -254,8 +254,9 @@ const figure = z
   })
   .strict();
 
+/** A base pose. No `b` makes it solo: an exercise done alone, with no partner. */
 export const drillPoseSchema = z
-  .object({ front: z.enum(['a', 'b']).optional(), a: figure, b: figure })
+  .object({ front: z.enum(['a', 'b']).optional(), a: figure, b: figure.optional() })
   .strict();
 export type DrillPose = z.infer<typeof drillPoseSchema>;
 
@@ -277,7 +278,8 @@ export type DrillStep = z.infer<typeof drillStepSchema>;
 export const drillInputSchema = z.object({
   /** The technique's or position's slug: that is how the app finds a technique's drill. */
   slug,
-  kind: z.enum(['position', 'technique']),
+  /** An exercise's drill shows while that exercise runs in a session; it may be solo. */
+  kind: z.enum(['position', 'technique', 'exercise']),
   title: z.string().min(2).max(120).trim(),
   status: ContentStatus.default('PUBLISHED'),
   sortOrder: z.coerce.number().int().min(0).max(10_000).default(0),
@@ -299,7 +301,12 @@ export type DrillPoseInput = z.infer<typeof drillPoseInputSchema>;
 /** What GET /v1/drills serves the app: the same shape as apps/kmp/drills/drills.json. */
 export interface DrillLibraryResponse {
   poses: Record<string, DrillPose>;
-  drills: Array<{ id: string; kind: 'position' | 'technique'; title: string; steps: DrillStep[] }>;
+  drills: Array<{
+    id: string;
+    kind: 'position' | 'technique' | 'exercise';
+    title: string;
+    steps: DrillStep[];
+  }>;
 }
 
 // ───────────────────────────── Translations ──────────────────────────

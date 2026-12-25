@@ -67,6 +67,8 @@ class DemoSmokeTest {
     fun exploresTheDemoAsAthleteAndCoach() {
         tap("Explore with demo data")
 
+        // The whole curriculum is in the list, counted at the top.
+        waitFor("675 techniques")
         // Library → a technique, with its notes.
         waitFor("Armbar from Closed Guard")
         tap("Armbar from Closed Guard")

@@ -82,6 +82,7 @@ abstract class TrainingStrings {
     abstract val drillsForTechnique: String
     abstract val positionDrills: String
     abstract val startingPosition: String
+    abstract fun techniqueCount(n: Int): String
 }
 
 private object TrainingEn : TrainingStrings() {
@@ -174,6 +175,7 @@ private object TrainingEn : TrainingStrings() {
     override val drillsForTechnique = "Warm-ups and drills for this"
     override val positionDrills = "Warm-ups and drills for this position"
     override val startingPosition = "Starting position"
+    override fun techniqueCount(n: Int) = "$n ${pl(n, "technique", "techniques")}"
 }
 
 private object TrainingPt : TrainingStrings() {
@@ -266,6 +268,7 @@ private object TrainingPt : TrainingStrings() {
     override val drillsForTechnique = "Aquecimentos e drills para esta técnica"
     override val positionDrills = "Aquecimentos e drills desta posição"
     override val startingPosition = "Posição inicial"
+    override fun techniqueCount(n: Int) = if (n == 1) "1 técnica" else "$n técnicas"
 }
 
 private object TrainingEs : TrainingStrings() {
@@ -358,6 +361,7 @@ private object TrainingEs : TrainingStrings() {
     override val drillsForTechnique = "Calentamientos y drills para esta técnica"
     override val positionDrills = "Calentamientos y drills de esta posición"
     override val startingPosition = "Posición inicial"
+    override fun techniqueCount(n: Int) = if (n == 1) "1 técnica" else "$n técnicas"
 }
 
 private object TrainingRu : TrainingStrings() {
@@ -459,6 +463,7 @@ private object TrainingRu : TrainingStrings() {
     override val drillsForTechnique = "Разминки и дриллы для этой техники"
     override val positionDrills = "Разминки и дриллы для этой позиции"
     override val startingPosition = "Исходная позиция"
+    override fun techniqueCount(n: Int) = "$n ${pl(n, "техника", "техники", "техник")}"
 }
 
 private object TrainingHe : TrainingStrings() {
@@ -550,6 +555,7 @@ private object TrainingHe : TrainingStrings() {
     override val drillsForTechnique = "חימומים ותרגילים לטכניקה הזו"
     override val positionDrills = "חימומים ותרגילים לעמדה הזו"
     override val startingPosition = "עמדת פתיחה"
+    override fun techniqueCount(n: Int) = if (n == 1) "טכניקה אחת" else "$n טכניקות"
 }
 
 /** The current language's training text: `T.buildTitle`. */

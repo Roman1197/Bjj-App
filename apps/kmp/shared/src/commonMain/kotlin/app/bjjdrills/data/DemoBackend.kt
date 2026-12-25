@@ -571,7 +571,7 @@ class DemoBackend(
             .filter { positionSlug == null || it.positionId == positionSlug }
             .filter { q.isEmpty() || it.searchText.contains(q) }
             .map { it.toListItem() }
-        return Page(items, null)
+        return Page(items, null, total = items.size)
     }
 
     override suspend fun technique(slug: String): TechniqueDetail {

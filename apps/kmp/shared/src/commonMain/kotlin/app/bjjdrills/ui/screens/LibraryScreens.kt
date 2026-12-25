@@ -146,30 +146,32 @@ fun LibraryScreen() {
                     }
                 }
             }
-            item {
-                LoadContent(techniques) { page ->
-                    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                        val all = page.items + more
-                        if (all.isEmpty()) Muted(S.nothingMatches)
-                        all.forEach { technique ->
-                            TechniqueRow(technique) { app.navigator.push(Route.Technique(technique.slug)) }
-                        }
-                        val cursor = if (more.isEmpty()) page.nextCursor else moreCursor
-                        if (cursor != null) {
-                            SecondaryButton(S.showMore, onClick = {
-                                scope.launch {
-                                    runCatching { app.backend?.techniques(query, type, cursor) }
-                                        .onSuccess { next ->
-                                            if (next != null) {
-                                                more = more + next.items
-                                                moreCursor = next.nextCursor
-                                            }
-                                        }
-                                        .onFailure(app::showError)
+            // One lazy row per technique: hundreds of them in one item is slow to draw.
+            val page = techniques.value
+            if (page == null) {
+                item { LoadContent(techniques) {} }
+            } else {
+                val all = (page.items + more).distinctBy { it.slug }
+                val cursor = if (more.isEmpty()) page.nextCursor else moreCursor
+                val total = page.total ?: all.size.takeIf { cursor == null }
+                item { Muted(if (total != null) T.techniqueCount(total) else T.techniqueCount(all.size) + "+", size = 13) }
+                if (all.isEmpty()) item { Muted(S.nothingMatches) }
+                items(all, key = { it.slug }) { technique ->
+                    TechniqueRow(technique) { app.navigator.push(Route.Technique(technique.slug)) }
+                }
+                if (cursor != null) item {
+                    SecondaryButton(S.showMore, onClick = {
+                        scope.launch {
+                            runCatching { app.backend?.techniques(query, type, cursor) }
+                                .onSuccess { next ->
+                                    if (next != null) {
+                                        more = more + next.items
+                                        moreCursor = next.nextCursor
+                                    }
                                 }
-                            }, modifier = Modifier.fillMaxWidth())
+                                .onFailure(app::showError)
                         }
-                    }
+                    }, modifier = Modifier.fillMaxWidth())
                 }
             }
         } else if (mode == LibraryMode.POSITIONS) {

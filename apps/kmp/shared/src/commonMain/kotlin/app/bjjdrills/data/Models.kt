@@ -91,7 +91,8 @@ data class MeResponse(
 
 // ────────────────────────────── Catalog ─────────────────────────────
 
-@Serializable data class Page<T>(val items: List<T>, val nextCursor: String? = null)
+/** [total] is how many match in all, when the backend knows it (the demo does). */
+@Serializable data class Page<T>(val items: List<T>, val nextCursor: String? = null, val total: Int? = null)
 
 @Serializable data class Named(val slug: String, val name: String)
 

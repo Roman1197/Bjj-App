@@ -34,6 +34,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       file: ${{ steps.apk.outputs.file }}
+      allaccess: ${{ steps.allaccess.outputs.file }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -71,10 +72,23 @@ jobs:
           cp androidApp/build/outputs/apk/debug/androidApp-debug.apk "$name"
           echo "file=$name" >> "$GITHUB_OUTPUT"
 
+      # Same code, opening straight into the demo as admin with everything unlocked, for testing
+      # every technique on a phone. Its own app ID, so it installs next to the normal app.
+      - name: Build the all-access APK
+        id: allaccess
+        run: |
+          set -o pipefail
+          ./gradlew :androidApp:assembleDebug -PallAccess=true 2>&1 | tee -a build.log
+          name="bjj-drills-all-access-${GITHUB_RUN_NUMBER}.apk"
+          cp androidApp/build/outputs/apk/debug/androidApp-debug.apk "$name"
+          echo "file=$name" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@v4
         with:
           name: bjj-drills-apk
-          path: apps/kmp/${{ steps.apk.outputs.file }}
+          path: |
+            apps/kmp/${{ steps.apk.outputs.file }}
+            apps/kmp/${{ steps.allaccess.outputs.file }}
           if-no-files-found: error
           retention-days: 30
 
@@ -140,10 +154,13 @@ jobs:
           tag=android-preview
           notes="Latest Android preview APK, built from \`${GITHUB_REF_NAME}\` at ${GITHUB_SHA::7} (build ${GITHUB_RUN_NUMBER}), after its tests and an emulator run passed.
 
-          Install: open this page on the phone, download **bjj-drills.apk**, and allow installs from your browser when Android asks. A newer build installs over the old one."
+          Install: open this page on the phone, download **bjj-drills.apk**, and allow installs from your browser when Android asks. A newer build installs over the old one.
+
+          **bjj-drills-all-access.apk** is a test build: it opens straight into the demo as admin, with all 600 techniques, every program and every early-access item unlocked, and installs next to the normal app as *BJJ All Access*."
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --prerelease --title "Android preview" --notes "$notes" --target "$GITHUB_SHA"
           fi
           cp "${{ needs.apk.outputs.file }}" bjj-drills.apk
-          gh release upload "$tag" bjj-drills.apk --clobber
+          cp "${{ needs.apk.outputs.allaccess }}" bjj-drills-all-access.apk
+          gh release upload "$tag" bjj-drills.apk bjj-drills-all-access.apk --clobber
           gh release edit "$tag" --notes "$notes"

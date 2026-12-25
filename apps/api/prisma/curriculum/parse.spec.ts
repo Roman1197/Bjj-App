@@ -9,12 +9,22 @@ describe('readCurriculum on the real batches', () => {
   const records = readCurriculum(DOCS);
   const bySlug = new Map(records.map((r) => [r.slug, r]));
 
-  it('reads every batch: 500 records, 100 per belt, unique slugs', () => {
-    expect(records).toHaveLength(500);
-    expect(new Set(records.map((r) => r.slug)).size).toBe(500);
+  it('reads every batch: 675 records, 135 per belt, unique slugs', () => {
+    expect(records).toHaveLength(675);
+    expect(new Set(records.map((r) => r.slug)).size).toBe(675);
     for (const belt of ['white', 'blue', 'purple', 'brown', 'black']) {
-      expect(records.filter((r) => r.belt === belt)).toHaveLength(100);
+      expect(records.filter((r) => r.belt === belt)).toHaveLength(135);
     }
+  });
+
+  it('reads per-record types in the batch 06 files, which mix submissions with other moves', () => {
+    expect(bySlug.get('japanese-necktie')?.type).toBe('SUBMISSION');
+    expect(bySlug.get('lumberjack-sweep')).toMatchObject({ type: 'SWEEP', ruleset: 'GI' });
+    expect(bySlug.get('saddle-inside-heel-hook')).toMatchObject({
+      type: 'SUBMISSION',
+      ruleset: 'NOGI',
+      level: 'ADVANCED',
+    });
   });
 
   it('applies the batch-level type in the hand-written white belt batches', () => {

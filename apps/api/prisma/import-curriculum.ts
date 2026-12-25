@@ -1,5 +1,6 @@
 /**
- * Imports docs/curriculum into the Technique table. Idempotent: run it after any change to a
+ * Imports docs/curriculum into the Technique table, and docs/curriculum/drills into the
+ * TrainingDrill table. Idempotent: run it after any change to a
  * batch file.
  *
  *   pnpm --filter @bjj/api curriculum:import                  # write and publish every belt
@@ -17,6 +18,7 @@
 import 'dotenv/config';
 import { resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
+import { importExercises, readExercises } from './curriculum/drills';
 import { importCurriculum, type Plan } from './curriculum/import';
 import { BELTS, type CurriculumBelt, CurriculumError, readCurriculum } from './curriculum/parse';
 
@@ -91,11 +93,18 @@ async function main(): Promise<void> {
   const { dryRun, publish } = parseArgs(process.argv.slice(2));
   const dir = process.env.CURRICULUM_DIR ?? resolve(__dirname, '../../../docs/curriculum');
   const records = readCurriculum(dir);
+  const exercises = readExercises(resolve(dir, 'drills'));
 
   const prisma = new PrismaClient();
   try {
     const report = await importCurriculum(prisma, records, { dryRun, publish });
     summarize(report.plans, report.orphaned, dryRun, publish);
+
+    // Warm-ups, mobility and drills (docs/curriculum/drills). --draft keeps new ones hidden too.
+    const drills = await importExercises(prisma, exercises, { dryRun, draft: publish.size === 0 });
+    console.log(
+      `\nExercises: ${exercises.length} (${drills.created} new, ${drills.updated} updated)${dryRun ? ' (dry run: nothing written)' : ''}`,
+    );
   } finally {
     await prisma.$disconnect();
   }

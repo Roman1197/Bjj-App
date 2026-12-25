@@ -60,6 +60,22 @@ the free sample inside a paid program. `ProgramDetail` also carries `enrollment`
 | GET | `/training/sessions` | `?from=&to=&cursor=&limit=` |
 | GET | `/training/stats` | Totals, week streak, most-drilled |
 
+## Warm-ups, drills and the session builder
+
+See [TRAINING-ENGINE.md](TRAINING-ENGINE.md).
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/training-drills` | Public. `?category=&mode=&ruleset=&positionSlug=`; lock badges per caller |
+| GET | `/training-drills/:slug` | Public |
+| POST | `/plans/session/generate` | Public. `{ goal, positionSlug?, minutes, mode, ruleset, seed? }` → an unsaved plan |
+| POST | `/plans/cycle/generate` | **PRO**. Adds `{ weeks, sessionsPerWeek }` |
+| POST | `/plans` | **PRO**. Save a previewed plan as it is |
+| GET | `/plans` | Your saved plans, with sessions done |
+| GET | `/plans/:id` | One plan, lock badges recomputed for your current tier |
+| DELETE | `/plans/:id` | 204 |
+| POST | `/plans/sessions/:sessionId/complete` | Writes a training-log session; 409 if already done |
+
 ## Academies (coach tools)
 
 | Method | Path | Required academy role |

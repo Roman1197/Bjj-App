@@ -8,3 +8,4 @@ export * from './billing.js';
 export * from './coach.js';
 export * from './attendance.js';
 export * from './admin.js';
+export * from './plans.js';

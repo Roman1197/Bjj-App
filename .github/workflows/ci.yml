@@ -51,6 +51,13 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # The app carries the curriculum (apps/kmp/.../CurriculumData.kt); it must match the markdown.
+      - name: Check the app's copy of the curriculum is current
+        run: |
+          pnpm --filter @bjj/api curriculum:export
+          git diff --exit-code -- apps/kmp/shared/src/commonMain/kotlin/app/bjjdrills/data/CurriculumData.kt \
+            || { echo "::error::Run pnpm --filter @bjj/api curriculum:export and commit CurriculumData.kt"; exit 1; }
+
       - name: Validate migrations against a real database
         run: pnpm --filter @bjj/api exec prisma migrate deploy
 

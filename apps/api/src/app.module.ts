@@ -21,6 +21,7 @@ import { AssignmentsModule } from './assignments/assignments.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { ProgramsModule } from './programs/programs.module';
 import { ProgressModule } from './progress/progress.module';
+import { TrainingModule } from './training/training.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
@@ -47,6 +48,7 @@ import { UsersModule } from './users/users.module';
     CatalogModule,
     ProgramsModule,
     ProgressModule,
+    TrainingModule,
     AssignmentsModule,
     AttendanceModule,
     MediaModule,

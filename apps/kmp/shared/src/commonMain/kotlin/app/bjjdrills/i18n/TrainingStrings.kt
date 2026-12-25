@@ -81,6 +81,7 @@ abstract class TrainingStrings {
     abstract val warmUpHere: String
     abstract val drillsForTechnique: String
     abstract val positionDrills: String
+    abstract val startingPosition: String
 }
 
 private object TrainingEn : TrainingStrings() {
@@ -172,6 +173,7 @@ private object TrainingEn : TrainingStrings() {
     override val warmUpHere = "Build a session from here"
     override val drillsForTechnique = "Warm-ups and drills for this"
     override val positionDrills = "Warm-ups and drills for this position"
+    override val startingPosition = "Starting position"
 }
 
 private object TrainingPt : TrainingStrings() {
@@ -263,6 +265,7 @@ private object TrainingPt : TrainingStrings() {
     override val warmUpHere = "Montar treino a partir daqui"
     override val drillsForTechnique = "Aquecimentos e drills para esta técnica"
     override val positionDrills = "Aquecimentos e drills desta posição"
+    override val startingPosition = "Posição inicial"
 }
 
 private object TrainingEs : TrainingStrings() {
@@ -354,6 +357,7 @@ private object TrainingEs : TrainingStrings() {
     override val warmUpHere = "Armar sesión desde aquí"
     override val drillsForTechnique = "Calentamientos y drills para esta técnica"
     override val positionDrills = "Calentamientos y drills de esta posición"
+    override val startingPosition = "Posición inicial"
 }
 
 private object TrainingRu : TrainingStrings() {
@@ -454,6 +458,7 @@ private object TrainingRu : TrainingStrings() {
     override val warmUpHere = "Собрать тренировку отсюда"
     override val drillsForTechnique = "Разминки и дриллы для этой техники"
     override val positionDrills = "Разминки и дриллы для этой позиции"
+    override val startingPosition = "Исходная позиция"
 }
 
 private object TrainingHe : TrainingStrings() {
@@ -544,6 +549,7 @@ private object TrainingHe : TrainingStrings() {
     override val warmUpHere = "לבנות אימון מכאן"
     override val drillsForTechnique = "חימומים ותרגילים לטכניקה הזו"
     override val positionDrills = "חימומים ותרגילים לעמדה הזו"
+    override val startingPosition = "עמדת פתיחה"
 }
 
 /** The current language's training text: `T.buildTitle`. */

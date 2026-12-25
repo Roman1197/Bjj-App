@@ -16,7 +16,8 @@ interface Backend {
     suspend fun signOut()
     suspend fun deleteAccount()
 
-    suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?): Page<TechniqueListItem>
+    /** [positionSlug] narrows to one position's techniques (the API's `positionSlug` filter). */
+    suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?, positionSlug: String? = null): Page<TechniqueListItem>
     suspend fun technique(slug: String): TechniqueDetail
     suspend fun programs(): List<ProgramListItem>
     suspend fun program(slug: String): ProgramDetail

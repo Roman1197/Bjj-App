@@ -94,7 +94,10 @@ class DemoBackend(
         val id get() = "t-$slug"
         val name get() = nameEn.localized()
         val position get() = positionEn.localized()
-        val positionId get() = positionEn.lowercase().replace(' ', '-')
+        /** The seed's position slug: "De La Riva Guard" is `de-la-riva`, like the API's. */
+        val positionId get() = Curriculum.POSITION_NAMES.entries
+            .firstOrNull { it.value == positionEn || "${it.value} Guard" == positionEn }?.key
+            ?: positionEn.lowercase().replace(' ', '-')
         val summary get() = summaryEn.localized()
         val details get() = detailsEn.map { it.localized() }
         val mistakes get() = mistakesEn.map { it.localized() }
@@ -560,11 +563,12 @@ class DemoBackend(
 
     // ───────────────────────────── Catalog ────────────────────────────
 
-    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?): Page<TechniqueListItem> {
+    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?, positionSlug: String?): Page<TechniqueListItem> {
         pause()
         val q = query?.trim()?.lowercase().orEmpty()
         val items = techniques
             .filter { type == null || it.type == type }
+            .filter { positionSlug == null || it.positionId == positionSlug }
             .filter { q.isEmpty() || it.searchText.contains(q) }
             .map { it.toListItem() }
         return Page(items, null)

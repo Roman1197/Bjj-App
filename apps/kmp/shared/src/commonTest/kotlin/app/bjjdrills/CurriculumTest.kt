@@ -51,6 +51,20 @@ class CurriculumTest {
     }
 
     @Test
+    fun everyPositionListsItsTechniquesBySlug() = runTest {
+        val demo = DemoBackend(asAdmin = true)
+        for (slug in Curriculum.POSITION_NAMES.keys) {
+            val items = demo.techniques(null, null, null, positionSlug = slug).items
+            assertTrue(items.isNotEmpty(), "$slug has no techniques")
+            assertTrue(items.all { it.position?.slug == slug }, "$slug lists another position's technique")
+        }
+        // Hand-written as "De La Riva Guard"; filed under the seed's slug like the curriculum.
+        val dlr = demo.techniques(null, null, null, positionSlug = "de-la-riva").items
+        assertTrue(dlr.any { it.slug == "berimbolo" })
+        assertTrue(dlr.size >= 30, "de-la-riva has ${dlr.size}")
+    }
+
+    @Test
     fun searchFindsTheNewSubmissions() = runTest {
         val demo = DemoBackend(asAdmin = true)
         assertTrue(demo.techniques("tarikoplata", null, null).items.isNotEmpty())

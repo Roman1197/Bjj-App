@@ -52,7 +52,7 @@ internal object Curriculum {
         ApiJson.decodeFromString<List<TrainingDrillItem>>(CurriculumData.exercisesJson)
     }
 
-    /** Parsed once, on first use: 600 records, a few hundred kilobytes. */
+    /** Parsed once, on first use: 675 records, a few hundred kilobytes. */
     val techniques: List<CurriculumTechnique> by lazy {
         ApiJson.decodeFromString<List<CurriculumTechnique>>(CurriculumData.json)
     }

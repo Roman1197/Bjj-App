@@ -75,7 +75,7 @@ sealed interface Route {
             is SessionRunner -> T.routeRunner
             Plans -> T.routePlans
             is SavedPlan -> T.routePlans
-            Warmups -> T.routeWarmups
+            is Warmups -> T.routeWarmups
         }
 
     data class Technique(val slug: String) : Route
@@ -100,7 +100,8 @@ sealed interface Route {
     data class SessionRunner(val plan: Plan, val sessionIndex: Int = 0) : Route
     data object Plans : Route
     data class SavedPlan(val id: String) : Route
-    data object Warmups : Route
+    /** The exercise library; from a position, only the exercises for that position. */
+    data class Warmups(val positionSlug: String? = null) : Route
 }
 
 class Navigator {
@@ -231,10 +232,16 @@ class AppState(
         null
     }
 
-    fun restore() {
+    /**
+     * Picks up where the app left off. [allAccess] is the all-access test build: with nothing
+     * saved yet it opens straight into the demo as admin, where every technique, program and
+     * early-access item is unlocked. Signing out still leads to the normal sign-in screen.
+     */
+    fun restore(allAccess: Boolean = false) {
         scope.launch {
             try {
                 when (store.get(MODE_KEY)) {
+                    null -> if (allAccess) startDemo(asAdmin = true)
                     MODE_DEMO -> startDemo()
                     MODE_DEMO_ADMIN -> startDemo(asAdmin = true)
                     MODE_SERVER -> {

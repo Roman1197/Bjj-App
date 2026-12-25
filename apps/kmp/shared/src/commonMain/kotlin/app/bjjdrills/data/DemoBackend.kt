@@ -88,11 +88,16 @@ class DemoBackend(
         val related: List<String> = emptyList(),
         /** For early-access items: when everyone at [tier] can open it; ELITE gets it now. */
         val opensInDays: Int? = null,
+        /** Position and numbered steps, as the API's `body`; from the curriculum. */
+        val body: String? = null,
     ) {
         val id get() = "t-$slug"
         val name get() = nameEn.localized()
         val position get() = positionEn.localized()
-        val positionId get() = positionEn.lowercase().replace(' ', '-')
+        /** The seed's position slug: "De La Riva Guard" is `de-la-riva`, like the API's. */
+        val positionId get() = Curriculum.POSITION_NAMES.entries
+            .firstOrNull { it.value == positionEn || "${it.value} Guard" == positionEn }?.key
+            ?: positionEn.lowercase().replace(' ', '-')
         val summary get() = summaryEn.localized()
         val details get() = detailsEn.map { it.localized() }
         val mistakes get() = mistakesEn.map { it.localized() }
@@ -101,7 +106,7 @@ class DemoBackend(
         val searchText get() = listOf(nameEn, positionEn, name, position).joinToString(" ").lowercase()
     }
 
-    private val techniques = listOf(
+    private val handWritten = listOf(
         Tech(
             "armbar-from-closed-guard", "Armbar from Closed Guard", TechniqueType.SUBMISSION, Level.FUNDAMENTAL, Ruleset.BOTH,
             "Closed Guard", AccessTier.FREE,
@@ -227,6 +232,40 @@ class DemoBackend(
         ),
     )
 
+    /**
+     * The hand-written techniques above, with their steps from the curriculum, followed by every
+     * other curriculum technique (docs/curriculum, exported into CurriculumData.kt). Curriculum
+     * techniques sit behind tiers by belt, so the demo shows locks: white belt free, blue and
+     * purple Pro, brown and black Elite. As admin (and in the all-access build) all of it opens.
+     */
+    private val techniques: List<Tech> = run {
+        val curriculum = Curriculum.techniques
+        val bySlug = curriculum.associateBy { it.slug }
+        val known = handWritten.map { it.slug }.toSet()
+        handWritten.map { t ->
+            val c = bySlug[t.slug] ?: return@map t
+            Tech(t.slug, t.nameEn, t.type, t.level, t.ruleset, t.positionEn, t.tier, t.summaryEn, t.detailsEn, t.mistakesEn, t.related, t.opensInDays, c.body)
+        } + curriculum.filter { it.slug !in known }.map { c ->
+            Tech(
+                slug = c.slug,
+                nameEn = c.name,
+                type = c.type,
+                level = c.level,
+                ruleset = c.ruleset,
+                positionEn = c.position?.let { Curriculum.POSITION_NAMES[it] } ?: "General",
+                tier = when (c.belt) {
+                    Belt.WHITE -> AccessTier.FREE
+                    Belt.BLUE, Belt.PURPLE -> AccessTier.PRO
+                    else -> AccessTier.ELITE
+                },
+                summaryEn = "",
+                detailsEn = listOf(c.goldenRule),
+                mistakesEn = emptyList(),
+                body = c.body,
+            )
+        }
+    }
+
     private fun tech(slug: String) = techniques.firstOrNull { it.slug == slug }
         ?: throw ApiException(404, "That technique could not be found.")
 
@@ -345,8 +384,12 @@ class DemoBackend(
     )
 
     /** Every piece of English the demo shows as content, for the test that each is translated. */
+    /**
+     * The demo's own hand-written text, which ships translated (i18n/Content.kt). The curriculum
+     * techniques are English here and translated on the server, through the admin site.
+     */
     internal fun englishContent(): List<String> =
-        techniques.flatMap { listOf(it.nameEn, it.positionEn, it.summaryEn) + it.detailsEn + it.mistakesEn } +
+        handWritten.flatMap { listOf(it.nameEn, it.positionEn, it.summaryEn) + it.detailsEn + it.mistakesEn } +
             programs.flatMap { p ->
                 listOf(p.titleEn, p.subtitleEn, p.descriptionEn) +
                     p.modules.flatMap { m -> listOf(m.titleEn, m.summaryEn) + m.lessons.flatMap { listOf(it.titleEn, it.notesEn) } }
@@ -520,11 +563,12 @@ class DemoBackend(
 
     // ───────────────────────────── Catalog ────────────────────────────
 
-    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?): Page<TechniqueListItem> {
+    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?, positionSlug: String?): Page<TechniqueListItem> {
         pause()
         val q = query?.trim()?.lowercase().orEmpty()
         val items = techniques
             .filter { type == null || it.type == type }
+            .filter { positionSlug == null || it.positionId == positionSlug }
             .filter { q.isEmpty() || it.searchText.contains(q) }
             .map { it.toListItem() }
         return Page(items, null)
@@ -536,7 +580,7 @@ class DemoBackend(
         return TechniqueDetail(
             id = t.id, slug = t.slug, name = t.name, type = t.type, level = t.level, ruleset = t.ruleset,
             position = Named(t.positionId, t.position), accessTier = t.tier, isPlayable = t.playable(),
-            unlocksAt = t.unlocksAt(), summary = t.summary, keyDetails = t.details, commonMistakes = t.mistakes,
+            unlocksAt = t.unlocksAt(), summary = t.summary.ifBlank { null }, body = t.body, keyDetails = t.details, commonMistakes = t.mistakes,
             related = t.related.mapNotNull { slug -> techniques.firstOrNull { it.slug == slug } }.map {
                 TechniqueDetail.Related(
                     "SETUP_FOR",
@@ -656,92 +700,30 @@ class DemoBackend(
 
     // ──────────────────────── Training engine ────────────────────────
 
-    /** A slice of docs/curriculum/drills, enough for every kind of session. */
-    private fun exercise(
-        slug: String, name: String, category: DrillCategory, work: Int, rounds: Int, rest: Int = 0,
-        perSide: Boolean = false, mode: DrillMode = DrillMode.SOLO, families: List<String> = emptyList(),
-        positions: List<String> = emptyList(), tier: AccessTier = AccessTier.FREE, animation: String? = null,
-        summary: String, cues: List<String>,
-    ) = TrainingDrillItem(
-        id = "x-$slug", slug = slug, name = name, category = category, mode = mode, summary = summary, cues = cues,
-        workSeconds = work, restSeconds = rest, rounds = rounds, perSide = perSide,
-        totalSeconds = drillSeconds(work, rest, rounds, perSide), animationSlug = animation,
-        positions = positions, families = families, accessTier = tier,
-    )
-
-    private val exercises = listOf(
-        exercise("joint-rotations", "Joint Rotations", DrillCategory.WARMUP, 90, 1,
-            summary = "Neck, shoulders, wrists, hips, knees and ankles, each through its full range.",
-            cues = listOf("Slow circles, ten each way, top to bottom.", "No bouncing. Move only as far as is comfortable.")),
-        exercise("forward-shoulder-rolls", "Forward Shoulder Rolls", DrillCategory.WARMUP, 30, 2, 15, perSide = true,
-            summary = "Diagonal rolls over the shoulder, never over the neck.",
-            cues = listOf("Lead hand down and turned in, look under your far armpit.", "Roll across the back diagonally, shoulder to opposite hip.")),
-        exercise("shrimp-up-the-mat", "Shrimping Up the Mat", DrillCategory.WARMUP, 40, 2, 20, families = listOf("guard"), positions = listOf("side-control", "mount"),
-            summary = "Hip escapes along the mat: the movement behind every guard recovery.",
-            cues = listOf("Turn onto your side, bottom foot planted.", "Push off the foot and drive your hips back.")),
-        exercise("bridge-and-roll", "Bridge and Roll", DrillCategory.WARMUP, 40, 2, 20, positions = listOf("mount", "side-control"),
-            summary = "Explosive bridges over one shoulder, the engine of the upa.",
-            cues = listOf("Heels close to your hips.", "Drive the hips up and over one shoulder.")),
-        exercise("sprawl-reps", "Sprawl Reps", DrillCategory.WARMUP, 30, 3, 20, families = listOf("standing"),
-            summary = "Hips to the mat, legs back: the first defense to every leg attack.",
-            cues = listOf("Shoot your legs back and drop your hips.", "Chest heavy, head up.")),
-        exercise("hip-90-90-switches", "90/90 Hip Switches", DrillCategory.MOBILITY, 45, 2, 10, families = listOf("guard"),
-            summary = "Internal and external hip rotation, the range every guard player needs.",
-            cues = listOf("Both knees bent at 90 degrees.", "Rotate both knees to the other side without your hands.")),
-        exercise("worlds-greatest-stretch", "World's Greatest Stretch", DrillCategory.MOBILITY, 30, 2, perSide = true,
-            summary = "Lunge, elbow to instep, then rotate and reach to the ceiling.",
-            cues = listOf("Long lunge, back knee off the mat.", "Open the chest and reach up, eyes on the hand.")),
-        exercise("cossack-squats", "Cossack Squats", DrillCategory.MOBILITY, 30, 2, 15, perSide = true, tier = AccessTier.PRO,
-            summary = "Deep side-to-side squats for leg-drag passing and wrestling stance.",
-            cues = listOf("Wide stance, toes slightly out.", "Shift across low, without standing up between sides.")),
-        exercise("childs-pose-breathing", "Child's Pose Breathing", DrillCategory.COOLDOWN, 60, 1,
-            summary = "Bring the heart rate down with long exhales.",
-            cues = listOf("Breathe in for four, out for six.", "Let the shoulders drop.")),
-        exercise("butterfly-stretch", "Butterfly Stretch", DrillCategory.COOLDOWN, 60, 1,
-            summary = "Soles together, knees down, chest forward.",
-            cues = listOf("Feet together, heels close.", "Hinge forward from the hips with a long back.")),
-        exercise("granby-rolls", "Granby Rolls", DrillCategory.SOLO_MOVEMENT, 30, 3, 20, families = listOf("guard"),
-            summary = "Shoulder-to-shoulder rolls that recover guard and escape the turtle.",
-            cues = listOf("Turn your head and put one shoulder to the mat.", "Roll across the upper back to the other shoulder.")),
-        exercise("bridge-shrimp-combo", "Bridge and Shrimp Combination", DrillCategory.SOLO_MOVEMENT, 40, 3, 20, positions = listOf("mount", "side-control"),
-            summary = "Bridge to make space, shrimp to take it: the escape rhythm.",
-            cues = listOf("Bridge into an imaginary opponent.", "As you land, shrimp the hips away and frame.")),
-        exercise("shadow-takedown-entries", "Shadow Takedown Entries", DrillCategory.SOLO_MOVEMENT, 30, 3, 30, families = listOf("standing"),
-            summary = "Stance, motion, level change, shot, sprawl, back to stance.",
-            cues = listOf("Move in your stance for a few steps.", "Level change and shoot, then sprawl.")),
-        exercise("guard-retention-reps", "Guard Retention Reps", DrillCategory.PARTNER_DRILL, 60, 2, 20, mode = DrillMode.PARTNER, families = listOf("guard"),
-            summary = "Partner walks around your guard at half speed; you keep your knees in front.",
-            cues = listOf("Passer moves to the side at walking pace.", "Swap roles each round.")),
-        exercise("closed-guard-rounds", "Closed Guard Rounds", DrillCategory.SITUATIONAL, 180, 1, 60, mode = DrillMode.PARTNER, positions = listOf("closed-guard"), animation = "closed-guard",
-            summary = "Start in closed guard. Bottom wins with a sweep or submission, top by opening the guard.",
-            cues = listOf("Reset when someone wins.", "Swap roles every round.")),
-        exercise("mount-escape-rounds", "Mount Escape Rounds", DrillCategory.SITUATIONAL, 120, 1, 30, mode = DrillMode.PARTNER, positions = listOf("mount"), animation = "mount",
-            summary = "Start mounted. Bottom wins by recovering guard or reversing, top by submitting.",
-            cues = listOf("Reset on any escape.", "Swap roles every round.")),
-        exercise("back-control-rounds", "Back Control Rounds", DrillCategory.SITUATIONAL, 120, 1, 30, mode = DrillMode.PARTNER, positions = listOf("back-control"), tier = AccessTier.PRO, animation = "back-control",
-            summary = "Seatbelt and hooks in. Bottom escapes to guard or top; top finishes.",
-            cues = listOf("Bottom: hands fight first, then hips.", "Swap roles every round.")),
-    )
+    /** Every exercise in docs/curriculum/drills, exported into CurriculumData.kt. */
+    private val exercises: List<TrainingDrillItem> = Curriculum.exercises
 
     private fun TrainingDrillItem.forMe() = copy(
         name = name.localized(), summary = summary?.localized(), cues = cues.map { it.localized() },
         isPlayable = userTier.atLeast(accessTier),
     )
 
-    override suspend fun trainingDrills(category: DrillCategory?, positionSlug: String?): List<TrainingDrillItem> {
+    override suspend fun trainingDrills(category: DrillCategory?, positionSlug: String?, techniqueSlug: String?): List<TrainingDrillItem> {
         pause()
         val family = demoPositions().firstOrNull { it.slug == positionSlug }?.family
         return exercises
             .filter { category == null || it.category == category }
+            .filter { techniqueSlug == null || techniqueSlug in it.techniques }
             .filter { positionSlug == null || (it.positions.isEmpty() && it.families.isEmpty()) || positionSlug in it.positions || family in it.families }
             .map { it.forMe() }
     }
 
     private fun familyOf(position: String): String = when (position) {
-        "Closed Guard", "Half Guard", "Open Guard", "De La Riva Guard", "Butterfly Guard" -> "guard"
+        "Closed Guard", "Half Guard", "Open Guard", "De La Riva", "De La Riva Guard", "Butterfly Guard" -> "guard"
         "Mount", "Side Control", "Knee on Belly", "North-South" -> "top"
         "Back Control", "Turtle" -> "back"
         "Standing" -> "standing"
+        "General" -> "general"
         else -> "guard"
     }
 

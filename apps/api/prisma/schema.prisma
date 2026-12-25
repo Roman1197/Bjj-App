@@ -300,6 +300,7 @@ model Technique {
   assignments  Assignment[]
   sessionEntries TrainingSessionEntry[]
   planBlocks   PlanBlock[]
+  drillLinks   DrillLink[]
 
   @@index([type, positionId, publishedAt])
   @@index([status, accessTier, publishedAt])
@@ -959,8 +960,9 @@ model TrainingDrill {
   @@index([status, category, accessTier])
 }
 
-/// What an exercise prepares for: one position, or a whole position family
-/// ("guard" | "top" | "back" | "standing"). An exercise with no links suits any session.
+/// What an exercise prepares for: one position, a whole position family
+/// ("guard" | "top" | "back" | "standing"), or one technique. An exercise with no links
+/// suits any session.
 model DrillLink {
   id         String        @id @default(uuid(7))
   drillId    String
@@ -968,10 +970,14 @@ model DrillLink {
   positionId String?
   position   Position?     @relation(fields: [positionId], references: [id], onDelete: Cascade)
   family     String?
+  /// a technique it prepares for: the technique screen lists its warm-ups and drills
+  techniqueId String?
+  technique   Technique?   @relation(fields: [techniqueId], references: [id], onDelete: Cascade)
 
   @@index([drillId])
   @@index([positionId])
   @@index([family])
+  @@index([techniqueId])
 }
 
 /// A saved session or multi-week cycle. Generated previews are never stored; saving is Pro.

@@ -39,7 +39,13 @@ export const drillSelect = {
   publishedAt: true,
   earlyAccessFrom: true,
   earlyAccessTier: true,
-  links: { select: { family: true, position: { select: { slug: true } } } },
+  links: {
+    select: {
+      family: true,
+      position: { select: { slug: true } },
+      technique: { select: { slug: true } },
+    },
+  },
 } satisfies Prisma.TrainingDrillSelect;
 
 type DrillRow = Prisma.TrainingDrillGetPayload<{ select: typeof drillSelect }>;
@@ -48,6 +54,7 @@ function linkLists(row: DrillRow) {
   return {
     positions: row.links.flatMap((l) => (l.position ? [l.position.slug] : [])),
     families: row.links.flatMap((l) => (l.family ? [l.family] : [])),
+    techniques: row.links.flatMap((l) => (l.technique ? [l.technique.slug] : [])),
   };
 }
 
@@ -105,6 +112,9 @@ export class TrainingDrillsService {
         ],
       });
     }
+    if (query.techniqueSlug) {
+      conditions.push({ links: { some: { technique: { slug: query.techniqueSlug } } } });
+    }
     const rows = await this.prisma.trainingDrill.findMany({
       where: { AND: conditions },
       select: drillSelect,
@@ -149,6 +159,7 @@ export class TrainingDrillsService {
         animationSlug: item.animationSlug,
         positions: item.positions,
         families: item.families,
+        techniques: item.techniques,
         accessTier: item.accessTier,
         isPlayable: item.isPlayable,
       };

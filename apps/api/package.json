@@ -14,6 +14,7 @@
     "prisma:deploy": "prisma migrate deploy",
     "seed": "ts-node prisma/seed.ts",
     "curriculum:import": "ts-node prisma/import-curriculum.ts",
+    "curriculum:export": "ts-node prisma/export-curriculum.ts",
     "admin:grant": "ts-node prisma/grant-admin.ts"
   },
   "dependencies": {

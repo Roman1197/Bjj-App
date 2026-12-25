@@ -72,7 +72,7 @@ class ServerContentTest {
     @Test
     fun aLibraryThatDoesNotParseKeepsTheBuiltInDrills() {
         DrillLibrary.use("""{"drills":[{"id":"x"}]}""")
-        assertEquals(15, DrillLibrary.all.size)
+        assertEquals(38, DrillLibrary.all.size)
     }
 
     @Test

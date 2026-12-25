@@ -77,12 +77,13 @@ class DemoSmokeTest {
         back()
 
         // Positions: the picture of each one and what starts there.
+        // All 12 are listed, so this uses the first; the rest are below the fold.
         tap("Positions")
-        tap("Mount")
-        waitFor("Ride the bridge")
-        waitFor("Americana from Mount")
+        tap("Closed Guard")
+        waitFor("legs locked around their waist")
+        waitFor("Triangle Choke from Closed Guard")
         back()
-        waitFor("The strongest position in the sport") // still on Positions after coming back
+        waitFor("Break their posture before you attack") // still on Positions after coming back
         tap("Techniques")
 
         // A locked technique offers the upgrade instead of the video.

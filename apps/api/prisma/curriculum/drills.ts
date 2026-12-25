@@ -47,6 +47,8 @@ export interface ExerciseRecord {
   perSide: boolean;
   positions: string[];
   families: string[];
+  /** technique slugs this exercise prepares for (docs/curriculum) */
+  techniques: string[];
   animationSlug: string | null;
   summary: string;
   cues: string[];
@@ -129,6 +131,15 @@ export function parseExercises(file: string, markdown: string, startOrder = 0): 
       problems.push(`${where}: situational sparring needs a partner (Mode \`PARTNER\`)`);
     }
 
+    // Optional: the techniques it prepares for, as `technique-slug`s.
+    const techniqueField = fields.get('techniques');
+    const techniques = techniqueField
+      ? [...techniqueField.matchAll(SLUG_LIST)].map((m) => m[1]!)
+      : [];
+    if (techniqueField && techniques.length === 0) {
+      problems.push(`${where}: Techniques must be a list of \`technique-slug\`s`);
+    }
+
     const animation = fields.get('animation');
     const animationSlug = animation ? (/`([a-z0-9-]+)`/.exec(animation)?.[1] ?? null) : null;
     if (animation && !animationSlug) problems.push(`${where}: Animation must be a \`drill-slug\``);
@@ -154,6 +165,7 @@ export function parseExercises(file: string, markdown: string, startOrder = 0): 
       restSeconds: Number(timing[4] ?? 0),
       positions: slugs.filter((s) => !(FAMILIES as readonly string[]).includes(s)),
       families: slugs.filter((s) => (FAMILIES as readonly string[]).includes(s)),
+      techniques,
       animationSlug,
       summary,
       cues,
@@ -221,6 +233,22 @@ export async function importExercises(
   ];
   if (missing.length > 0) {
     throw new Error(`Exercises link to positions not in the database: ${missing.join(', ')}`);
+  }
+  const techniqueSlugs = [...new Set(records.flatMap((r) => r.techniques))];
+  const techniques = new Map(
+    (
+      await prisma.technique.findMany({
+        where: { slug: { in: techniqueSlugs } },
+        select: { id: true, slug: true },
+      })
+    ).map((t) => [t.slug, t.id]),
+  );
+  const missingTechniques = techniqueSlugs.filter((s) => !techniques.has(s));
+  // A dry run against an empty database has no techniques yet; the real run checks.
+  if (missingTechniques.length > 0 && !options.dryRun) {
+    throw new Error(
+      `Exercises link to techniques not in the database (import the curriculum first): ${missingTechniques.join(', ')}`,
+    );
   }
   const existing = new Set(
     (

@@ -1,5 +1,6 @@
 package app.bjjdrills
 
+import app.bjjdrills.data.Curriculum
 import app.bjjdrills.drills.Bones
 import app.bjjdrills.drills.DrillLibrary
 import app.bjjdrills.drills.Figure
@@ -26,10 +27,25 @@ class DrillTest {
     @Test
     fun everyDrillLoads() {
         val all = DrillLibrary.all
-        assertEquals(15, all.size)
-        assertEquals(5, DrillLibrary.positions.size)
+        assertEquals(38, all.size)
+        assertEquals(12, DrillLibrary.positions.size)
         assertTrue(all.all { it.steps.isNotEmpty() && it.steps.all { s -> s.caption.isNotBlank() } })
         assertNotNull(DrillLibrary.forSlug("armbar-from-closed-guard"))
+    }
+
+    /** The Positions tab shows every curriculum position, and each one now has a picture. */
+    @Test
+    fun everyCurriculumPositionHasAnAnimation() {
+        for (slug in Curriculum.POSITION_NAMES.keys) assertNotNull(DrillLibrary.forSlug(slug), slug)
+    }
+
+    /** A technique animation is found by the technique's slug, so it must be a real one. */
+    @Test
+    fun everyTechniqueAnimationIsACurriculumTechnique() {
+        val slugs = Curriculum.techniques.map { it.slug }.toSet()
+        for (drill in DrillLibrary.all.filter { !it.isPosition }) {
+            assertTrue(drill.id in slugs, "${drill.id} is not a curriculum slug")
+        }
     }
 
     /** The app draws exactly what the preview tool showed when the poses were checked. */

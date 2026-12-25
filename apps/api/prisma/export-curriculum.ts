@@ -1,5 +1,5 @@
 /**
- * Writes docs/curriculum into the mobile app, so its demo mode (and the all-access test build)
+ * Writes docs/curriculum (techniques and exercises) into the mobile app, so its demo mode (and the all-access test build)
  * holds every technique with no server:
  *
  *   pnpm --filter @bjj/api curriculum:export
@@ -10,6 +10,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { readExercises } from './curriculum/drills';
 import { readCurriculum } from './curriculum/parse';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -20,7 +21,7 @@ const OUT = resolve(
 /** Characters per string constant: well under 64 KB even if every character took 3 bytes. */
 const PIECE = 16_000;
 
-export function renderKotlin(): { source: string; count: number } {
+export function renderKotlin(): { source: string; count: number; exercises: number } {
   const records = readCurriculum(resolve(ROOT, 'docs/curriculum')).map((r) => ({
     slug: r.slug,
     name: r.name,
@@ -32,9 +33,36 @@ export function renderKotlin(): { source: string; count: number } {
     steps: r.steps,
     goldenRule: r.goldenRule,
   }));
-  const json = JSON.stringify(records);
-  const pieces: string[] = [];
-  for (let i = 0; i < json.length; i += PIECE) pieces.push(json.slice(i, i + PIECE));
+  // Exercises in the API's TrainingDrillItem shape, so the app decodes them as it does the API.
+  const exercises = readExercises(resolve(ROOT, 'docs/curriculum/drills')).map((e) => ({
+    id: `x-${e.slug}`,
+    slug: e.slug,
+    name: e.name,
+    category: e.category,
+    mode: e.mode,
+    ruleset: e.ruleset,
+    minBelt: e.minBelt,
+    intensity: e.intensity,
+    summary: e.summary,
+    cues: e.cues,
+    workSeconds: e.workSeconds,
+    restSeconds: e.restSeconds,
+    rounds: e.rounds,
+    perSide: e.perSide,
+    totalSeconds: e.rounds * (e.workSeconds * (e.perSide ? 2 : 1) + e.restSeconds),
+    animationSlug: e.animationSlug,
+    positions: e.positions,
+    families: e.families,
+    techniques: e.techniques,
+    accessTier: e.accessTier,
+  }));
+  const split = (json: string) => {
+    const pieces: string[] = [];
+    for (let i = 0; i < json.length; i += PIECE) pieces.push(json.slice(i, i + PIECE));
+    return pieces;
+  };
+  const pieces = split(JSON.stringify(records));
+  const exercisePieces = split(JSON.stringify(exercises));
   const literal = (s: string) =>
     '"' + s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\$/g, '\\$') + '"';
 
@@ -42,22 +70,33 @@ export function renderKotlin(): { source: string; count: number } {
 // change the markdown and run the export again. CI fails when this file is out of date.
 package app.bjjdrills.data
 
-/** Every curriculum technique as JSON (${records.length} records), for the demo backend. */
+/**
+ * Every curriculum technique (${records.length}) and every exercise (${exercises.length}) as JSON,
+ * for the demo backend.
+ */
 internal object CurriculumData {
     const val COUNT = ${records.length}
+    const val EXERCISE_COUNT = ${exercises.length}
 
     val json: String get() = PIECES.joinToString("")
+    val exercisesJson: String get() = EXERCISE_PIECES.joinToString("")
 
     private val PIECES = arrayOf(
 ${pieces.map((p) => `        ${literal(p)},`).join('\n')}
     )
+
+    private val EXERCISE_PIECES = arrayOf(
+${exercisePieces.map((p) => `        ${literal(p)},`).join('\n')}
+    )
 }
 `;
-  return { source, count: records.length };
+  return { source, count: records.length, exercises: exercises.length };
 }
 
 if (require.main === module) {
-  const { source, count } = renderKotlin();
+  const { source, count, exercises } = renderKotlin();
   writeFileSync(OUT, source);
-  console.log(`Wrote ${count} techniques to ${OUT.slice(ROOT.length + 1)}`);
+  console.log(
+    `Wrote ${count} techniques and ${exercises} exercises to ${OUT.slice(ROOT.length + 1)}`,
+  );
 }

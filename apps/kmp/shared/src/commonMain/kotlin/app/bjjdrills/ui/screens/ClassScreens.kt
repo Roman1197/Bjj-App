@@ -114,7 +114,7 @@ fun ClassesScreen(academyId: String) {
                     if (existing != null) {
                         app.navigator.push(Route.Register(academyId, existing))
                     } else {
-                        openRegister { app.backend!!.openSlot(academyId, occurrence.slot.id) }
+                        openRegister { app.backend?.openSlot(academyId, occurrence.slot.id) ?: throw IllegalStateException(S.somethingWrong) }
                     }
                 }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.md)) {
@@ -135,7 +135,7 @@ fun ClassesScreen(academyId: String) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                 listOf(Ruleset.GI to S.gi, Ruleset.NOGI to S.noGi, Ruleset.BOTH to S.openMat).forEach { (ruleset, label) ->
                     PrimaryButton(label, {
-                        openRegister { app.backend!!.createClass(academyId, CreateClassInput(ruleset)) }
+                        openRegister { app.backend?.createClass(academyId, CreateClassInput(ruleset)) ?: throw IllegalStateException(S.somethingWrong) }
                     }, Modifier.weight(1f), enabled = !busy)
                 }
             }

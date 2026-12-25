@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { CurriculumError } from './parse';
 import { parseExercises, readExercises } from './drills';
+import { readCurriculum } from './parse';
 
 const record = (body: string) => `### shrimp-up-the-mat\n\n${body}\n`;
 const good = [
@@ -33,6 +34,7 @@ describe('parseExercises', () => {
       restSeconds: 20,
       positions: ['side-control'],
       families: ['guard'],
+      techniques: [],
       animationSlug: null,
       cues: ['Turn onto your side.', 'Drive the hips back.'],
     });
@@ -67,6 +69,15 @@ describe('parseExercises', () => {
     }
   });
 
+  it('reads the techniques an exercise is written for', () => {
+    const body = good.replace(
+      '- **Summary:**',
+      '- **Techniques:** `armbar-from-closed-guard`, `triangle-choke-from-closed-guard`\n- **Summary:**',
+    );
+    const [r] = parseExercises('x.md', record(body));
+    expect(r!.techniques).toEqual(['armbar-from-closed-guard', 'triangle-choke-from-closed-guard']);
+  });
+
   it('refuses solo situational sparring', () => {
     const body = good.replace('`WARMUP`', '`SITUATIONAL`');
     expect(() => parseExercises('x.md', record(body))).toThrow(/needs a partner/);
@@ -77,7 +88,44 @@ describe('docs/curriculum/drills', () => {
   const records = readExercises(resolve(__dirname, '../../../../docs/curriculum/drills'));
 
   it('parses, with unique slugs', () => {
-    expect(records.length).toBeGreaterThanOrEqual(40);
+    expect(records.length).toBeGreaterThanOrEqual(120);
+  });
+
+  it('links only to techniques that exist in the curriculum', () => {
+    const slugs = new Set(
+      readCurriculum(resolve(__dirname, '../../../../docs/curriculum')).map((t) => t.slug),
+    );
+    const unknown = records.flatMap((r) =>
+      r.techniques.filter((t) => !slugs.has(t)).map((t) => `${r.slug} → ${t}`),
+    );
+    expect(unknown).toEqual([]);
+  });
+
+  it('gives every position warm-ups or drills for its techniques', () => {
+    const positions = [
+      'closed-guard',
+      'open-guard',
+      'half-guard',
+      'butterfly-guard',
+      'de-la-riva',
+      'mount',
+      'side-control',
+      'knee-on-belly',
+      'north-south',
+      'back-control',
+      'turtle',
+      'standing',
+    ];
+    for (const position of positions) {
+      // `standing` is also a family name, so the parser files it under families.
+      const own = records.filter(
+        (r) =>
+          (r.positions.includes(position) || r.families.includes(position)) &&
+          r.techniques.length > 0,
+      );
+      expect(own.length).toBeGreaterThanOrEqual(4);
+      expect(own.some((r) => r.category === 'WARMUP')).toBe(true);
+    }
   });
 
   it('has free warm-ups, cooldowns and sparring for every family, so a free session is complete', () => {

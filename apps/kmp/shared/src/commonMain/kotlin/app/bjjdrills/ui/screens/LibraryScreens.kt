@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import app.bjjdrills.data.parseTechniqueBody
+import app.bjjdrills.data.Backend
+import app.bjjdrills.data.Curriculum
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -172,8 +174,9 @@ fun LibraryScreen() {
             }
         } else if (mode == LibraryMode.POSITIONS) {
             item { Muted(S.positionsIntro) }
-            items(DrillLibrary.positions, key = { it.id }) { drill ->
-                PositionRow(drill) { app.navigator.push(Route.Position(drill.id)) }
+            // Every position in the curriculum, drawn when it has an animation.
+            items(Curriculum.POSITION_NAMES.keys.toList(), key = { it }) { slug ->
+                PositionRow(slug, DrillLibrary.forSlug(slug)) { app.navigator.push(Route.Position(slug)) }
             }
         } else {
             item {
@@ -221,34 +224,52 @@ private fun TechniqueRow(technique: TechniqueListItem, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PositionRow(drill: Drill, onClick: () -> Unit) {
+private fun PositionRow(slug: String, drill: Drill?, onClick: () -> Unit) {
     Panel(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.md)) {
-            val first = drill.steps.first()
-            Canvas(Modifier.width(96.dp).aspectRatio(drill.frame.width / drill.frame.height).clip(RoundedCornerShape(8.dp))) {
-                drawPose(first.pose, emptyList(), drill.frame)
+            val first = drill?.steps?.firstOrNull()
+            if (drill != null && first != null) {
+                Canvas(Modifier.width(96.dp).aspectRatio(drill.frame.width / drill.frame.height).clip(RoundedCornerShape(8.dp))) {
+                    drawPose(first.pose, emptyList(), drill.frame)
+                }
             }
             Column(Modifier.weight(1f)) {
-                Text(drill.title.localized(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Muted(first.caption.localized(), size = 13)
+                Text(positionName(slug).localized(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                first?.let { Muted(it.caption.localized(), size = 13) }
             }
         }
     }
+}
+
+/** The display name of a position slug, in English (callers localize it). */
+private fun positionName(slug: String): String =
+    Curriculum.POSITION_NAMES[slug] ?: DrillLibrary.forSlug(slug)?.title ?: slug
+
+/** Every technique that starts in [positionSlug], across all pages. */
+private suspend fun Backend.allTechniquesFrom(positionSlug: String): List<TechniqueListItem> {
+    val all = mutableListOf<TechniqueListItem>()
+    var cursor: String? = null
+    repeat(20) { // 20 pages of 30: far more than any position has (the largest has ~130)
+        val page = techniques(null, null, cursor, positionSlug)
+        all += page.items
+        cursor = page.nextCursor ?: return all
+    }
+    return all
 }
 
 /** A position: the picture, what it is, and the techniques in the library that start there. */
 @Composable
 fun PositionScreen(id: String) {
     val app = LocalApp.current
-    val drill = DrillLibrary.forSlug(id) ?: return
-    val from = rememberLoad(id) { backend ->
-        // Searched in English, matched by the position's id, so it works whatever the language.
-        backend.techniques(drill.title, null, null).items.filter { it.position?.slug == drill.id }
-    }
+    val drill = DrillLibrary.forSlug(id)
+    // Filtered by the position itself: a name search misses techniques whose names don't say
+    // the position, and the first page alone misses the rest.
+    val from = rememberLoad(id) { backend -> backend.allTechniquesFrom(id) }
     ScreenList {
-        item { Title(drill.title.localized()) }
-        item { DrillPlayer(drill) }
+        item { Title(positionName(id).localized()) }
+        drill?.let { d -> item { DrillPlayer(d) } }
         item { SecondaryButton(T.warmUpHere, { app.navigator.push(Route.SessionBuilder(id)) }, Modifier.fillMaxWidth()) }
+        item { SecondaryButton(T.positionDrills, { app.navigator.push(Route.Warmups(id)) }, Modifier.fillMaxWidth()) }
         item { Label(S.fromHere) }
         item {
             LoadContent(from) { list ->
@@ -283,6 +304,8 @@ fun TechniqueScreen(slug: String) {
     val loader = rememberLoad(slug) { it.technique(slug) }
     val drill = remember(slug) { DrillLibrary.forSlug(slug) }
     LoadContent(loader) { t ->
+        // No animation of its own: show where it starts, its position's animation.
+        val positionDrill = if (drill == null) t.position?.slug?.let { DrillLibrary.forSlug(it) } else null
         ScreenList {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
@@ -297,6 +320,10 @@ fun TechniqueScreen(slug: String) {
                     t.isPlayable && drill != null -> Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                         Label(S.drillIt)
                         DrillPlayer(drill)
+                    }
+                    t.isPlayable && positionDrill != null -> Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+                        Label(T.startingPosition)
+                        DrillPlayer(positionDrill)
                     }
                     t.isPlayable -> VideoBox(S.videoPlaceholder)
                     days != null -> Panel(highlight = Palette.gold) {
@@ -319,6 +346,7 @@ fun TechniqueScreen(slug: String) {
                 position?.let { p -> item { Muted(p) } }
                 itemsIndexed(steps) { i, step -> Text("${i + 1}.  $step") }
             }
+            item(key = "drills-$slug") { TechniqueDrills(slug) }
             if (t.keyDetails.isNotEmpty()) {
                 item { Label(S.keyDetails) }
                 items(t.keyDetails) { Text("•  $it") }

@@ -34,6 +34,8 @@ data class TrainingDrillItem(
     val animationSlug: String? = null,
     val positions: List<String> = emptyList(),
     val families: List<String> = emptyList(),
+    /** slugs of the techniques it was written for */
+    val techniques: List<String> = emptyList(),
     val accessTier: AccessTier = AccessTier.FREE,
     val isPlayable: Boolean = true,
     val unlocksAt: String? = null,

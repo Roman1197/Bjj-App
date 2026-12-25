@@ -16,7 +16,8 @@ interface Backend {
     suspend fun signOut()
     suspend fun deleteAccount()
 
-    suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?): Page<TechniqueListItem>
+    /** [positionSlug] narrows to one position's techniques (the API's `positionSlug` filter). */
+    suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?, positionSlug: String? = null): Page<TechniqueListItem>
     suspend fun technique(slug: String): TechniqueDetail
     suspend fun programs(): List<ProgramListItem>
     suspend fun program(slug: String): ProgramDetail
@@ -40,8 +41,15 @@ interface Backend {
     // ─────────── Training engine: warm-ups, drills, and the session builder ───────────
     // Defaults refuse, so a backend without the feature says so instead of failing to build.
 
-    /** Warm-ups, mobility and drills; [positionSlug] narrows to the ones that suit it. */
-    suspend fun trainingDrills(category: DrillCategory? = null, positionSlug: String? = null): List<TrainingDrillItem> = emptyList()
+    /**
+     * Warm-ups, mobility and drills; [positionSlug] narrows to the ones that suit it, and
+     * [techniqueSlug] to the ones written for that technique.
+     */
+    suspend fun trainingDrills(
+        category: DrillCategory? = null,
+        positionSlug: String? = null,
+        techniqueSlug: String? = null,
+    ): List<TrainingDrillItem> = emptyList()
 
     /** A session, or with [GeneratePlanInput.weeks] a multi-week cycle (Pro). Not saved. */
     suspend fun generatePlan(input: GeneratePlanInput): Plan = throw ApiException(501, S.somethingWrong)

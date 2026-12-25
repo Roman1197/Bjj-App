@@ -120,10 +120,16 @@ class HttpBackend(
 
     // Content arrives in English and is shown in the app's language (see Localize.kt).
 
-    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?): Page<TechniqueListItem> =
+    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?, positionSlug: String?): Page<TechniqueListItem> =
         get<Page<TechniqueListItem>>(
             "/techniques",
-            mapOf("limit" to "30", "q" to query?.takeIf { it.isNotBlank() }, "type" to type?.name, "cursor" to cursor),
+            mapOf(
+                "limit" to "30",
+                "q" to query?.takeIf { it.isNotBlank() },
+                "type" to type?.name,
+                "cursor" to cursor,
+                "positionSlug" to positionSlug,
+            ),
         ).let { page -> page.copy(items = page.items.map { it.translated() }) }
 
     override suspend fun technique(slug: String): TechniqueDetail = get<TechniqueDetail>("/techniques/$slug").translated()
@@ -136,8 +142,11 @@ class HttpBackend(
     /** The drill animations the admin site manages, as drills.json text. */
     override suspend fun drillLibrary(): String? = get<JsonElement>("/drills").toString()
 
-    override suspend fun trainingDrills(category: DrillCategory?, positionSlug: String?): List<TrainingDrillItem> =
-        get<List<TrainingDrillItem>>("/training-drills", mapOf("category" to category?.name, "positionSlug" to positionSlug))
+    override suspend fun trainingDrills(category: DrillCategory?, positionSlug: String?, techniqueSlug: String?): List<TrainingDrillItem> =
+        get<List<TrainingDrillItem>>(
+            "/training-drills",
+            mapOf("category" to category?.name, "positionSlug" to positionSlug, "techniqueSlug" to techniqueSlug),
+        )
             .map { it.translated() }
 
     override suspend fun generatePlan(input: GeneratePlanInput): Plan {

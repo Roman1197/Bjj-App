@@ -5,7 +5,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import app.bjjdrills.i18n.S
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
@@ -57,54 +60,38 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** You in a blue gi, your partner in white: the same colours as the preview tool. */
-private class Look(val gi: Color, val edge: Color, val far: Color, val skin: Color)
-
-private val YOU = Look(Color(0xFF1F6FEB), Color(0xFF0B3C8C), Color(0xFF4A8CF0), Color(0xFFEDB892))
-private val PARTNER = Look(Color(0xFFFFFFFF), Color(0xFF8D97A8), Color(0xFFD3D9E3), Color(0xFFC9926E))
-private val BACKGROUND = Color(0xFFFFFFFF)
-private val MAT = Color(0xFFDCEBFF)
-private val MAT_LINE = Color(0xFFB5D3FA)
-private val BELT = Color(0xFF222222)
-private val ARROW = Color(0xFFFF5A36)
-
-private const val MOVE_MS = 700
 private const val HOLD_MS = 1600
+
+/** One slow breath, so a held step still looks alive. */
+private const val BREATH_MS = 3400
 
 /** Autoplay goes round this many times and then stops, so it never runs unwatched forever. */
 private const val LOOPS = 2
 
-private fun DrawScope.bones(points: List<Pt>, color: Color, width: Float) {
-    val path = Path().apply {
-        moveTo(points[0].x, points[0].y)
-        for (p in points.drop(1)) lineTo(p.x, p.y)
-    }
-    drawPath(path, color, style = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+private val colours = HashMap<String, Color>()
+
+/** #RRGGBB or #RRGGBBAA, as figure.mjs writes them. */
+private fun colour(hex: String): Color = colours.getOrPut(hex) {
+    val v = hex.removePrefix("#")
+    fun byte(i: Int) = v.substring(i, i + 2).toInt(16)
+    Color(byte(0), byte(2), byte(4), if (v.length >= 8) byte(6) else 0xFF)
 }
 
-private fun DrawScope.figurePart(figure: Figure, look: Look, part: Int) {
-    val j = figure.joints()
-    when (part) {
-        0 -> { // the far side, half hidden behind the body
-            bones(j.legF, look.edge, 8.5f); bones(j.legF, look.far, 6.5f)
-            bones(j.armF, look.edge, 7f); bones(j.armF, look.far, 5f)
-        }
-        1 -> {
-            bones(listOf(j.hip, j.neck), look.edge, 13f)
-            bones(listOf(j.hip, j.neck), look.gi, 11f)
-            drawCircle(look.edge, Bones.HEAD + 1f, Offset(j.head.x, j.head.y))
-            drawCircle(look.skin, Bones.HEAD, Offset(j.head.x, j.head.y))
-            drawCircle(BELT, 5f, Offset(j.hip.x, j.hip.y))
-        }
-        2 -> { bones(j.legN, look.edge, 9f); bones(j.legN, look.gi, 7f) }
-        3 -> { bones(j.armN, look.edge, 7.5f); bones(j.armN, look.gi, 5.5f) }
+private fun DrawScope.shape(s: Shape) {
+    val path = Path().apply {
+        moveTo(s.pts[0].x, s.pts[0].y)
+        for (i in 1 until s.pts.size) lineTo(s.pts[i].x, s.pts[i].y)
+        if (!s.open) close()
     }
+    s.fill?.let { drawPath(path, colour(it)) }
+    s.edge?.let { drawPath(path, colour(it), style = Stroke(width = s.width, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
 }
 
 private fun DrawScope.arrow(a: Arrow) {
     val from = Offset(a.from.x, a.from.y)
     val to = Offset(a.to.x, a.to.y)
-    drawLine(ARROW, from, to, strokeWidth = 2.5f, cap = StrokeCap.Round)
+    val red = colour(Scene.ARROW)
+    drawLine(red, from, to, strokeWidth = 2.5f, cap = StrokeCap.Round)
     val angle = atan2(to.y - from.y, to.x - from.x)
     val size = 6f
     val head = Path().apply {
@@ -113,27 +100,21 @@ private fun DrawScope.arrow(a: Arrow) {
         lineTo(to.x - cos(angle + 0.5f) * size, to.y - sin(angle + 0.5f) * size)
         close()
     }
-    drawPath(head, ARROW)
+    drawPath(head, red)
 }
 
 /**
- * One moment of a drill, fitted to the canvas. Back to front: both far sides, both bodies, then
- * the near legs and arms, so a leg wrapped round a partner shows in front of them.
+ * One moment of a drill, fitted to the canvas: the wall, the mat, both people in gi (back to
+ * front, as [sceneShapes] orders them) and the step's arrows.
  */
 internal fun DrawScope.drawPose(pose: Pose, arrows: List<Arrow>, frame: Frame) {
     val k = size.width / frame.width
     scale(k, k, pivot = Offset.Zero) {
         translate(-frame.x, -frame.y) {
-            drawRect(BACKGROUND, Offset(frame.x, frame.y), Size(frame.width, frame.height))
-            drawRect(MAT, Offset(frame.x, Bones.MAT), Size(frame.width, frame.y + frame.height - Bones.MAT))
-            drawLine(MAT_LINE, Offset(frame.x, Bones.MAT), Offset(frame.x + frame.width, Bones.MAT), strokeWidth = 1f)
-            val (back, front) = if (pose.front == 'b') (pose.a to YOU) to (pose.b to PARTNER) else (pose.b to PARTNER) to (pose.a to YOU)
-            for (part in 0..1) {
-                figurePart(back.first, back.second, part)
-                figurePart(front.first, front.second, part)
-            }
-            figurePart(back.first, back.second, 2); figurePart(back.first, back.second, 3)
-            figurePart(front.first, front.second, 2); figurePart(front.first, front.second, 3)
+            drawRect(colour(Scene.WALL), Offset(frame.x, frame.y), Size(frame.width, frame.height))
+            drawRect(colour(Scene.MAT), Offset(frame.x, Bones.MAT), Size(frame.width, frame.y + frame.height - Bones.MAT))
+            drawLine(colour(Scene.MAT_TOP), Offset(frame.x, Bones.MAT), Offset(frame.x + frame.width, Bones.MAT), strokeWidth = 1.2f)
+            sceneShapes(pose).forEach { shape(it) }
             arrows.forEach { arrow(it) }
         }
     }
@@ -160,7 +141,8 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
     LaunchedEffect(drill.id, current, playing) {
         if (from != current) {
             progress.snapTo(0f)
-            progress.animateTo(1f, tween(MOVE_MS, easing = FastOutSlowInEasing))
+            // Easing is per body part (Pose.move), so the clock itself runs evenly.
+            progress.animateTo(1f, tween(moveMillis(steps[from].pose, steps[current].pose), easing = LinearEasing))
             from = current
         }
         if (playing && steps.size > 1) {
@@ -176,6 +158,17 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
         }
     }
 
+    // Breathing only while it plays: a stopped drill is a still picture and costs nothing.
+    val breath = if (playing) {
+        val phase by rememberInfiniteTransition(label = "breath").animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(BREATH_MS, easing = LinearEasing)), label = "phase",
+        )
+        phase
+    } else {
+        null
+    }
+
     val step = steps[current]
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Canvas(
@@ -184,7 +177,8 @@ fun DrillPlayer(drill: Drill, modifier: Modifier = Modifier) {
                 .semantics { contentDescription = "${drill.title.localized()}, ${S.stepOf(current + 1, steps.size)}: ${step.caption.localized()}" },
         ) {
             val t = progress.value
-            val pose = if (from == current) step.pose else steps[from].pose.lerp(step.pose, t)
+            val moving = if (from == current) step.pose else steps[from].pose.move(step.pose, t)
+            val pose = breath?.let { moving.breathe(it) } ?: moving
             drawPose(pose, if (t >= 1f || from == current) step.arrows else emptyList(), drill.frame)
         }
         if (steps.size > 1) {

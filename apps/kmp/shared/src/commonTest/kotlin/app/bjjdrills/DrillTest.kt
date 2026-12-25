@@ -5,7 +5,10 @@ import app.bjjdrills.drills.Bones
 import app.bjjdrills.drills.DrillLibrary
 import app.bjjdrills.drills.Figure
 import app.bjjdrills.drills.Pt
+import app.bjjdrills.drills.facing
 import app.bjjdrills.drills.joints
+import app.bjjdrills.drills.moveMillis
+import app.bjjdrills.drills.sceneShapes
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.float
 import kotlinx.serialization.json.int
@@ -67,6 +70,50 @@ class DrillTest {
                 }
             }
         }
+    }
+
+    /**
+     * The people the app draws are the ones the preview tool drew: everyone faces the same way in
+     * every step, and every drill's first picture has the same shapes, colours and places.
+     */
+    @Test
+    fun figuresMatchThePreview() {
+        val expected = Json.parseToJsonElement(EXPECTED_FIGURES).jsonArray
+        assertTrue(expected.isNotEmpty())
+        for (entry in expected) {
+            val e = entry.jsonObject
+            val id = e.getValue("id").jsonPrimitive.content
+            val step = e.getValue("step").jsonPrimitive.int
+            val pose = DrillLibrary.forSlug(id)!!.steps[step].pose
+            val faces = e.getValue("faces").jsonArray.map { it.jsonPrimitive.int }
+            assertEquals(faces, listOf(pose.a.facing(), pose.b.facing()), "$id step $step facing")
+            val want = e["shapes"]?.jsonArray ?: continue
+            val got = sceneShapes(pose)
+            assertEquals(want.size, got.size, "$id shape count")
+            want.zip(got).forEachIndexed { i, (w, g) ->
+                val (colour, x, y) = w.jsonArray.let { Triple(it[0].jsonPrimitive.content, it[1].jsonPrimitive.float, it[2].jsonPrimitive.float) }
+                assertEquals(colour, g.fill ?: g.edge, "$id shape $i colour")
+                val cx = g.pts.sumOf { it.x.toDouble() } / g.pts.size
+                val cy = g.pts.sumOf { it.y.toDouble() } / g.pts.size
+                assertTrue(abs(cx - x) < 0.05 && abs(cy - y) < 0.05, "$id shape $i: want ($x, $y), got ($cx, $cy)")
+            }
+        }
+    }
+
+    /** Moving between steps starts on one, ends on the next, and takes longer the farther it goes. */
+    @Test
+    fun movesStartAndEndOnTheSteps() {
+        val steps = DrillLibrary.forSlug("hip-bump-sweep")!!.steps
+        val from = steps[0].pose
+        val to = steps.last().pose
+        assertEquals(from.a.hip, from.move(to, 0f).a.hip)
+        assertEquals(to.a.hip, from.move(to, 1f).a.hip)
+        from.move(to, 1f).b.points().zip(to.b.points()).forEach { (g, w) ->
+            assertTrue(abs(g.x - w.x) < 0.01f && abs(g.y - w.y) < 0.01f, "move ends on the step: $g vs $w")
+        }
+        assertTrue(moveMillis(from, from) == 600)
+        assertTrue(moveMillis(from, to) in 601..1400)
+        assertEquals(from.a.torso, from.breathe(0f).a.torso, 0.01f)
     }
 
     @Test

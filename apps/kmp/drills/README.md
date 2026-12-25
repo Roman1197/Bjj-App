@@ -1,8 +1,15 @@
 # Drill animations
 
-`drills.json` holds every animated drill: the five core positions and the techniques that have
+`drills.json` holds every animated drill: every curriculum position and the techniques that have
 a drill. The app embeds it (as `DrillData.kt`) and draws it with Compose; `preview.mjs` draws
 the same thing to a PNG so poses can be checked by eye first.
+
+The people are drawn by `figure.mjs` (and its Kotlin twin, `shared/.../drills/Figures.kt`):
+two players in gi around the skeleton in `pose.mjs`, with a jacket, lapel, belt and knot,
+sleeves and trousers, hands, bare feet that sit flat on the mat, and a head in profile. Which
+way each person faces is read from the body: knees bend toward the front of the thigh and
+elbows toward the front of the forearm. So every bent joint has to bend the human way, and
+`build.mjs` refuses a drill with a knee or elbow bent backward. Flip that limb's `bend`.
 
 ## Change or add a drill
 
@@ -12,8 +19,10 @@ node apps/kmp/drills/build.mjs                                   # check it, emb
 ```
 
 Commit `drills.json` together with the two files `build.mjs` writes (`DrillData.kt` and the
-test fixture `DrillFixture.kt`). CI rebuilds them and fails if they differ, and a unit test
-checks the app's Kotlin poses land on exactly the points the preview drew.
+test fixture `DrillFixture.kt`). CI rebuilds them and fails if they differ, and unit tests check
+the app's Kotlin poses land on exactly the points the preview drew, that everyone faces the same
+way, and that each drill's first picture has the same shapes. Changing the look means changing
+`figure.mjs` and `Figures.kt` together.
 
 A technique drill shows on the technique's screen when its `id` is the technique's slug.
 
@@ -38,5 +47,6 @@ through the mat flips by itself. `front` (`"a"` or `"b"`) is whose body is neare
 
 A step names a base pose from `poses` with `from` and lists only what changes. It needs a
 `caption`, the instruction shown under the animation, and can add `arrows`: `[x1, y1, x2, y2]`
-in red, for the direction of a push or a pull. The animation moves between steps in 0.7 s and
-holds each for 1.6 s.
+in red, for the direction of a push or a pull. The animation holds each step for 1.6 s and moves
+between steps the way a body moves: hips first, arms and legs a beat later, the head last, in
+0.6 to 1.4 s depending on how far everyone goes. While it plays, both people breathe.

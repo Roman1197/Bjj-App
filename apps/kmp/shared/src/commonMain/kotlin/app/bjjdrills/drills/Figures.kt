@@ -311,9 +311,15 @@ fun contactShadow(p: Figure): List<Pt>? {
 /** Back to front: both shadows, both far sides, both bodies, then near legs and arms. */
 fun sceneShapes(pose: Pose): List<Shape> {
     val you = figureParts(pose.a, LOOK_YOU)
-    val partner = figureParts(pose.b, LOOK_PARTNER)
+    val partnerFigure = pose.b
+    if (partnerFigure == null) {
+        // A solo drill: just you.
+        return listOfNotNull(contactShadow(pose.a)).map { Shape(it, Scene.SHADOW) } +
+            you.far + you.body + you.nearLeg + you.nearArm
+    }
+    val partner = figureParts(partnerFigure, LOOK_PARTNER)
     val (back, front) = if (pose.front == 'b') you to partner else partner to you
-    return listOfNotNull(contactShadow(pose.a), contactShadow(pose.b)).map { Shape(it, Scene.SHADOW) } +
+    return listOfNotNull(contactShadow(pose.a), contactShadow(partnerFigure)).map { Shape(it, Scene.SHADOW) } +
         back.far + front.far + back.body + front.body +
         back.nearLeg + back.nearArm + front.nearLeg + front.nearArm
 }

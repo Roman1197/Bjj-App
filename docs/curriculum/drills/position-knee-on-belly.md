@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 3, rest 15s
 - **For:** `knee-on-belly`
 - **Techniques:** `knee-on-belly`, `knee-on-belly-switching-sides`
+- **Animation:** `knee-on-belly-pop-ups`
 - **Summary:** From side control position, pop up onto a knee on an imaginary stomach and back down.
 - **Cues:**
   1. Chest low as in side control.
@@ -28,6 +29,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `knee-on-belly`
 - **Techniques:** `knee-on-belly-escape`
+- **Animation:** `shrimp-up-the-mat`
 - **Summary:** Push an imaginary knee off your stomach and shrimp away toward their feet.
 - **Cues:**
   1. Both hands push the knee toward your hips.
@@ -44,6 +46,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `knee-on-belly`
 - **Techniques:** `knee-on-belly-to-mount`, `armbar-from-knee-on-belly`, `cross-choke-from-knee-on-belly`
+- **Animation:** `armbar-from-knee-on-belly`
 - **Summary:** Partner pushes your knee; you take mount, the far armbar or the cross choke depending on the push.
 - **Cues:**
   1. Push on the knee: step over to mount.
@@ -60,6 +63,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 1, rest 30s
 - **For:** `knee-on-belly`
 - **Techniques:** `knee-on-belly`, `knee-on-belly-escape`, `knee-on-belly-switching-sides`
+- **Animation:** `knee-on-belly`
 - **Summary:** Top holds knee on belly and switches sides; bottom escapes.
 - **Cues:**
   1. Top may not submit, only stay and switch.

@@ -26,6 +26,15 @@ describe('drillProblems', () => {
     expect(drillProblems([{ from: 'guard', caption: 'Go', a: { torso: 190 } }], poses)).toEqual([]);
   });
 
+  it('accepts a solo step: no partner in the base pose or the step', () => {
+    expect(
+      drillProblems([{ from: 'alone', caption: 'Go', a: { torso: -80 } }], {
+        alone: { a: full as never },
+      }),
+    ).toEqual([]);
+    expect(drillProblems([{ caption: 'Go', a: full as never }], {})).toEqual([]);
+  });
+
   it('names a base pose that does not exist', () => {
     expect(drillProblems([{ from: 'mount', caption: 'Go' }], poses)).toEqual([
       'Step 1: there is no base pose called "mount"',

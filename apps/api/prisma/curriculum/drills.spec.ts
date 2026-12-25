@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CurriculumError } from './parse';
 import { parseExercises, readExercises } from './drills';
@@ -99,6 +100,17 @@ describe('docs/curriculum/drills', () => {
       r.techniques.filter((t) => !slugs.has(t)).map((t) => `${r.slug} → ${t}`),
     );
     expect(unknown).toEqual([]);
+  });
+
+  it('shows an animation the app has for every exercise', () => {
+    const library = JSON.parse(
+      readFileSync(resolve(__dirname, '../../../kmp/drills/drills.json'), 'utf8'),
+    ) as { drills: Array<{ id: string }> };
+    const ids = new Set(library.drills.map((d) => d.id));
+    const problems = records
+      .filter((r) => !r.animationSlug || !ids.has(r.animationSlug))
+      .map((r) => `${r.slug} → ${r.animationSlug ?? 'none'}`);
+    expect(problems).toEqual([]);
   });
 
   it('gives every position warm-ups or drills for its techniques', () => {

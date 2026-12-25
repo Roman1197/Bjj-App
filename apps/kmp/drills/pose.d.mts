@@ -37,7 +37,8 @@ export interface Joints {
 
 export interface ResolvedPose {
   a: Figure;
-  b: Figure;
+  /** Null in a solo drill: an exercise done alone. */
+  b: Figure | null;
   front: 'a' | 'b';
 }
 

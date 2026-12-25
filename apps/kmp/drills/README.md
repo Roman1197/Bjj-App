@@ -1,7 +1,7 @@
 # Drill animations
 
-`drills.json` holds every animated drill: every curriculum position and the techniques that have
-a drill. The app embeds it (as `DrillData.kt`) and draws it with Compose; `preview.mjs` draws
+`drills.json` holds every animated drill: every curriculum position, the techniques that have
+a drill, and the exercises (warm-ups, mobility, solo movements, cooldowns). The app embeds it (as `DrillData.kt`) and draws it with Compose; `preview.mjs` draws
 the same thing to a PNG so poses can be checked by eye first.
 
 The people are drawn by `figure.mjs` (and its Kotlin twin, `shared/.../drills/Figures.kt`):
@@ -24,11 +24,16 @@ the app's Kotlin poses land on exactly the points the preview drew, that everyon
 way, and that each drill's first picture has the same shapes. Changing the look means changing
 `figure.mjs` and `Figures.kt` together.
 
-A technique drill shows on the technique's screen when its `id` is the technique's slug.
+A technique drill shows on the technique's screen when its `id` is the technique's slug. An
+exercise drill (`kind: exercise`) shows with an exercise, in the exercise library and while a
+session runs it: each exercise in `docs/curriculum/drills` names its animation, and several
+exercises can share one. It plays on a loop with no captions (the exercise's name and cues say it
+in words), so its captions are notes for whoever edits the poses, not text the app translates.
 
 ## The pose format
 
-Two people seen from the side: `a` is you (blue gi), `b` your partner (white gi). The mat is at
+Two people seen from the side: `a` is you (blue gi), `b` your partner (white gi). An exercise
+can be solo: with no `b` in its base pose or any step, only you are drawn. The mat is at
 y = 105; x grows to the right, y grows downward. Angles are degrees in the same screen terms:
 0 points right, 90 down, -90 up.
 

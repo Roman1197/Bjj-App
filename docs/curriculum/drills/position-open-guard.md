@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 2, rest 15s
 - **For:** `open-guard`
 - **Techniques:** `guard-retention-hip-escape`, `open-guard-feet-on-hips`, `leg-pummel-retention`
+- **Animation:** `guard-recovery-leg-circles`
 - **Summary:** Circle your legs and spin on your back to keep your knees between you and a passer.
 - **Cues:**
   1. On your back, feet in the air, circle each leg inside then out.
@@ -28,6 +29,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `open-guard`
 - **Techniques:** `technical-stand-up`, `seated-collar-drag`, `seated-arm-drag-single-leg`
+- **Animation:** `technical-stand-up-reps`
 - **Summary:** Sit to guard, stand up technically, sit back down: the seated guard player's legs.
 - **Cues:**
   1. Sit down with one hand posted behind you.
@@ -44,6 +46,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 3, rest 15s
 - **For:** `open-guard`
 - **Techniques:** `tripod-sweep`, `sickle-sweep`, `spider-guard-tripod-sweep`
+- **Animation:** `open-guard-sickle-tripod-legs`
 - **Summary:** One foot pushes a hip, the other hooks an ankle: the leg pattern of both sweeps, in the air.
 - **Cues:**
   1. On your back, one foot pushes as if on a hip.
@@ -58,6 +61,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 20s
 - **For:** `open-guard`
 - **Techniques:** `guard-retention-inversion`, `tornado-sweep`, `inverted-guard-pass`
+- **Animation:** `inversion-prep`
 - **Summary:** Roll onto your shoulders and turn under to face the passer again.
 - **Cues:**
   1. From your back, bring your knees over your face.
@@ -72,6 +76,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 15s
 - **For:** `open-guard`
 - **Techniques:** `toreando-pass`, `leg-drag-pass`, `knee-staple-pass`
+- **Animation:** `open-guard-passing-footwork`
 - **Summary:** The passer's footwork alone: toreando steps, the leg drag step and the knee staple.
 - **Cues:**
   1. Step wide around an imaginary pair of legs, both directions.
@@ -88,6 +93,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `open-guard`
 - **Techniques:** `spider-guard`, `lasso-guard`, `spider-lasso-guard`, `triangle-from-spider-guard`
+- **Animation:** `open-guard`
 - **Summary:** Holding both sleeves, switch your feet between spider hooks and lassos as your partner moves.
 - **Cues:**
   1. Partner kneels or stands and moves their arms slowly.
@@ -102,6 +108,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `open-guard`
 - **Techniques:** `x-guard-entry`, `single-leg-x-entry`, `x-guard-sweep`, `single-leg-x-sweep`
+- **Animation:** `open-guard`
 - **Summary:** From butterfly or seated guard, get under your partner's leg into X and single leg X.
 - **Cues:**
   1. Partner stands in front of you.
@@ -116,6 +123,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `open-guard`
 - **Techniques:** `outside-ashi-garami`, `single-leg-x-to-saddle`, `saddle-inside-sankaku`, `straight-ankle-lock`
+- **Animation:** `open-guard`
 - **Summary:** Flow from single leg X to outside ashi to the saddle and back, no finishing.
 - **Cues:**
   1. Partner stays relaxed and lets the leg move.
@@ -132,6 +140,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 90s × 1, rest 30s
 - **For:** `open-guard`
 - **Techniques:** `guard-retention-hip-escape`, `leg-pummel-retention`, `toreando-pass`, `leg-drag-pass`
+- **Animation:** `open-guard`
 - **Summary:** Passer tries to pass; guard player only retains. A pass or a full minute and a half ends it.
 - **Cues:**
   1. Guard player may not sweep or submit, only keep guard.

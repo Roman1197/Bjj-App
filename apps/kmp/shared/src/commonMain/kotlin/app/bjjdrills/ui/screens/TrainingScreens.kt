@@ -443,7 +443,7 @@ fun SessionRunnerScreen(plan: Plan, sessionIndex: Int) {
                 }
             }
         } else {
-            animation?.let { drill -> item(key = "anim-${drill.id}") { DrillPlayer(drill) } }
+            animation?.let { drill -> item(key = "anim-${drill.id}") { DrillPlayer(drill, compact = true) } }
             item {
                 val color = if (segment.rest) Palette.accent else Palette.coral
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -602,6 +602,7 @@ private fun ExerciseRow(d: TrainingDrillItem, expanded: Boolean, onToggle: () ->
         val work = T.duration(d.workSeconds) + if (d.perSide) " " + T.perSide else ""
         Muted(T.roundsOf(d.rounds, work, if (d.restSeconds > 0) T.duration(d.restSeconds) else null), size = 13)
         if (expanded) {
+            d.animationSlug?.let { DrillLibrary.forSlug(it) }?.let { DrillPlayer(it, compact = true) }
             d.summary?.let { Text(it, color = Palette.text) }
             d.cues.forEachIndexed { i, cue -> Muted("${i + 1}. $cue") }
             if (d.isPlayable) {

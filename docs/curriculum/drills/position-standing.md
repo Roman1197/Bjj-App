@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 15s
 - **For:** `standing`
 - **Techniques:** `double-leg-takedown`, `single-leg-takedown`, `guillotine-defense`
+- **Animation:** `standing-stance-and-motion`
 - **Summary:** Move in your stance in every direction, hips under you, hands up.
 - **Cues:**
   1. Staggered stance, knees bent, head up.
@@ -28,6 +29,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 20s
 - **For:** `standing`
 - **Techniques:** `double-leg-takedown`, `high-crotch-takedown`, `low-single`
+- **Animation:** `penetration-steps`
 - **Summary:** Level change, penetration step, back to stance, alternating lead legs.
 - **Cues:**
   1. Change levels by bending your knees.
@@ -42,6 +44,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `standing`
 - **Techniques:** `teaching-breakfalls`, `osoto-gari`, `o-goshi`
+- **Animation:** `standing-breakfall-reps`
 - **Summary:** Side breakfalls from squatting, then standing: you must fall well before you throw.
 - **Cues:**
   1. Squat, extend one leg across and fall to that side.
@@ -58,6 +61,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 3, rest 15s
 - **For:** `standing`
 - **Techniques:** `o-goshi`, `ippon-seoi-nage`, `uki-goshi`
+- **Animation:** `standing-hip-throw-uchikomi`
 - **Summary:** Turn-in footwork for the hip throws, alone: step, pivot, hips below the belt.
 - **Cues:**
   1. Step your front foot in, pivot on it.
@@ -72,6 +76,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 15s
 - **For:** `standing`
 - **Techniques:** `snap-down-go-behind`, `sprawl-and-spin-behind`, `duck-under`
+- **Animation:** `standing-snap-down-go-behind`
 - **Summary:** Snap an imaginary head down, circle behind, and land in a rear body lock.
 - **Cues:**
   1. Pull both hands down as if snapping a head.
@@ -88,6 +93,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `standing`
 - **Techniques:** `standing-arm-drag`, `collar-drag`, `russian-tie-single-leg`
+- **Animation:** `standing`
 - **Summary:** Win inside position, arm drag or collar drag when it opens, and reset.
 - **Cues:**
   1. Both start with collar ties or wrist control.
@@ -102,6 +108,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 45s × 3, rest 15s
 - **For:** `standing`
 - **Techniques:** `osoto-gari`, `ouchi-gari`, `o-goshi`, `ippon-seoi-nage`
+- **Animation:** `osoto-gari`
 - **Summary:** Fit-in reps of the basic throws: enter and load, without throwing.
 - **Cues:**
   1. Partner stands upright and relaxed.
@@ -116,6 +123,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `standing`
 - **Techniques:** `single-leg-takedown`, `sweep-single`, `single-leg-inside-trip`, `double-to-single-chain`
+- **Animation:** `standing`
 - **Summary:** Partner gives you the leg; you finish with the run, the trip and the sweep in turn.
 - **Cues:**
   1. Start holding the single, head inside.
@@ -132,6 +140,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 90s × 1, rest 30s
 - **For:** `standing`
 - **Techniques:** `double-leg-takedown`, `single-leg-takedown`, `guillotine-defense`, `snap-down-go-behind`
+- **Animation:** `standing`
 - **Summary:** Standing only. A clean takedown ends the exchange; reset and go again until time.
 - **Cues:**
   1. No guard pulling.

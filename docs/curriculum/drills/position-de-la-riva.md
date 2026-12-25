@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s per side × 2, rest 15s
 - **For:** `de-la-riva`
 - **Techniques:** `de-la-riva-guard`, `reverse-de-la-riva`, `reverse-de-la-riva-entry`
+- **Animation:** `leg-pummeling-solo`
 - **Summary:** On your back, switch one leg between a De La Riva hook and a reverse hook in the air.
 - **Cues:**
   1. Wrap one leg around from outside as if around a lead leg.
@@ -30,6 +31,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 20s
 - **For:** `de-la-riva`
 - **Techniques:** `berimbolo`, `kiss-of-the-dragon`
+- **Animation:** `inversion-prep`
 - **Summary:** The berimbolo's roll alone: invert onto your shoulders and turn to face behind you.
 - **Cues:**
   1. From your back, kick your legs over your head.
@@ -46,6 +48,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `de-la-riva`
 - **Techniques:** `de-la-riva-trip`, `de-la-riva-guard`
+- **Animation:** `de-la-riva`
 - **Summary:** Partner stands; you kick, pull and push from DLR to make them step, then reset.
 - **Cues:**
   1. Hook their lead leg, hold a sleeve or ankle.
@@ -60,6 +63,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `de-la-riva`
 - **Techniques:** `de-la-riva-pass`, `berimbolo-defense`
+- **Animation:** `de-la-riva`
 - **Summary:** Partner sets De La Riva; you clear the hook and pass, then reset.
 - **Cues:**
   1. Break the grips first.
@@ -76,6 +80,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 90s × 1, rest 30s
 - **For:** `de-la-riva`
 - **Techniques:** `de-la-riva-guard`, `de-la-riva-trip`, `de-la-riva-pass`
+- **Animation:** `de-la-riva`
 - **Summary:** Start in De La Riva. Sweep or back take for bottom, pass for top.
 - **Cues:**
   1. Reset on a sweep, back take or pass.

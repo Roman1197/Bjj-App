@@ -14,6 +14,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 15s
 - **For:** `turtle`
 - **Techniques:** `sit-out-from-turtle`, `peek-out-from-turtle`, `front-headlock-escape`
+- **Animation:** `sit-outs`
 - **Summary:** From turtle, sit through to one side, back to turtle, then the other.
 - **Cues:**
   1. Hands and knees, elbows tight.
@@ -28,6 +29,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 20s
 - **For:** `turtle`
 - **Techniques:** `granby-roll`, `stopping-back-take-turtle`
+- **Animation:** `granby-rolls`
 - **Summary:** Shoulder-to-shoulder rolls from turtle back to guard.
 - **Cues:**
   1. Put one shoulder to the mat and turn your head away.
@@ -44,6 +46,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 30s × 3, rest 15s
 - **For:** `turtle`
 - **Techniques:** `front-headlock-control`, `darce-choke`, `anaconda-choke`
+- **Animation:** `turtle-front-headlock-snaps`
 - **Summary:** Sprawl, snap an imaginary head down and lock the front headlock: the start of every turtle choke.
 - **Cues:**
   1. Sprawl with your hips low.
@@ -60,6 +63,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `turtle`
 - **Techniques:** `back-take-from-turtle`, `rear-naked-choke-from-turtle`, `turtle-breakdown`
+- **Animation:** `back-take-from-turtle`
 - **Summary:** Partner turtles; you seatbelt, hook and roll to the back, then let them reset.
 - **Cues:**
   1. Chest on their back, seatbelt first.
@@ -74,6 +78,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 45s × 2, rest 15s
 - **For:** `turtle`
 - **Techniques:** `darce-choke`, `anaconda-choke`, `japanese-necktie`, `front-headlock-control`
+- **Animation:** `turtle`
 - **Summary:** From the front headlock, thread the arm for each choke and roll, without squeezing.
 - **Cues:**
   1. Set the front headlock.
@@ -88,6 +93,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 60s × 2, rest 20s
 - **For:** `turtle`
 - **Techniques:** `crucifix-from-turtle`, `crucifix-choke`, `crucifix-to-back-take`
+- **Animation:** `turtle`
 - **Summary:** Trap an arm with your legs from the side of the turtle and roll to the crucifix.
 - **Cues:**
   1. From the side, hook the near arm with your legs.
@@ -104,6 +110,7 @@ warms up for the techniques it picked. Format: [README.md](README.md).
 - **Timing:** 90s × 1, rest 30s
 - **For:** `turtle`
 - **Techniques:** `back-take-from-turtle`, `sit-out-from-turtle`, `front-headlock-escape`
+- **Animation:** `turtle`
 - **Summary:** Start in turtle. Top wins with the back or a choke; bottom wins by standing or reguarding.
 - **Cues:**
   1. Bottom starts on hands and knees.

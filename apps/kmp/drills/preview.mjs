@@ -33,7 +33,7 @@ for (const drill of data.drills) {
   if (only.length && !only.includes(drill.id)) continue;
   const poses = drill.steps.map((step) => resolveStep(data.poses, step));
   poses.forEach((pose, i) => {
-    problems.push(...validatePose(pose.a, `${drill.id} step ${i + 1} a`), ...validatePose(pose.b, `${drill.id} step ${i + 1} b`));
+    problems.push(...validatePose(pose.a, `${drill.id} step ${i + 1} a`), ...(pose.b ? validatePose(pose.b, `${drill.id} step ${i + 1} b`) : []));
   });
   if (problems.length) continue;
   const box = frameFor(poses);

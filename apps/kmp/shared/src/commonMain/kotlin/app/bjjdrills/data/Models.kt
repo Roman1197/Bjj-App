@@ -32,7 +32,24 @@ data class AuthTokens(val accessToken: String, val refreshToken: String, val exp
 
 @Serializable data class LoginInput(val email: String, val password: String)
 
-@Serializable data class RegisterInput(val email: String, val password: String, val displayName: String)
+@Serializable
+data class RegisterInput(
+    val email: String,
+    val password: String,
+    val displayName: String,
+    val belt: Belt = Belt.WHITE,
+    val timezone: String = "UTC",
+)
+
+/** Step one of a forgotten password. [locale] picks the email's language. */
+@Serializable data class ForgotPasswordInput(val email: String, val locale: String)
+
+/** Step two: the six digits from the email and the new password. Signs the user in. */
+@Serializable data class ResetPasswordInput(val email: String, val code: String, val password: String)
+
+/** A provider's ID token, checked by the server against the provider's keys. */
+@Serializable
+data class SocialLoginInput(val provider: String, val idToken: String, val displayName: String? = null)
 
 @Serializable data class RefreshInput(val refreshToken: String)
 

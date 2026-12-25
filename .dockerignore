@@ -35,5 +35,7 @@ apps/mobile/screenshots/bundle.js
 docs/*
 !docs/curriculum
 
-# The Kotlin Multiplatform app builds with Gradle in its own CI job; no image needs it.
-apps/kmp
+# The Kotlin Multiplatform app builds with Gradle in its own CI job. The API image needs only
+# drills.json (the seed loads it), and the admin image the drill pose model to preview with.
+apps/kmp/*
+!apps/kmp/drills

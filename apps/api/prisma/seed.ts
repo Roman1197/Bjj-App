@@ -3,6 +3,8 @@
  * Idempotent — safe to re-run. `pnpm --filter @bjj/api seed`
  */
 import 'dotenv/config';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
 
@@ -115,12 +117,13 @@ async function main(): Promise<void> {
     await prisma.position.upsert({
       where: { slug: position.slug },
       create: position,
-      update: position,
+      // Create-only: once a row exists the admin site owns it, and a rerun must not undo edits.
+      update: {},
     });
   }
 
   for (const tag of TAGS) {
-    await prisma.tag.upsert({ where: { slug: tag.slug }, create: tag, update: tag });
+    await prisma.tag.upsert({ where: { slug: tag.slug }, create: tag, update: {} });
   }
 
   const positionIds = new Map(
@@ -356,6 +359,44 @@ async function seedPrograms(): Promise<void> {
   console.log(`Seeded ${programs.length} programs (${lessonCount} lessons)`);
 
   await seedAdmin();
+  await seedAppData();
+}
+
+/**
+ * The drill animations and the content translations, which the admin site edits from then on.
+ * Only what is missing is added: a drill, pose or translation that already exists is left as
+ * the admin site has it.
+ */
+async function seedAppData(): Promise<void> {
+  const drillsFile = process.env.DRILLS_FILE ?? resolve(__dirname, '../../kmp/drills/drills.json');
+  if (existsSync(drillsFile)) {
+    const library = JSON.parse(readFileSync(drillsFile, 'utf8')) as {
+      poses: Record<string, object>;
+      drills: Array<{ id: string; kind: string; title: string; steps: object[] }>;
+    };
+    await prisma.drillPose.createMany({
+      data: Object.entries(library.poses).map(([name, data]) => ({ name, data })),
+      skipDuplicates: true,
+    });
+    await prisma.drill.createMany({
+      data: library.drills.map((d, i) => ({ slug: d.id, kind: d.kind, title: d.title, steps: d.steps, sortOrder: i })),
+      skipDuplicates: true,
+    });
+    console.log(`Drills: ${await prisma.drill.count()} (${await prisma.drillPose.count()} base poses)`);
+  } else {
+    console.log(`No drills file at ${drillsFile}; skipped the drills`);
+  }
+
+  const translations = JSON.parse(
+    readFileSync(resolve(__dirname, 'data/content-translations.json'), 'utf8'),
+  ) as Record<string, Record<string, string>>;
+  await prisma.contentTranslation.createMany({
+    data: Object.entries(translations).flatMap(([locale, table]) =>
+      Object.entries(table).map(([source, text]) => ({ locale, source, text })),
+    ),
+    skipDuplicates: true,
+  });
+  console.log(`Content translations: ${await prisma.contentTranslation.count()}`);
 }
 
 /**

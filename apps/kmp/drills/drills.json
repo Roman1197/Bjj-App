@@ -683,6 +683,684 @@
      "bend": -1
     }
    }
+  },
+  "openGuard": {
+   "front": "a",
+   "a": {
+    "hip": [
+     102,
+     100
+    ],
+    "torso": 182,
+    "head": 186,
+    "armN": {
+     "to": [
+      124,
+      76
+     ],
+     "bend": 1
+    },
+    "armF": {
+     "to": [
+      120,
+      80
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      136,
+      82
+     ],
+     "bend": -1
+    },
+    "legF": {
+     "to": [
+      133,
+      88
+     ],
+     "bend": -1
+    }
+   },
+   "b": {
+    "hip": [
+     140,
+     83
+    ],
+    "torso": -98,
+    "head": -100,
+    "armN": {
+     "to": [
+      124,
+      78
+     ],
+     "bend": -1
+    },
+    "armF": {
+     "to": [
+      120,
+      82
+     ],
+     "bend": -1
+    },
+    "legN": {
+     "to": [
+      160,
+      104
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      157,
+      104
+     ],
+     "bend": 1
+    }
+   }
+  },
+  "butterflyGuard": {
+   "front": "a",
+   "a": {
+    "hip": [
+     98,
+     101
+    ],
+    "torso": -72,
+    "head": -76,
+    "armN": {
+     "to": [
+      124,
+      82
+     ],
+     "bend": 1
+    },
+    "armF": {
+     "to": [
+      120,
+      86
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      124,
+      98
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      121,
+      100
+     ],
+     "bend": 1
+    }
+   },
+   "b": {
+    "hip": [
+     134,
+     83
+    ],
+    "torso": -104,
+    "head": -106,
+    "armN": {
+     "to": [
+      112,
+      78
+     ],
+     "bend": -1
+    },
+    "armF": {
+     "to": [
+      108,
+      82
+     ],
+     "bend": -1
+    },
+    "legN": {
+     "to": [
+      154,
+      104
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      151,
+      104
+     ],
+     "bend": 1
+    }
+   }
+  },
+  "deLaRiva": {
+   "front": "a",
+   "a": {
+    "hip": [
+     102,
+     100
+    ],
+    "torso": 184,
+    "head": 188,
+    "armN": {
+     "to": [
+      124,
+      102
+     ],
+     "bend": 1
+    },
+    "armF": {
+     "to": [
+      126,
+      72
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      126,
+      86
+     ],
+     "bend": -1
+    },
+    "legF": {
+     "to": [
+      128,
+      68
+     ],
+     "bend": -1
+    }
+   },
+   "b": {
+    "hip": [
+     132,
+     64
+    ],
+    "torso": -96,
+    "head": -98,
+    "armN": {
+     "to": [
+      118,
+      82
+     ],
+     "bend": -1
+    },
+    "armF": {
+     "to": [
+      116,
+      86
+     ],
+     "bend": -1
+    },
+    "legN": {
+     "to": [
+      124,
+      104
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      142,
+      104
+     ],
+     "bend": 1
+    }
+   }
+  },
+  "kneeOnBelly": {
+   "front": "a",
+   "a": {
+    "hip": [
+     112,
+     72
+    ],
+    "torso": -112,
+    "head": -118,
+    "armN": {
+     "to": [
+      92,
+      94
+     ],
+     "bend": 1
+    },
+    "armF": {
+     "to": [
+      104,
+      96
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      126,
+      97
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      138,
+      104
+     ],
+     "bend": -1
+    }
+   },
+   "b": {
+    "hip": [
+     104,
+     100
+    ],
+    "torso": 180,
+    "head": 184,
+    "armN": {
+     "to": [
+      108,
+      88
+     ],
+     "bend": -1
+    },
+    "armF": {
+     "to": [
+      104,
+      90
+     ],
+     "bend": -1
+    },
+    "legN": {
+     "to": [
+      140,
+      103
+     ],
+     "bend": -1
+    },
+    "legF": {
+     "to": [
+      137,
+      104
+     ],
+     "bend": -1
+    }
+   }
+  },
+  "northSouth": {
+   "front": "a",
+   "a": {
+    "hip": [
+     142,
+     90
+    ],
+    "torso": 184,
+    "head": 192,
+    "armN": {
+     "to": [
+      98,
+      104
+     ],
+     "bend": 1
+    },
+    "armF": {
+     "to": [
+      102,
+      103
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      166,
+      104
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      163,
+      104
+     ],
+     "bend": 1
+    }
+   },
+   "b": {
+    "hip": [
+     78,
+     100
+    ],
+    "torso": 0,
+    "head": 4,
+    "armN": {
+     "to": [
+      116,
+      96
+     ],
+     "bend": -1
+    },
+    "armF": {
+     "to": [
+      112,
+      98
+     ],
+     "bend": -1
+    },
+    "legN": {
+     "to": [
+      40,
+      103
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      43,
+      104
+     ],
+     "bend": 1
+    }
+   }
+  },
+  "turtle": {
+   "front": "a",
+   "a": {
+    "hip": [
+     140,
+     72
+    ],
+    "torso": 196,
+    "head": 200,
+    "armN": {
+     "to": [
+      102,
+      92
+     ],
+     "bend": 1
+    },
+    "armF": {
+     "to": [
+      106,
+      90
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      152,
+      104
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      148,
+      104
+     ],
+     "bend": 1
+    }
+   },
+   "b": {
+    "hip": [
+     124,
+     86
+    ],
+    "torso": 192,
+    "head": 150,
+    "armN": {
+     "to": [
+      96,
+      104
+     ],
+     "bend": 1
+    },
+    "armF": {
+     "to": [
+      100,
+      104
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      140,
+      104
+     ],
+     "bend": -1
+    },
+    "legF": {
+     "to": [
+      136,
+      104
+     ],
+     "bend": -1
+    }
+   }
+  },
+  "standing": {
+   "front": "a",
+   "a": {
+    "hip": [
+     88,
+     64
+    ],
+    "torso": -84,
+    "head": -84,
+    "armN": {
+     "to": [
+      116,
+      46
+     ],
+     "bend": 1
+    },
+    "armF": {
+     "to": [
+      112,
+      58
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      94,
+      104
+     ],
+     "bend": -1
+    },
+    "legF": {
+     "to": [
+      78,
+      104
+     ],
+     "bend": -1
+    }
+   },
+   "b": {
+    "hip": [
+     124,
+     64
+    ],
+    "torso": -96,
+    "head": -96,
+    "armN": {
+     "to": [
+      96,
+      46
+     ],
+     "bend": -1
+    },
+    "armF": {
+     "to": [
+      100,
+      58
+     ],
+     "bend": -1
+    },
+    "legN": {
+     "to": [
+      118,
+      104
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      132,
+      104
+     ],
+     "bend": 1
+    }
+   }
+  },
+  "sideControlBottom": {
+   "front": "b",
+   "a": {
+    "hip": [
+     108,
+     100
+    ],
+    "torso": 180,
+    "head": 184,
+    "armN": {
+     "to": [
+      94,
+      86
+     ],
+     "bend": -1
+    },
+    "armF": {
+     "to": [
+      106,
+      88
+     ],
+     "bend": -1
+    },
+    "legN": {
+     "to": [
+      140,
+      103
+     ],
+     "bend": -1
+    },
+    "legF": {
+     "to": [
+      137,
+      104
+     ],
+     "bend": -1
+    }
+   },
+   "b": {
+    "hip": [
+     122,
+     84
+    ],
+    "neck": [
+     96,
+     92
+    ],
+    "head": 196,
+    "armN": {
+     "to": [
+      70,
+      100
+     ],
+     "bend": -1
+    },
+    "armF": {
+     "to": [
+      98,
+      104
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      144,
+      104
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      147,
+      104
+     ],
+     "bend": 1
+    }
+   }
+  },
+  "openGuardTop": {
+   "front": "b",
+   "a": {
+    "hip": [
+     124,
+     72
+    ],
+    "torso": -128,
+    "head": -132,
+    "armN": {
+     "to": [
+      110,
+      78
+     ],
+     "bend": -1
+    },
+    "armF": {
+     "to": [
+      112,
+      82
+     ],
+     "bend": -1
+    },
+    "legN": {
+     "to": [
+      122,
+      104
+     ],
+     "bend": 1
+    },
+    "legF": {
+     "to": [
+      140,
+      104
+     ],
+     "bend": 1
+    }
+   },
+   "b": {
+    "hip": [
+     92,
+     100
+    ],
+    "torso": 184,
+    "head": 188,
+    "armN": {
+     "to": [
+      104,
+      86
+     ],
+     "bend": 1
+    },
+    "armF": {
+     "to": [
+      100,
+      88
+     ],
+     "bend": 1
+    },
+    "legN": {
+     "to": [
+      112,
+      78
+     ],
+     "bend": -1
+    },
+    "legF": {
+     "to": [
+      110,
+      84
+     ],
+     "bend": -1
+    }
+   }
   }
  },
  "drills": [
@@ -738,6 +1416,83 @@
     {
      "from": "halfGuardBottom",
      "caption": "One of their legs trapped between yours. Get the underhook and come up on your side."
+    }
+   ]
+  },
+  {
+   "id": "open-guard",
+   "kind": "position",
+   "title": "Open Guard",
+   "steps": [
+    {
+     "from": "openGuard",
+     "caption": "On your back, feet on their hips and grips on their sleeves. Keep your knees between you and them."
+    }
+   ]
+  },
+  {
+   "id": "butterfly-guard",
+   "kind": "position",
+   "title": "Butterfly Guard",
+   "steps": [
+    {
+     "from": "butterflyGuard",
+     "caption": "Seated, both feet hooked inside their thighs, chest up. Underhook, then lift with a hook."
+    }
+   ]
+  },
+  {
+   "id": "de-la-riva",
+   "kind": "position",
+   "title": "De La Riva",
+   "steps": [
+    {
+     "from": "deLaRiva",
+     "caption": "Your leg hooks around their lead leg from outside, the other foot on their hip. Grip the ankle and a sleeve."
+    }
+   ]
+  },
+  {
+   "id": "knee-on-belly",
+   "kind": "position",
+   "title": "Knee on Belly",
+   "steps": [
+    {
+     "from": "kneeOnBelly",
+     "caption": "Shin across their stomach, far leg posted wide, hips up. Grip the collar and the far hip."
+    }
+   ]
+  },
+  {
+   "id": "north-south",
+   "kind": "position",
+   "title": "North-South",
+   "steps": [
+    {
+     "from": "northSouth",
+     "caption": "Chest on their chest, head to their hips, your knees down by their head. Arms in, hips low."
+    }
+   ]
+  },
+  {
+   "id": "turtle",
+   "kind": "position",
+   "title": "Turtle",
+   "steps": [
+    {
+     "from": "turtle",
+     "caption": "They are on knees and elbows; you are on their back, chest down, arms around them. Get the seatbelt first."
+    }
+   ]
+  },
+  {
+   "id": "standing",
+   "kind": "position",
+   "title": "Standing",
+   "steps": [
+    {
+     "from": "standing",
+     "caption": "Both standing in a collar tie, knees bent, heads up. Hand fight for inside position before you shoot."
     }
    ]
   },
@@ -2188,6 +2943,2472 @@
     {
      "from": "sideControlTop",
      "caption": "Cut all the way through, clear your trailing leg, and settle into side control."
+    }
+   ]
+  },
+  {
+   "id": "kimura-from-closed-guard",
+   "kind": "technique",
+   "title": "Kimura from Closed Guard",
+   "steps": [
+    {
+     "from": "closedGuard",
+     "caption": "When they post a hand on the mat, grab that wrist with your same-side hand.",
+     "b": {
+      "armN": {
+       "to": [
+        100,
+        104
+       ],
+       "bend": -1
+      }
+     },
+     "a": {
+      "armN": {
+       "to": [
+        101,
+        101
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "closedGuard",
+     "caption": "Sit up, reach over their shoulder and grab your own wrist: the figure-four.",
+     "a": {
+      "torso": -128,
+      "head": -126,
+      "armN": {
+       "to": [
+        101,
+        101
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        110,
+        92
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        100,
+        104
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       90,
+       96,
+       96,
+       78
+      ]
+     ]
+    },
+    {
+     "from": "closedGuard",
+     "caption": "Fall back to your side, open your guard and shrimp out for an angle.",
+     "a": {
+      "hip": [
+       100,
+       99
+      ],
+      "torso": 196,
+      "armN": {
+       "to": [
+        108,
+        94
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        110,
+        90
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        132,
+        80
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "torso": -134,
+      "head": -142,
+      "armN": {
+       "to": [
+        108,
+        96
+       ],
+       "bend": -1
+      }
+     }
+    },
+    {
+     "from": "closedGuard",
+     "caption": "Rotate their hand behind their back, slowly, until they tap.",
+     "a": {
+      "hip": [
+       100,
+       99
+      ],
+      "torso": 196,
+      "armN": {
+       "to": [
+        116,
+        84
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        118,
+        82
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        132,
+        80
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "torso": -134,
+      "head": -142,
+      "armN": {
+       "to": [
+        118,
+        84
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       106,
+       96,
+       118,
+       80
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guillotine-from-closed-guard",
+   "kind": "technique",
+   "title": "Guillotine from Closed Guard",
+   "steps": [
+    {
+     "from": "closedGuard",
+     "caption": "When their head drops forward, wrap your arm around the neck, forearm under the throat.",
+     "b": {
+      "torso": -150,
+      "head": -160,
+      "armN": {
+       "to": [
+        96,
+        100
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        92,
+        102
+       ],
+       "bend": -1
+      }
+     },
+     "a": {
+      "armN": {
+       "to": [
+        104,
+        84
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "closedGuard",
+     "caption": "Grip your own wrist and keep their head tight to your chest.",
+     "b": {
+      "torso": -150,
+      "head": -160,
+      "armN": {
+       "to": [
+        96,
+        100
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        92,
+        102
+       ],
+       "bend": -1
+      }
+     },
+     "a": {
+      "armN": {
+       "to": [
+        104,
+        84
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        102,
+        86
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "closedGuard",
+     "caption": "Close your guard high on their back.",
+     "b": {
+      "torso": -150,
+      "head": -160,
+      "armN": {
+       "to": [
+        96,
+        100
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        92,
+        102
+       ],
+       "bend": -1
+      }
+     },
+     "a": {
+      "armN": {
+       "to": [
+        104,
+        84
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        102,
+        86
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        126,
+        72
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        124,
+        76
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       142,
+       86,
+       128,
+       72
+      ]
+     ]
+    },
+    {
+     "from": "closedGuard",
+     "caption": "Arch back and pull your forearm up into their neck.",
+     "b": {
+      "torso": -150,
+      "head": -160,
+      "armN": {
+       "to": [
+        96,
+        100
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        92,
+        102
+       ],
+       "bend": -1
+      }
+     },
+     "a": {
+      "torso": 194,
+      "head": 200,
+      "armN": {
+       "to": [
+        104,
+        82
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        102,
+        84
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        126,
+        72
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        124,
+        76
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       104,
+       92,
+       104,
+       80
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flower-sweep",
+   "kind": "technique",
+   "title": "Flower Sweep",
+   "steps": [
+    {
+     "from": "closedGuard",
+     "caption": "Control one arm at the sleeve so they can't post with it.",
+     "a": {
+      "armN": {
+       "to": [
+        112,
+        88
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        108,
+        90
+       ],
+       "bend": -1
+      }
+     }
+    },
+    {
+     "from": "closedGuard",
+     "caption": "Reach your other arm under their opposite leg and hook it.",
+     "a": {
+      "armN": {
+       "to": [
+        112,
+        88
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        130,
+        100
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        108,
+        90
+       ],
+       "bend": -1
+      }
+     }
+    },
+    {
+     "from": "closedGuard",
+     "caption": "Open your guard and swing one leg high like a pendulum.",
+     "a": {
+      "hip": [
+       102,
+       99
+      ],
+      "torso": 188,
+      "armN": {
+       "to": [
+        112,
+        88
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        130,
+        100
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        118,
+        52
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        140,
+        88
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        108,
+        90
+       ],
+       "bend": -1
+      },
+      "torso": -122
+     },
+     "arrows": [
+      [
+       96,
+       64,
+       116,
+       50
+      ]
+     ]
+    },
+    {
+     "from": "mountTop",
+     "caption": "Chop them over toward the trapped arm and come up in mount."
+    }
+   ]
+  },
+  {
+   "id": "armbar-from-mount",
+   "kind": "technique",
+   "title": "Armbar from Mount",
+   "steps": [
+    {
+     "from": "mountTop",
+     "caption": "From high mount, trap one arm against your chest with both arms.",
+     "a": {
+      "hip": [
+       92,
+       88
+      ],
+      "armN": {
+       "to": [
+        94,
+        70
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        92,
+        72
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        94,
+        72
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        90,
+        94
+       ],
+       "bend": -1
+      }
+     }
+    },
+    {
+     "from": "mountTop",
+     "caption": "Post on their chest and swing your leg over their head, sitting close to the shoulder.",
+     "a": {
+      "hip": [
+       84,
+       94
+      ],
+      "torso": -86,
+      "head": -90,
+      "armN": {
+       "to": [
+        92,
+        74
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        80,
+        100
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        62,
+        98
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        103,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        92,
+        74
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       96,
+       62,
+       70,
+       84
+      ]
+     ]
+    },
+    {
+     "from": "mountTop",
+     "caption": "Knees together, their thumb up, and lie back.",
+     "a": {
+      "hip": [
+       84,
+       98
+      ],
+      "torso": -18,
+      "head": -14,
+      "armN": {
+       "to": [
+        90,
+        72
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        92,
+        74
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        62,
+        98
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        100,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        90,
+        72
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       84,
+       80,
+       104,
+       76
+      ]
+     ]
+    },
+    {
+     "from": "mountTop",
+     "caption": "Lift your hips slowly until they tap.",
+     "a": {
+      "hip": [
+       84,
+       94
+      ],
+      "torso": -14,
+      "head": -10,
+      "armN": {
+       "to": [
+        88,
+        70
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        90,
+        72
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        62,
+        96
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        100,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        88,
+        70
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       84,
+       104,
+       84,
+       96
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "americana-from-side-control",
+   "kind": "technique",
+   "title": "Americana from Side Control",
+   "steps": [
+    {
+     "from": "sideControlTop",
+     "caption": "Pin their far wrist to the mat beside their head, elbow bent, palm up.",
+     "a": {
+      "armN": {
+       "to": [
+        74,
+        94
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        74,
+        94
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "sideControlTop",
+     "caption": "Slide your other hand under their upper arm and grip your own wrist.",
+     "a": {
+      "armN": {
+       "to": [
+        74,
+        94
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        76,
+        96
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        74,
+        94
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "sideControlTop",
+     "caption": "Keep your chest heavy so they can't turn into you.",
+     "a": {
+      "hip": [
+       122,
+       86
+      ],
+      "armN": {
+       "to": [
+        74,
+        94
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        76,
+        96
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        74,
+        94
+       ],
+       "bend": 1
+      }
+     },
+     "arrows": [
+      [
+       104,
+       78,
+       104,
+       88
+      ]
+     ]
+    },
+    {
+     "from": "sideControlTop",
+     "caption": "Paint their hand toward their hip and lift the elbow, slowly.",
+     "a": {
+      "armN": {
+       "to": [
+        84,
+        102
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        82,
+        98
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        84,
+        102
+       ],
+       "bend": 1
+      }
+     },
+     "arrows": [
+      [
+       72,
+       100,
+       86,
+       104
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "side-control-frame-and-shrimp",
+   "kind": "technique",
+   "title": "Side Control: Frame and Shrimp",
+   "steps": [
+    {
+     "from": "sideControlBottom",
+     "caption": "Build frames: forearm across their neck, other hand on their near hip.",
+     "a": {
+      "armN": {
+       "to": [
+        96,
+        90
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        120,
+        86
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "sideControlBottom",
+     "caption": "Bridge into them to open a sliver of space.",
+     "a": {
+      "hip": [
+       108,
+       92
+      ],
+      "armN": {
+       "to": [
+        96,
+        86
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        120,
+        82
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        132,
+        103
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        129,
+        104
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "hip": [
+       122,
+       78
+      ],
+      "neck": [
+       96,
+       86
+      ]
+     },
+     "arrows": [
+      [
+       108,
+       104,
+       108,
+       94
+      ]
+     ]
+    },
+    {
+     "from": "sideControlBottom",
+     "caption": "Shrimp your hips away and bring your near knee into the gap.",
+     "a": {
+      "hip": [
+       100,
+       100
+      ],
+      "armN": {
+       "to": [
+        96,
+        88
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        118,
+        84
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        116,
+        82
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        128,
+        104
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "hip": [
+       124,
+       82
+      ],
+      "neck": [
+       98,
+       88
+      ]
+     },
+     "arrows": [
+      [
+       110,
+       100,
+       96,
+       100
+      ]
+     ]
+    },
+    {
+     "from": "closedGuard",
+     "caption": "Get the knee shield in and recover your guard."
+    }
+   ]
+  },
+  {
+   "id": "bow-and-arrow-choke",
+   "kind": "technique",
+   "title": "Bow and Arrow Choke",
+   "steps": [
+    {
+     "from": "backControl",
+     "caption": "From the back, feed your top hand deep into their far collar.",
+     "a": {
+      "armN": {
+       "to": [
+        96,
+        74
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "backControl",
+     "caption": "Let one hook go and grab their near pant leg at the knee.",
+     "a": {
+      "armN": {
+       "to": [
+        96,
+        74
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        76,
+        96
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        104,
+        104
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "backControl",
+     "caption": "Turn onto your side and swing your freed leg over their near hip.",
+     "a": {
+      "hip": [
+       118,
+       100
+      ],
+      "torso": -58,
+      "head": -56,
+      "armN": {
+       "to": [
+        98,
+        76
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        76,
+        96
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        98,
+        88
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "torso": -62,
+      "head": -80
+     }
+    },
+    {
+     "from": "backControl",
+     "caption": "Pull the collar and the leg in opposite directions to finish.",
+     "a": {
+      "hip": [
+       120,
+       100
+      ],
+      "torso": -40,
+      "head": -38,
+      "armN": {
+       "to": [
+        108,
+        74
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        70,
+        98
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        98,
+        88
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "torso": -48,
+      "head": -66
+     },
+     "arrows": [
+      [
+       98,
+       72,
+       112,
+       70
+      ],
+      [
+       76,
+       96,
+       64,
+       99
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "old-school-sweep",
+   "kind": "technique",
+   "title": "Old School Sweep",
+   "steps": [
+    {
+     "from": "halfGuardBottom",
+     "caption": "Win the deep underhook and come up onto your side.",
+     "a": {
+      "torso": 204,
+      "head": 206,
+      "armN": {
+       "to": [
+        126,
+        78
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "halfGuardBottom",
+     "caption": "Reach under and grab the ankle of the leg trapped between yours.",
+     "a": {
+      "torso": 204,
+      "head": 206,
+      "armN": {
+       "to": [
+        126,
+        78
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        118,
+        103
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "halfGuardBottom",
+     "caption": "Drive forward with your underhook and head; they can't post the trapped leg.",
+     "a": {
+      "hip": [
+       108,
+       98
+      ],
+      "torso": 218,
+      "head": 220,
+      "armN": {
+       "to": [
+        128,
+        76
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        120,
+        103
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "hip": [
+       128,
+       84
+      ],
+      "neck": [
+       104,
+       74
+      ]
+     },
+     "arrows": [
+      [
+       100,
+       82,
+       118,
+       76
+      ]
+     ]
+    },
+    {
+     "from": "halfGuardTop",
+     "caption": "They tip over: come up on top."
+    }
+   ]
+  },
+  {
+   "id": "double-leg-takedown",
+   "kind": "technique",
+   "title": "Double Leg Takedown",
+   "steps": [
+    {
+     "from": "standing",
+     "caption": "Close the distance and change levels by bending your knees.",
+     "a": {
+      "hip": [
+       90,
+       76
+      ],
+      "torso": -58,
+      "head": -56,
+      "armN": {
+       "to": [
+        110,
+        66
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        108,
+        70
+       ],
+       "bend": -1
+      },
+      "legN": {
+       "to": [
+        102,
+        104
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        74,
+        104
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "standing",
+     "caption": "Take a deep step between their feet, knee down near their front foot.",
+     "a": {
+      "hip": [
+       104,
+       84
+      ],
+      "torso": -30,
+      "head": -28,
+      "armN": {
+       "to": [
+        126,
+        84
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        124,
+        88
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        96,
+        104
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        76,
+        102
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       84,
+       96,
+       102,
+       96
+      ]
+     ]
+    },
+    {
+     "from": "standing",
+     "caption": "Wrap both legs behind the knees, head tight to their side.",
+     "a": {
+      "hip": [
+       106,
+       84
+      ],
+      "torso": -26,
+      "head": -60,
+      "armN": {
+       "to": [
+        130,
+        84
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        128,
+        88
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        98,
+        104
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        78,
+        102
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "torso": -104,
+      "head": -110
+     }
+    },
+    {
+     "from": "standing",
+     "caption": "Drive through them, turning the corner, and land on top.",
+     "a": {
+      "hip": [
+       118,
+       86
+      ],
+      "torso": -14,
+      "head": -10,
+      "armN": {
+       "to": [
+        146,
+        96
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        144,
+        98
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        108,
+        104
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        90,
+        104
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "hip": [
+       146,
+       100
+      ],
+      "torso": 4,
+      "head": 6,
+      "armN": {
+       "to": [
+        160,
+        92
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        158,
+        96
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        126,
+        82
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        124,
+        86
+       ],
+       "bend": 1
+      }
+     },
+     "arrows": [
+      [
+       110,
+       76,
+       132,
+       82
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "osoto-gari",
+   "kind": "technique",
+   "title": "Osoto Gari",
+   "steps": [
+    {
+     "from": "standing",
+     "caption": "Grip sleeve and collar and push their weight back onto one heel.",
+     "b": {
+      "torso": -106,
+      "head": -108
+     },
+     "arrows": [
+      [
+       110,
+       50,
+       122,
+       46
+      ]
+     ]
+    },
+    {
+     "from": "standing",
+     "caption": "Step your support foot beside their foot, chest to chest.",
+     "a": {
+      "hip": [
+       100,
+       64
+      ],
+      "torso": -80,
+      "legF": {
+       "to": [
+        110,
+        104
+       ],
+       "bend": -1
+      },
+      "legN": {
+       "to": [
+        98,
+        104
+       ],
+       "bend": -1
+      },
+      "armN": {
+       "to": [
+        120,
+        46
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        118,
+        56
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "torso": -108,
+      "head": -110
+     }
+    },
+    {
+     "from": "standing",
+     "caption": "Swing your leg past theirs and reap it backward, thigh against thigh.",
+     "a": {
+      "hip": [
+       104,
+       64
+      ],
+      "torso": -64,
+      "head": -62,
+      "legF": {
+       "to": [
+        112,
+        104
+       ],
+       "bend": -1
+      },
+      "legN": {
+       "to": [
+        136,
+        84
+       ],
+       "bend": -1
+      },
+      "armN": {
+       "to": [
+        124,
+        50
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        122,
+        58
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "hip": [
+       128,
+       66
+      ],
+      "torso": -116,
+      "head": -118,
+      "legN": {
+       "to": [
+        140,
+        86
+       ],
+       "bend": 1
+      }
+     },
+     "arrows": [
+      [
+       124,
+       74,
+       142,
+       84
+      ]
+     ]
+    },
+    {
+     "from": "standing",
+     "caption": "They fall onto their back; keep your balance and hold the grips.",
+     "a": {
+      "hip": [
+       108,
+       66
+      ],
+      "torso": -62,
+      "head": -60,
+      "armN": {
+       "to": [
+        126,
+        84
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        124,
+        88
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        100,
+        104
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        116,
+        104
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "hip": [
+       146,
+       100
+      ],
+      "torso": 2,
+      "head": 4,
+      "armN": {
+       "to": [
+        130,
+        92
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        132,
+        94
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        176,
+        103
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        174,
+        104
+       ],
+       "bend": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "tripod-sweep",
+   "kind": "technique",
+   "title": "Tripod Sweep",
+   "steps": [
+    {
+     "from": "deLaRiva",
+     "caption": "Grab the heel of one of their legs.",
+     "a": {
+      "armN": {
+       "to": [
+        124,
+        103
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "deLaRiva",
+     "caption": "Hook your foot behind that same ankle so it can't step back.",
+     "a": {
+      "armN": {
+       "to": [
+        124,
+        103
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        128,
+        102
+       ],
+       "bend": -1
+      }
+     }
+    },
+    {
+     "from": "deLaRiva",
+     "caption": "Push their other hip with your free foot, straightening your leg.",
+     "a": {
+      "armN": {
+       "to": [
+        124,
+        103
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        128,
+        102
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        140,
+        66
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "hip": [
+       140,
+       64
+      ],
+      "torso": -84,
+      "head": -82,
+      "legF": {
+       "to": [
+        150,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "arrows": [
+      [
+       128,
+       66,
+       146,
+       64
+      ]
+     ]
+    },
+    {
+     "from": "deLaRiva",
+     "caption": "As they fall back, come up on top.",
+     "a": {
+      "hip": [
+       110,
+       92
+      ],
+      "torso": -50,
+      "head": -48,
+      "armN": {
+       "to": [
+        132,
+        94
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        134,
+        90
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        102,
+        104
+       ],
+       "bend": -1
+      },
+      "legF": {
+       "to": [
+        124,
+        104
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "hip": [
+       148,
+       100
+      ],
+      "torso": 4,
+      "head": 6,
+      "armN": {
+       "to": [
+        160,
+        92
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        158,
+        96
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        130,
+        84
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        128,
+        88
+       ],
+       "bend": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "toreando-pass",
+   "kind": "technique",
+   "title": "Toreando Pass",
+   "steps": [
+    {
+     "from": "openGuardTop",
+     "caption": "Grip both their legs at the knees."
+    },
+    {
+     "from": "openGuardTop",
+     "caption": "Push the legs to one side and pin them to the mat.",
+     "a": {
+      "hip": [
+       126,
+       72
+      ],
+      "torso": -122,
+      "armN": {
+       "to": [
+        116,
+        96
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        118,
+        98
+       ],
+       "bend": -1
+      }
+     },
+     "b": {
+      "legN": {
+       "to": [
+        120,
+        102
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        118,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "arrows": [
+      [
+       114,
+       82,
+       118,
+       98
+      ]
+     ]
+    },
+    {
+     "from": "openGuardTop",
+     "caption": "Circle around to the other side, staying low.",
+     "a": {
+      "hip": [
+       110,
+       74
+      ],
+      "torso": -132,
+      "head": -136,
+      "armN": {
+       "to": [
+        114,
+        98
+       ],
+       "bend": -1
+      },
+      "armF": {
+       "to": [
+        98,
+        96
+       ],
+       "bend": -1
+      },
+      "legN": {
+       "to": [
+        102,
+        104
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        130,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "legN": {
+       "to": [
+        122,
+        102
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        120,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "arrows": [
+      [
+       134,
+       60,
+       114,
+       62
+      ]
+     ]
+    },
+    {
+     "from": "sideControlTop",
+     "caption": "Settle into side control, chest down, before you let go."
+    }
+   ]
+  },
+  {
+   "id": "back-take-from-turtle",
+   "kind": "technique",
+   "title": "Back Take from Turtle",
+   "steps": [
+    {
+     "from": "turtle",
+     "caption": "Chest on their back and take a seatbelt grip."
+    },
+    {
+     "from": "turtle",
+     "caption": "Put in the near-side hook, keeping your chest pressed to them.",
+     "a": {
+      "legN": {
+       "to": [
+        128,
+        98
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "backControl",
+     "caption": "Roll to your side, pulling them on top of you, and put in the second hook.",
+     "a": {
+      "legF": {
+       "to": [
+        110,
+        104
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "backControl",
+     "caption": "Settle into back control with the seatbelt tight."
+    }
+   ]
+  },
+  {
+   "id": "armbar-from-knee-on-belly",
+   "kind": "technique",
+   "title": "Armbar from Knee on Belly",
+   "steps": [
+    {
+     "from": "kneeOnBelly",
+     "caption": "When they push your knee, grab that arm and pull it up.",
+     "a": {
+      "armN": {
+       "to": [
+        100,
+        76
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        102,
+        78
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        100,
+        76
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       100,
+       90,
+       100,
+       78
+      ]
+     ]
+    },
+    {
+     "from": "kneeOnBelly",
+     "caption": "Step your far leg around their head.",
+     "a": {
+      "hip": [
+       96,
+       80
+      ],
+      "torso": -96,
+      "head": -96,
+      "armN": {
+       "to": [
+        98,
+        76
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        100,
+        78
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        64,
+        98
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        110,
+        96
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        98,
+        76
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       130,
+       96,
+       70,
+       92
+      ]
+     ]
+    },
+    {
+     "from": "kneeOnBelly",
+     "caption": "Sit down close to their shoulder, knees together, thumb up.",
+     "a": {
+      "hip": [
+       84,
+       98
+      ],
+      "torso": -92,
+      "head": -92,
+      "armN": {
+       "to": [
+        90,
+        74
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        92,
+        76
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        62,
+        98
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        104,
+        96
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        90,
+        74
+       ],
+       "bend": -1
+      }
+     }
+    },
+    {
+     "from": "kneeOnBelly",
+     "caption": "Lie back and lift your hips slowly.",
+     "a": {
+      "hip": [
+       84,
+       96
+      ],
+      "torso": -14,
+      "head": -10,
+      "armN": {
+       "to": [
+        88,
+        72
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        90,
+        74
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        62,
+        96
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        104,
+        94
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        88,
+        72
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       84,
+       104,
+       84,
+       96
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "north-south-choke",
+   "kind": "technique",
+   "title": "North-South Choke",
+   "steps": [
+    {
+     "from": "northSouth",
+     "caption": "Wrap your arm under their neck, their near arm trapped outside.",
+     "a": {
+      "armN": {
+       "to": [
+        110,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        124,
+        90
+       ],
+       "bend": -1
+      }
+     }
+    },
+    {
+     "from": "northSouth",
+     "caption": "Grip your own wrist, ribs tight against their neck.",
+     "a": {
+      "armN": {
+       "to": [
+        110,
+        104
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        108,
+        103
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        124,
+        90
+       ],
+       "bend": -1
+      }
+     }
+    },
+    {
+     "from": "northSouth",
+     "caption": "Sprawl your hips back and drop your chest to close the choke.",
+     "a": {
+      "hip": [
+       150,
+       94
+      ],
+      "torso": 186,
+      "head": 196,
+      "armN": {
+       "to": [
+        110,
+        104
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        108,
+        103
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        178,
+        104
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        175,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        124,
+        90
+       ],
+       "bend": -1
+      }
+     },
+     "arrows": [
+      [
+       146,
+       88,
+       160,
+       90
+      ]
+     ]
+    },
+    {
+     "from": "northSouth",
+     "caption": "Hold until they tap; keep your hips heavy.",
+     "a": {
+      "hip": [
+       150,
+       97
+      ],
+      "torso": 188,
+      "head": 198,
+      "armN": {
+       "to": [
+        110,
+        104
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        108,
+        103
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        178,
+        104
+       ],
+       "bend": 1
+      },
+      "legF": {
+       "to": [
+        175,
+        104
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "armN": {
+       "to": [
+        124,
+        90
+       ],
+       "bend": -1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "butterfly-hook-sweep",
+   "kind": "technique",
+   "title": "Butterfly Hook Sweep",
+   "steps": [
+    {
+     "from": "butterflyGuard",
+     "caption": "Win an underhook on one side and control their other arm.",
+     "a": {
+      "armN": {
+       "to": [
+        130,
+        78
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        118,
+        76
+       ],
+       "bend": 1
+      }
+     }
+    },
+    {
+     "from": "butterflyGuard",
+     "caption": "Fall to your side toward the arm you control, pulling them onto you.",
+     "a": {
+      "hip": [
+       96,
+       100
+      ],
+      "torso": 204,
+      "head": 206,
+      "armN": {
+       "to": [
+        118,
+        82
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        112,
+        84
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "hip": [
+       128,
+       84
+      ],
+      "torso": -142,
+      "head": -148
+     },
+     "arrows": [
+      [
+       124,
+       66,
+       110,
+       76
+      ]
+     ]
+    },
+    {
+     "from": "butterflyGuard",
+     "caption": "Lift with the hook, raising their leg as you roll.",
+     "a": {
+      "hip": [
+       96,
+       100
+      ],
+      "torso": 204,
+      "head": 206,
+      "armN": {
+       "to": [
+        116,
+        80
+       ],
+       "bend": 1
+      },
+      "armF": {
+       "to": [
+        110,
+        82
+       ],
+       "bend": 1
+      },
+      "legN": {
+       "to": [
+        118,
+        72
+       ],
+       "bend": 1
+      }
+     },
+     "b": {
+      "hip": [
+       120,
+       72
+      ],
+      "torso": -168,
+      "head": -172,
+      "legN": {
+       "to": [
+        124,
+        54
+       ],
+       "bend": 1
+      }
+     },
+     "arrows": [
+      [
+       116,
+       86,
+       116,
+       70
+      ]
+     ]
+    },
+    {
+     "from": "mountTop",
+     "caption": "Follow through and land on top in mount."
     }
    ]
   }

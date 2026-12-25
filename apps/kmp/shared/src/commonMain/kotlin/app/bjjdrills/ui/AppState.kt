@@ -1,5 +1,7 @@
 package app.bjjdrills.ui
 
+import app.bjjdrills.i18n.ServerContent
+import app.bjjdrills.drills.DrillLibrary
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,8 +22,14 @@ import app.bjjdrills.data.normalizeServerUrl
 import app.bjjdrills.i18n.I18n
 import app.bjjdrills.i18n.Language
 import app.bjjdrills.i18n.S
+import app.bjjdrills.i18n.T
+import app.bjjdrills.data.Plan
 import app.bjjdrills.platform.deviceLanguageCode
 import app.bjjdrills.platform.KeyValueStore
+import app.bjjdrills.platform.NoPlatformAuth
+import app.bjjdrills.platform.PlatformAuth
+import app.bjjdrills.data.Belt
+import app.bjjdrills.util.deviceZone
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +70,12 @@ sealed interface Route {
             is Classes -> S.routeClasses
             is Register -> S.routeRegister
             is TimetableRoute -> S.routeTimetable
+            is SessionBuilder -> T.routeBuilder
+            is PlanPreview -> T.routePreview
+            is SessionRunner -> T.routeRunner
+            Plans -> T.routePlans
+            is SavedPlan -> T.routePlans
+            is Warmups -> T.routeWarmups
         }
 
     data class Technique(val slug: String) : Route
@@ -77,6 +91,17 @@ sealed interface Route {
     data class Classes(val academyId: String) : Route
     data class Register(val academyId: String, val classId: String) : Route
     data class TimetableRoute(val academyId: String) : Route
+
+    /** The session builder, optionally started from a position. */
+    data class SessionBuilder(val positionSlug: String? = null) : Route
+    /** A generated (or saved) plan, before training it. */
+    data class PlanPreview(val plan: Plan) : Route
+    /** The timer, running one session of [plan]. */
+    data class SessionRunner(val plan: Plan, val sessionIndex: Int = 0) : Route
+    data object Plans : Route
+    data class SavedPlan(val id: String) : Route
+    /** The exercise library; from a position, only the exercises for that position. */
+    data class Warmups(val positionSlug: String? = null) : Route
 }
 
 class Navigator {
@@ -118,18 +143,36 @@ class Navigator {
  * The app's one piece of global state: which backend it talks to, who is signed in, where the
  * user is. Screens read it through [LocalApp].
  */
-class AppState(private val store: KeyValueStore) {
+/** The pages before signing in. RESET follows FORGOT, once a code has been sent. */
+enum class AuthPage { SIGN_IN, SIGN_UP, FORGOT, RESET }
+
+class AppState(
+    private val store: KeyValueStore,
+    /** The phone's own sign-in (Google on Android). Tests and iOS go without. */
+    val platformAuth: PlatformAuth = NoPlatformAuth,
+) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     val navigator = Navigator()
     val snackbar = SnackbarHostState()
 
-    var backend by mutableStateOf<Backend?>(null)
-        private set
+    private var backendState by mutableStateOf<Backend?>(null)
+
+    /** Setting it also fetches what the admin site manages: the drills and the translations. */
+    var backend: Backend?
+        get() = backendState
+        private set(value) {
+            backendState = value
+            loadAppData(value)
+        }
     var me by mutableStateOf<MeResponse?>(null)
         private set
     var booting by mutableStateOf(true)
         private set
     var signInNotice by mutableStateOf<String?>(null)
+
+    /** Which sign-in page shows, and the email carried from one to the next. */
+    var authPage by mutableStateOf(AuthPage.SIGN_IN)
+    var authEmail by mutableStateOf("")
 
     /** Bumped after every change, so whatever is on screen reloads with it. */
     var dataVersion by mutableIntStateOf(0)
@@ -149,14 +192,56 @@ class AppState(private val store: KeyValueStore) {
         languageChoice = language
         store.set(LANGUAGE_KEY, language?.code)
         I18n.language = language ?: Language.forCode(deviceLanguageCode())
-        // Loaded content (technique notes, programs) is translated as it loads: load it again.
+        // Loaded content (technique notes, programs) is translated as it loads: load it again,
+        // once this language's translations are in from the server.
+        backend?.let { loadTranslations(it) }
         changed()
     }
 
-    fun restore() {
+    /**
+     * The server's drill animations and content translations, edited on the admin site. Any
+     * failure keeps what the app has built in: a missing extra never stops the app working.
+     */
+    private fun loadAppData(current: Backend?) {
+        if (current == null) {
+            DrillLibrary.use(null)
+            ServerContent.tables = emptyMap()
+            return
+        }
+        scope.launch {
+            DrillLibrary.use(attemptOrNull { current.drillLibrary() })
+            changed()
+        }
+        loadTranslations(current)
+    }
+
+    private fun loadTranslations(current: Backend) {
+        val language = I18n.language
+        scope.launch {
+            val table = attemptOrNull { current.contentTranslations(language) } ?: return@launch
+            ServerContent.tables = ServerContent.tables + (language to table)
+            changed()
+        }
+    }
+
+    private suspend fun <T> attemptOrNull(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
+    /**
+     * Picks up where the app left off. [allAccess] is the all-access test build: with nothing
+     * saved yet it opens straight into the demo as admin, where every technique, program and
+     * early-access item is unlocked. Signing out still leads to the normal sign-in screen.
+     */
+    fun restore(allAccess: Boolean = false) {
         scope.launch {
             try {
                 when (store.get(MODE_KEY)) {
+                    null -> if (allAccess) startDemo(asAdmin = true)
                     MODE_DEMO -> startDemo()
                     MODE_DEMO_ADMIN -> startDemo(asAdmin = true)
                     MODE_SERVER -> {
@@ -190,21 +275,78 @@ class AppState(private val store: KeyValueStore) {
     }
 
     /** Throws [ApiException] with a message to show when the server says no. */
-    suspend fun signIn(serverInput: String, email: String, password: String, register: Boolean) {
+    suspend fun signIn(serverInput: String, email: String, password: String) =
+        enter(serverInput) { it.login(email.trim().lowercase(), password) }
+
+    suspend fun register(serverInput: String, name: String, email: String, password: String, belt: Belt) =
+        enter(serverInput) {
+            try {
+                it.register(email.trim().lowercase(), password, name.trim(), belt, deviceZone().id)
+            } catch (e: ApiException) {
+                // The server will not say whether the address is taken; ours points to the ways in.
+                throw if (e.status == 409) ApiException(409, S.accountExists) else e
+            }
+        }
+
+    /** Emails a code, in the app's language, and moves on to the page that takes it. */
+    suspend fun forgotPassword(serverInput: String, email: String) {
+        val server = rememberServer(serverInput)
+        HttpBackend(server, store, ::sessionEnded).forgotPassword(email.trim().lowercase(), I18n.language.code)
+        authEmail = email.trim()
+        authPage = AuthPage.RESET
+    }
+
+    /** The code and a new password: sets it and signs in, signing every other device out. */
+    suspend fun resetPassword(serverInput: String, email: String, code: String, password: String) {
+        enter(serverInput) {
+            try {
+                it.resetPassword(email.trim().lowercase(), code.trim(), password)
+            } catch (e: ApiException) {
+                throw if (e.status == 400) ApiException(400, S.codeWrong) else e
+            }
+        }
+        toast(S.passwordChanged)
+    }
+
+    /** Google's account picker, then the server: the account is made on the first visit. */
+    suspend fun signInWithGoogle(serverInput: String) {
+        if (!platformAuth.googleAvailable) throw ApiException(-1, S.googleNotSetUp)
+        val server = rememberServer(serverInput)
+        val account = platformAuth.google() ?: return // closed the picker
+        enter(server) {
+            try {
+                it.socialLogin("google", account.idToken, account.displayName?.takeIf { name -> name.trim().length >= 2 })
+            } catch (e: ApiException) {
+                throw if (e.status == 401) ApiException(401, S.googleRefused) else e
+            }
+        }
+    }
+
+    private fun rememberServer(serverInput: String): String {
         val server = normalizeServerUrl(serverInput)
         require(server.isNotEmpty()) { S.enterServer }
         store.set(SERVER_KEY, server)
-        val http = HttpBackend(server, store, ::sessionEnded)
-        if (register) {
-            http.register(email.trim().lowercase(), password, email.substringBefore('@').ifBlank { "Grappler" })
-        } else {
-            http.login(email.trim().lowercase(), password)
-        }
+        return server
+    }
+
+    /** Signs in through [action], then loads the account and opens the app. */
+    private suspend fun enter(serverInput: String, action: suspend (HttpBackend) -> Unit) {
+        val http = HttpBackend(rememberServer(serverInput), store, ::sessionEnded)
+        action(http)
         me = http.me()
         backend = http
         store.set(MODE_KEY, MODE_SERVER)
         signInNotice = null
+        authPage = AuthPage.SIGN_IN
         navigator.switchTab(Tab.LIBRARY)
+    }
+
+    /** The phone's back: the sign-in pages first, then the app's screens. False leaves the app. */
+    fun back(): Boolean = when {
+        backend != null -> navigator.back()
+        authPage == AuthPage.RESET -> { authPage = AuthPage.FORGOT; true }
+        authPage != AuthPage.SIGN_IN -> { authPage = AuthPage.SIGN_IN; true }
+        else -> false
     }
 
     suspend fun refreshMe() {

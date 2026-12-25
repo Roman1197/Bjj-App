@@ -298,6 +298,42 @@ abstract class Strings {
     abstract val removeSlotTitle: String
     abstract fun removeSlotBody(title: String, whenText: String): String
 
+
+    // Account screens
+    abstract val signInTitle: String
+    abstract val signUpTitle: String
+    abstract val displayName: String
+    abstract val confirmPassword: String
+    abstract val passwordsDontMatch: String
+    abstract val beltLabel: String
+    abstract val signUpButton: String
+    abstract val creatingAccount: String
+    abstract val haveAccount: String
+    abstract val newHere: String
+    abstract val forgotPassword: String
+    abstract val forgotTitle: String
+    abstract val forgotBody: String
+    abstract val sendCode: String
+    abstract val sending: String
+    abstract fun codeSentTo(email: String): String
+    abstract val resetTitle: String
+    abstract val codeLabel: String
+    abstract val newPassword: String
+    abstract val setPassword: String
+    abstract val resendCode: String
+    abstract val codeWrong: String
+    abstract val continueWithGoogle: String
+    abstract val googleNotSetUp: String
+    abstract val orDivider: String
+    abstract val back: String
+    abstract val emailInvalid: String
+    abstract val nameTooShort: String
+    abstract val accountExists: String
+    abstract val passwordChanged: String
+    abstract fun serverChange(server: String): String
+    abstract val codeExpiry: String
+    abstract val googleRefused: String
+
     fun ruleset(r: Ruleset): String = when (r) {
         Ruleset.GI -> gi
         Ruleset.NOGI -> noGi

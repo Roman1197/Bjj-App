@@ -88,11 +88,16 @@ class DemoBackend(
         val related: List<String> = emptyList(),
         /** For early-access items: when everyone at [tier] can open it; ELITE gets it now. */
         val opensInDays: Int? = null,
+        /** Position and numbered steps, as the API's `body`; from the curriculum. */
+        val body: String? = null,
     ) {
         val id get() = "t-$slug"
         val name get() = nameEn.localized()
         val position get() = positionEn.localized()
-        val positionId get() = positionEn.lowercase().replace(' ', '-')
+        /** The seed's position slug: "De La Riva Guard" is `de-la-riva`, like the API's. */
+        val positionId get() = Curriculum.POSITION_NAMES.entries
+            .firstOrNull { it.value == positionEn || "${it.value} Guard" == positionEn }?.key
+            ?: positionEn.lowercase().replace(' ', '-')
         val summary get() = summaryEn.localized()
         val details get() = detailsEn.map { it.localized() }
         val mistakes get() = mistakesEn.map { it.localized() }
@@ -101,7 +106,7 @@ class DemoBackend(
         val searchText get() = listOf(nameEn, positionEn, name, position).joinToString(" ").lowercase()
     }
 
-    private val techniques = listOf(
+    private val handWritten = listOf(
         Tech(
             "armbar-from-closed-guard", "Armbar from Closed Guard", TechniqueType.SUBMISSION, Level.FUNDAMENTAL, Ruleset.BOTH,
             "Closed Guard", AccessTier.FREE,
@@ -227,6 +232,40 @@ class DemoBackend(
         ),
     )
 
+    /**
+     * The hand-written techniques above, with their steps from the curriculum, followed by every
+     * other curriculum technique (docs/curriculum, exported into CurriculumData.kt). Curriculum
+     * techniques sit behind tiers by belt, so the demo shows locks: white belt free, blue and
+     * purple Pro, brown and black Elite. As admin (and in the all-access build) all of it opens.
+     */
+    private val techniques: List<Tech> = run {
+        val curriculum = Curriculum.techniques
+        val bySlug = curriculum.associateBy { it.slug }
+        val known = handWritten.map { it.slug }.toSet()
+        handWritten.map { t ->
+            val c = bySlug[t.slug] ?: return@map t
+            Tech(t.slug, t.nameEn, t.type, t.level, t.ruleset, t.positionEn, t.tier, t.summaryEn, t.detailsEn, t.mistakesEn, t.related, t.opensInDays, c.body)
+        } + curriculum.filter { it.slug !in known }.map { c ->
+            Tech(
+                slug = c.slug,
+                nameEn = c.name,
+                type = c.type,
+                level = c.level,
+                ruleset = c.ruleset,
+                positionEn = c.position?.let { Curriculum.POSITION_NAMES[it] } ?: "General",
+                tier = when (c.belt) {
+                    Belt.WHITE -> AccessTier.FREE
+                    Belt.BLUE, Belt.PURPLE -> AccessTier.PRO
+                    else -> AccessTier.ELITE
+                },
+                summaryEn = "",
+                detailsEn = listOf(c.goldenRule),
+                mistakesEn = emptyList(),
+                body = c.body,
+            )
+        }
+    }
+
     private fun tech(slug: String) = techniques.firstOrNull { it.slug == slug }
         ?: throw ApiException(404, "That technique could not be found.")
 
@@ -345,8 +384,12 @@ class DemoBackend(
     )
 
     /** Every piece of English the demo shows as content, for the test that each is translated. */
+    /**
+     * The demo's own hand-written text, which ships translated (i18n/Content.kt). The curriculum
+     * techniques are English here and translated on the server, through the admin site.
+     */
     internal fun englishContent(): List<String> =
-        techniques.flatMap { listOf(it.nameEn, it.positionEn, it.summaryEn) + it.detailsEn + it.mistakesEn } +
+        handWritten.flatMap { listOf(it.nameEn, it.positionEn, it.summaryEn) + it.detailsEn + it.mistakesEn } +
             programs.flatMap { p ->
                 listOf(p.titleEn, p.subtitleEn, p.descriptionEn) +
                     p.modules.flatMap { m -> listOf(m.titleEn, m.summaryEn) + m.lessons.flatMap { listOf(it.titleEn, it.notesEn) } }
@@ -520,11 +563,12 @@ class DemoBackend(
 
     // ───────────────────────────── Catalog ────────────────────────────
 
-    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?): Page<TechniqueListItem> {
+    override suspend fun techniques(query: String?, type: TechniqueType?, cursor: String?, positionSlug: String?): Page<TechniqueListItem> {
         pause()
         val q = query?.trim()?.lowercase().orEmpty()
         val items = techniques
             .filter { type == null || it.type == type }
+            .filter { positionSlug == null || it.positionId == positionSlug }
             .filter { q.isEmpty() || it.searchText.contains(q) }
             .map { it.toListItem() }
         return Page(items, null)
@@ -536,7 +580,7 @@ class DemoBackend(
         return TechniqueDetail(
             id = t.id, slug = t.slug, name = t.name, type = t.type, level = t.level, ruleset = t.ruleset,
             position = Named(t.positionId, t.position), accessTier = t.tier, isPlayable = t.playable(),
-            unlocksAt = t.unlocksAt(), summary = t.summary, keyDetails = t.details, commonMistakes = t.mistakes,
+            unlocksAt = t.unlocksAt(), summary = t.summary.ifBlank { null }, body = t.body, keyDetails = t.details, commonMistakes = t.mistakes,
             related = t.related.mapNotNull { slug -> techniques.firstOrNull { it.slug == slug } }.map {
                 TechniqueDetail.Related(
                     "SETUP_FOR",
@@ -653,6 +697,134 @@ class DemoBackend(
     }
 
     // ──────────────────────────── Coaching ───────────────────────────
+
+    // ──────────────────────── Training engine ────────────────────────
+
+    /** Every exercise in docs/curriculum/drills, exported into CurriculumData.kt. */
+    private val exercises: List<TrainingDrillItem> = Curriculum.exercises
+
+    private fun TrainingDrillItem.forMe() = copy(
+        name = name.localized(), summary = summary?.localized(), cues = cues.map { it.localized() },
+        isPlayable = userTier.atLeast(accessTier),
+    )
+
+    override suspend fun trainingDrills(category: DrillCategory?, positionSlug: String?, techniqueSlug: String?): List<TrainingDrillItem> {
+        pause()
+        val family = demoPositions().firstOrNull { it.slug == positionSlug }?.family
+        return exercises
+            .filter { category == null || it.category == category }
+            .filter { techniqueSlug == null || techniqueSlug in it.techniques }
+            .filter { positionSlug == null || (it.positions.isEmpty() && it.families.isEmpty()) || positionSlug in it.positions || family in it.families }
+            .map { it.forMe() }
+    }
+
+    private fun familyOf(position: String): String = when (position) {
+        "Closed Guard", "Half Guard", "Open Guard", "De La Riva", "De La Riva Guard", "Butterfly Guard" -> "guard"
+        "Mount", "Side Control", "Knee on Belly", "North-South" -> "top"
+        "Back Control", "Turtle" -> "back"
+        "Standing" -> "standing"
+        "General" -> "general"
+        else -> "guard"
+    }
+
+    private fun demoPositions() = techniques.map { it.positionEn }.distinct().map {
+        SessionGenerator.Position(it.lowercase().replace(' ', '-'), it.localized(), familyOf(it))
+    }
+
+    private fun library(): SessionGenerator.Library {
+        val belt = if (asAdmin) Belt.BLACK else member(me).belt
+        return SessionGenerator.Library(
+            belt = belt,
+            positions = demoPositions(),
+            drills = exercises.map { it.forMe() },
+            techniques = techniques.filter { it.opensInDays == null || userTier.atLeast(AccessTier.ELITE) }.map { t ->
+                SessionGenerator.Technique(
+                    slug = t.slug, name = t.name, type = t.type, ruleset = t.ruleset,
+                    belt = when (t.level) { Level.FUNDAMENTAL -> Belt.WHITE; Level.INTERMEDIATE -> Belt.BLUE; Level.ADVANCED -> Belt.BROWN },
+                    positionSlug = t.positionId, family = familyOf(t.positionEn),
+                    accessTier = t.tier, isPlayable = t.playable(),
+                )
+            },
+        )
+    }
+
+    private fun upgradeRequired(): Nothing =
+        throw ApiException(403, "Upgrade required", "UPGRADE_REQUIRED")
+
+    override suspend fun generatePlan(input: GeneratePlanInput): Plan {
+        pause()
+        if (input.weeks != null && !userTier.atLeast(AccessTier.PRO)) upgradeRequired()
+        return SessionGenerator.generate(library(), input, input.seed ?: kotlin.random.Random.nextInt(0, Int.MAX_VALUE))
+    }
+
+    private val savedPlans = mutableListOf<Plan>()
+
+    override suspend fun savePlan(input: SavePlanInput): Plan {
+        pause()
+        if (!userTier.atLeast(AccessTier.PRO)) upgradeRequired()
+        val planId = id("plan")
+        val position = demoPositions().firstOrNull { it.slug == input.positionSlug }
+        val plan = Plan(
+            id = planId, title = input.title, kind = input.kind, goal = input.goal,
+            position = position?.let { Named(it.slug, it.name) }, minutes = input.minutes,
+            weeks = input.weeks, sessionsPerWeek = input.sessionsPerWeek, mode = input.mode,
+            ruleset = input.ruleset, belt = member(me).belt, seed = input.seed, createdAt = now().toString(),
+            sessions = input.sessions.map { s ->
+                PlanSession(
+                    id = id("ps"), week = s.week, day = s.day, title = s.title, minutes = s.minutes,
+                    blocks = s.blocks.map { b ->
+                        val drill = exercises.firstOrNull { it.slug == b.slug && b.kind == "drill" }
+                        val tech = techniques.firstOrNull { it.slug == b.slug && b.kind == "technique" }
+                        PlanBlock(
+                            phase = b.phase, kind = b.kind, slug = b.slug, title = b.title, seconds = b.seconds,
+                            rounds = b.rounds, workSeconds = drill?.workSeconds ?: (b.seconds / maxOf(1, b.rounds)),
+                            restSeconds = drill?.restSeconds ?: 0, perSide = drill?.perSide ?: false,
+                            reps = b.reps, note = b.note, techniqueType = tech?.type, animationSlug = drill?.animationSlug,
+                            accessTier = drill?.accessTier ?: tech?.tier ?: AccessTier.FREE,
+                            isPlayable = drill?.let { userTier.atLeast(it.accessTier) } ?: tech?.playable() ?: true,
+                        )
+                    },
+                )
+            },
+        )
+        savedPlans.add(0, plan.copy(lockedBlocks = plan.sessions.sumOf { s -> s.blocks.count { !it.isPlayable } }))
+        return savedPlans.first()
+    }
+
+    override suspend fun plans(): List<PlanListItem> {
+        pause()
+        return savedPlans.map { p ->
+            PlanListItem(
+                id = p.id!!, title = p.title, kind = p.kind, goal = p.goal, minutes = p.minutes, weeks = p.weeks,
+                sessionsTotal = p.sessions.size, sessionsDone = p.sessions.count { it.completedAt != null },
+                createdAt = p.createdAt ?: now().toString(),
+            )
+        }
+    }
+
+    override suspend fun plan(id: String): Plan {
+        pause()
+        return savedPlans.firstOrNull { it.id == id } ?: throw ApiException(404, "That plan could not be found.")
+    }
+
+    override suspend fun deletePlan(id: String) {
+        pause()
+        savedPlans.removeAll { it.id == id }
+    }
+
+    override suspend fun completePlanSession(sessionId: String, input: CompletePlanSessionInput) {
+        pause()
+        val index = savedPlans.indexOfFirst { p -> p.sessions.any { it.id == sessionId } }
+        if (index < 0) throw ApiException(404, "That session could not be found.")
+        val plan = savedPlans[index]
+        val session = plan.sessions.first { it.id == sessionId }
+        if (session.completedAt != null) throw ApiException(409, "This session is already done.")
+        val rounds = session.blocks.filter { it.phase == PlanPhase.SITUATIONAL }.sumOf { it.rounds }
+        mySessions += LoggedSession(now(), session.minutes, if (plan.ruleset == Ruleset.NOGI) Ruleset.NOGI else Ruleset.GI, rounds)
+        savedPlans[index] = plan.copy(
+            sessions = plan.sessions.map { if (it.id == sessionId) it.copy(completedAt = now().toString()) else it },
+        )
+    }
 
     override suspend fun createAcademy(input: CreateAcademyInput): CreatedAcademy {
         pause()

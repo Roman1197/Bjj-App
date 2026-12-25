@@ -3,10 +3,12 @@ package app.bjjdrills.platform
 import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.darwin.Darwin
+import platform.Foundation.NSLocale
 import platform.Foundation.NSUserDefaults
+import platform.Foundation.preferredLanguages
 
 actual fun deviceLanguageCode(): String =
-    (platform.Foundation.NSLocale.preferredLanguages.firstOrNull() as? String) ?: "en"
+    (NSLocale.preferredLanguages.firstOrNull() as? String) ?: "en"
 
 actual fun createHttpClient(config: HttpClientConfig<*>.() -> Unit): HttpClient = HttpClient(Darwin, config)
 

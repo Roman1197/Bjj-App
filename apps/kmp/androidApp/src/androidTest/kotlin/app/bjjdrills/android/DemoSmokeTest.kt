@@ -77,12 +77,13 @@ class DemoSmokeTest {
         back()
 
         // Positions: the picture of each one and what starts there.
+        // All 12 are listed, so this uses the first; the rest are below the fold.
         tap("Positions")
-        tap("Mount")
-        waitFor("Ride the bridge")
-        waitFor("Americana from Mount")
+        tap("Closed Guard")
+        waitFor("legs locked around their waist")
+        waitFor("Triangle Choke from Closed Guard")
         back()
-        waitFor("The strongest position in the sport") // still on Positions after coming back
+        waitFor("Break their posture before you attack") // still on Positions after coming back
         tap("Techniques")
 
         // A locked technique offers the upgrade instead of the video.
@@ -144,6 +145,26 @@ class DemoSmokeTest {
         tap("Chave de braço da guarda fechada")
         waitFor("Passo ")
         waitFor("Controle um braço pelo punho")
+    }
+
+    @Test
+    fun opensTheAccountPagesAndBackOut() {
+        // Create an account: Google first, then the form, with a belt to pick.
+        scrollToAndTap("New here? Create an account")
+        waitFor("Create your account")
+        waitFor("Continue with Google")
+        waitFor("Purple")
+        // Checked before anything is sent: no server needed.
+        tap("Purple")
+        back()
+        waitFor("Explore with demo data")
+
+        // A forgotten password asks for the email, then takes the code.
+        scrollToAndTap("Forgot password?")
+        waitFor("Reset your password")
+        waitFor("Send code")
+        back()
+        waitFor("Explore with demo data")
     }
 
     @Test

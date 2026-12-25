@@ -83,6 +83,8 @@ fun TrainScreen() {
             }
         }
 
+        item { BuildSessionCard() }
+
         item { Label(S.logToday) }
         item { Segmented(listOf(Ruleset.GI to S.gi, Ruleset.NOGI to S.noGi), ruleset, { ruleset = it }) }
         item {

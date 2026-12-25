@@ -461,6 +461,187 @@ private fun contentPt(): Map<String, String> = mapOf(
         "Deixe a outra perna para trás e aberta como base, com o peso no joelho e no peito.",
     "Cut all the way through, clear your trailing leg, and settle into side control." to
         "Atravesse até o fim, solte a perna de trás e se acomode no cem-quilos.",
+    // Drills added with every position animated.
+    "On your back, feet on their hips and grips on their sleeves. Keep your knees between you and them." to
+        "De costas, pés no quadril dele e pegadas nas mangas. Mantenha os joelhos entre você e ele.",
+    "Butterfly Guard" to
+        "Guarda borboleta",
+    "Seated, both feet hooked inside their thighs, chest up. Underhook, then lift with a hook." to
+        "Sentado, os dois pés enganchados por dentro das coxas dele, peito para cima. Pegue o underhook e levante com um gancho.",
+    "De La Riva" to
+        "De La Riva",
+    "Your leg hooks around their lead leg from outside, the other foot on their hip. Grip the ankle and a sleeve." to
+        "Sua perna engancha a perna da frente dele por fora, o outro pé no quadril. Segure o tornozelo e uma manga.",
+    "Knee on Belly" to
+        "Joelho na barriga",
+    "Shin across their stomach, far leg posted wide, hips up. Grip the collar and the far hip." to
+        "Canela atravessada na barriga dele, perna de longe apoiada aberta, quadril alto. Segure a gola e o quadril de longe.",
+    "North-South" to
+        "Norte-sul",
+    "Chest on their chest, head to their hips, your knees down by their head. Arms in, hips low." to
+        "Peito no peito dele, cabeça para o quadril, joelhos no chão junto à cabeça dele. Braços para dentro, quadril baixo.",
+    "Turtle" to
+        "Tartaruga",
+    "They are on knees and elbows; you are on their back, chest down, arms around them. Get the seatbelt first." to
+        "Ele está de joelhos e cotovelos; você está nas costas dele, peito para baixo, braços em volta dele. Pegue o cinto de segurança primeiro.",
+    "Both standing in a collar tie, knees bent, heads up. Hand fight for inside position before you shoot." to
+        "Os dois em pé com pegada na nuca, joelhos flexionados, cabeça erguida. Lute pela posição de dentro antes de entrar.",
+    "Kimura from Closed Guard" to
+        "Kimura da guarda fechada",
+    "When they post a hand on the mat, grab that wrist with your same-side hand." to
+        "Quando ele apoiar uma mão no chão, segure esse punho com a sua mão do mesmo lado.",
+    "Sit up, reach over their shoulder and grab your own wrist: the figure-four." to
+        "Sente, passe o braço por cima do ombro dele e segure o seu próprio punho: o figure-four.",
+    "Fall back to your side, open your guard and shrimp out for an angle." to
+        "Caia de lado, abra a guarda e faça a fuga de quadril para ganhar ângulo.",
+    "Rotate their hand behind their back, slowly, until they tap." to
+        "Gire a mão dele para trás das costas, devagar, até ele bater.",
+    "Guillotine from Closed Guard" to
+        "Guilhotina da guarda fechada",
+    "When their head drops forward, wrap your arm around the neck, forearm under the throat." to
+        "Quando a cabeça dele cair para a frente, envolva o pescoço com o braço, antebraço sob a garganta.",
+    "Grip your own wrist and keep their head tight to your chest." to
+        "Segure o seu próprio punho e mantenha a cabeça dele colada ao seu peito.",
+    "Close your guard high on their back." to
+        "Feche a guarda alta nas costas dele.",
+    "Arch back and pull your forearm up into their neck." to
+        "Arqueie para trás e puxe o antebraço para cima contra o pescoço dele.",
+    "Flower Sweep" to
+        "Raspagem pêndulo",
+    "Control one arm at the sleeve so they can't post with it." to
+        "Controle um braço pela manga para ele não conseguir se apoiar com ele.",
+    "Reach your other arm under their opposite leg and hook it." to
+        "Passe o outro braço por baixo da perna oposta dele e enganche-a.",
+    "Open your guard and swing one leg high like a pendulum." to
+        "Abra a guarda e balance uma perna alta como um pêndulo.",
+    "Chop them over toward the trapped arm and come up in mount." to
+        "Derrube-o para o lado do braço preso e suba na montada.",
+    "Armbar from Mount" to
+        "Chave de braço da montada",
+    "From high mount, trap one arm against your chest with both arms." to
+        "Da montada alta, prenda um braço dele contra o seu peito com os dois braços.",
+    "Post on their chest and swing your leg over their head, sitting close to the shoulder." to
+        "Apoie no peito dele e passe a perna por cima da cabeça, sentando perto do ombro.",
+    "Knees together, their thumb up, and lie back." to
+        "Joelhos juntos, o polegar dele para cima, e deite para trás.",
+    "Lift your hips slowly until they tap." to
+        "Levante o quadril devagar até ele bater.",
+    "Americana from Side Control" to
+        "Americana do cem-quilos",
+    "Pin their far wrist to the mat beside their head, elbow bent, palm up." to
+        "Prenda o punho de longe dele no chão ao lado da cabeça, cotovelo dobrado, palma para cima.",
+    "Slide your other hand under their upper arm and grip your own wrist." to
+        "Passe a outra mão por baixo do braço dele e segure o seu próprio punho.",
+    "Keep your chest heavy so they can't turn into you." to
+        "Mantenha o peito pesado para ele não conseguir virar para você.",
+    "Paint their hand toward their hip and lift the elbow, slowly." to
+        "Deslize a mão dele pelo chão em direção ao quadril e levante o cotovelo, devagar.",
+    "Side Control: Frame and Shrimp" to
+        "Cem-quilos: enquadrar e fugir o quadril",
+    "Build frames: forearm across their neck, other hand on their near hip." to
+        "Monte as defesas: antebraço no pescoço dele, a outra mão no quadril de perto.",
+    "Bridge into them to open a sliver of space." to
+        "Faça a ponte contra ele para abrir um pouco de espaço.",
+    "Shrimp your hips away and bring your near knee into the gap." to
+        "Fuja o quadril para longe e coloque o joelho de perto no espaço.",
+    "Get the knee shield in and recover your guard." to
+        "Coloque o escudo de joelho e recupere a guarda.",
+    "Bow and Arrow Choke" to
+        "Estrangulamento arco e flecha",
+    "From the back, feed your top hand deep into their far collar." to
+        "Nas costas, coloque a mão de cima bem fundo na gola de longe dele.",
+    "Let one hook go and grab their near pant leg at the knee." to
+        "Solte um gancho e segure a calça dele de perto, na altura do joelho.",
+    "Turn onto your side and swing your freed leg over their near hip." to
+        "Vire de lado e passe a perna livre por cima do quadril de perto dele.",
+    "Pull the collar and the leg in opposite directions to finish." to
+        "Puxe a gola e a perna em direções opostas para finalizar.",
+    "Old School Sweep" to
+        "Raspagem old school",
+    "Win the deep underhook and come up onto your side." to
+        "Ganhe o underhook profundo e suba de lado.",
+    "Reach under and grab the ankle of the leg trapped between yours." to
+        "Passe por baixo e segure o tornozelo da perna presa entre as suas.",
+    "Drive forward with your underhook and head; they can't post the trapped leg." to
+        "Empurre para a frente com o underhook e a cabeça; ele não consegue apoiar a perna presa.",
+    "They tip over: come up on top." to
+        "Ele tomba: suba por cima.",
+    "Close the distance and change levels by bending your knees." to
+        "Feche a distância e mude de nível dobrando os joelhos.",
+    "Take a deep step between their feet, knee down near their front foot." to
+        "Dê um passo fundo entre os pés dele, joelho no chão perto do pé da frente.",
+    "Wrap both legs behind the knees, head tight to their side." to
+        "Envolva as duas pernas atrás dos joelhos, cabeça colada na lateral dele.",
+    "Drive through them, turning the corner, and land on top." to
+        "Empurre através dele, virando para o lado, e caia por cima.",
+    "Osoto Gari" to
+        "Osoto gari",
+    "Grip sleeve and collar and push their weight back onto one heel." to
+        "Segure manga e gola e empurre o peso dele para trás, sobre um calcanhar.",
+    "Step your support foot beside their foot, chest to chest." to
+        "Coloque o pé de apoio ao lado do pé dele, peito com peito.",
+    "Swing your leg past theirs and reap it backward, thigh against thigh." to
+        "Passe a perna pela dele e ceife-a para trás, coxa contra coxa.",
+    "They fall onto their back; keep your balance and hold the grips." to
+        "Ele cai de costas; mantenha o equilíbrio e as pegadas.",
+    "Tripod Sweep" to
+        "Raspagem tripé",
+    "Grab the heel of one of their legs." to
+        "Segure o calcanhar de uma das pernas dele.",
+    "Hook your foot behind that same ankle so it can't step back." to
+        "Enganche o pé atrás desse mesmo tornozelo para ele não conseguir dar um passo para trás.",
+    "Push their other hip with your free foot, straightening your leg." to
+        "Empurre o outro quadril dele com o pé livre, esticando a perna.",
+    "As they fall back, come up on top." to
+        "Quando ele cair para trás, suba por cima.",
+    "Grip both their legs at the knees." to
+        "Segure as duas pernas dele nos joelhos.",
+    "Push the legs to one side and pin them to the mat." to
+        "Empurre as pernas para um lado e prenda-as no chão.",
+    "Circle around to the other side, staying low." to
+        "Contorne para o outro lado, ficando baixo.",
+    "Settle into side control, chest down, before you let go." to
+        "Estabilize no cem-quilos, peito para baixo, antes de soltar.",
+    "Back Take from Turtle" to
+        "Pegada das costas a partir da tartaruga",
+    "Chest on their back and take a seatbelt grip." to
+        "Peito nas costas dele e pegue o cinto de segurança.",
+    "Put in the near-side hook, keeping your chest pressed to them." to
+        "Coloque o gancho do lado de perto, mantendo o peito colado nele.",
+    "Roll to your side, pulling them on top of you, and put in the second hook." to
+        "Role de lado, puxando-o por cima de você, e coloque o segundo gancho.",
+    "Settle into back control with the seatbelt tight." to
+        "Estabilize na pegada das costas com o cinto de segurança firme.",
+    "Armbar from Knee on Belly" to
+        "Chave de braço do joelho na barriga",
+    "When they push your knee, grab that arm and pull it up." to
+        "Quando ele empurrar o seu joelho, segure esse braço e puxe-o para cima.",
+    "Step your far leg around their head." to
+        "Passe a perna de longe em volta da cabeça dele.",
+    "Sit down close to their shoulder, knees together, thumb up." to
+        "Sente perto do ombro dele, joelhos juntos, polegar para cima.",
+    "Lie back and lift your hips slowly." to
+        "Deite para trás e levante o quadril devagar.",
+    "North-South Choke" to
+        "Estrangulamento norte-sul",
+    "Wrap your arm under their neck, their near arm trapped outside." to
+        "Passe o braço por baixo do pescoço dele, com o braço de perto dele preso por fora.",
+    "Grip your own wrist, ribs tight against their neck." to
+        "Segure o seu próprio punho, costelas coladas ao pescoço dele.",
+    "Sprawl your hips back and drop your chest to close the choke." to
+        "Estenda o quadril para trás e abaixe o peito para fechar o estrangulamento.",
+    "Hold until they tap; keep your hips heavy." to
+        "Segure até ele bater; mantenha o quadril pesado.",
+    "Butterfly Hook Sweep" to
+        "Raspagem de gancho da borboleta",
+    "Win an underhook on one side and control their other arm." to
+        "Ganhe um underhook de um lado e controle o outro braço dele.",
+    "Fall to your side toward the arm you control, pulling them onto you." to
+        "Caia de lado para o lado do braço que você controla, puxando-o para cima de você.",
+    "Lift with the hook, raising their leg as you roll." to
+        "Levante com o gancho, erguendo a perna dele enquanto rola.",
+    "Follow through and land on top in mount." to
+        "Acompanhe o movimento e termine por cima, na montada.",
 )
 
 private fun contentEs(): Map<String, String> = mapOf(
@@ -890,6 +1071,187 @@ private fun contentEs(): Map<String, String> = mapOf(
         "Deja la otra pierna atrás y abierta como base, con el peso en la rodilla y el pecho.",
     "Cut all the way through, clear your trailing leg, and settle into side control." to
         "Corta hasta el final, libera la pierna de atrás y asiéntate en el control lateral.",
+    // Drills added with every position animated.
+    "On your back, feet on their hips and grips on their sleeves. Keep your knees between you and them." to
+        "De espaldas, pies en su cadera y agarres en sus mangas. Mantén las rodillas entre tú y él.",
+    "Butterfly Guard" to
+        "Guardia mariposa",
+    "Seated, both feet hooked inside their thighs, chest up. Underhook, then lift with a hook." to
+        "Sentado, los dos pies enganchados por dentro de sus muslos, pecho arriba. Toma el underhook y levanta con un gancho.",
+    "De La Riva" to
+        "De La Riva",
+    "Your leg hooks around their lead leg from outside, the other foot on their hip. Grip the ankle and a sleeve." to
+        "Tu pierna engancha su pierna adelantada por fuera, el otro pie en su cadera. Agarra el tobillo y una manga.",
+    "Knee on Belly" to
+        "Rodilla en el vientre",
+    "Shin across their stomach, far leg posted wide, hips up. Grip the collar and the far hip." to
+        "Espinilla cruzada sobre su estómago, la pierna lejana apoyada abierta, cadera alta. Agarra el cuello y la cadera lejana.",
+    "North-South" to
+        "Norte-sur",
+    "Chest on their chest, head to their hips, your knees down by their head. Arms in, hips low." to
+        "Pecho sobre su pecho, cabeza hacia su cadera, rodillas en el suelo junto a su cabeza. Brazos adentro, cadera baja.",
+    "Turtle" to
+        "Tortuga",
+    "They are on knees and elbows; you are on their back, chest down, arms around them. Get the seatbelt first." to
+        "Él está sobre rodillas y codos; tú sobre su espalda, pecho abajo, brazos alrededor de él. Toma primero el cinturón de seguridad.",
+    "Both standing in a collar tie, knees bent, heads up. Hand fight for inside position before you shoot." to
+        "Los dos de pie con agarre de nuca, rodillas flexionadas, cabeza arriba. Pelea por la posición interior antes de entrar.",
+    "Kimura from Closed Guard" to
+        "Kimura desde la guardia cerrada",
+    "When they post a hand on the mat, grab that wrist with your same-side hand." to
+        "Cuando apoye una mano en el suelo, agarra esa muñeca con tu mano del mismo lado.",
+    "Sit up, reach over their shoulder and grab your own wrist: the figure-four." to
+        "Siéntate, pasa el brazo por encima de su hombro y agarra tu propia muñeca: la figura cuatro.",
+    "Fall back to your side, open your guard and shrimp out for an angle." to
+        "Cae de lado, abre la guardia y haz el escape de cadera para ganar ángulo.",
+    "Rotate their hand behind their back, slowly, until they tap." to
+        "Gira su mano detrás de su espalda, despacio, hasta que palmee.",
+    "Guillotine from Closed Guard" to
+        "Guillotina desde la guardia cerrada",
+    "When their head drops forward, wrap your arm around the neck, forearm under the throat." to
+        "Cuando su cabeza caiga hacia delante, rodea el cuello con el brazo, antebrazo bajo la garganta.",
+    "Grip your own wrist and keep their head tight to your chest." to
+        "Agarra tu propia muñeca y mantén su cabeza pegada a tu pecho.",
+    "Close your guard high on their back." to
+        "Cierra la guardia alta sobre su espalda.",
+    "Arch back and pull your forearm up into their neck." to
+        "Arquéate hacia atrás y tira del antebrazo hacia arriba contra su cuello.",
+    "Flower Sweep" to
+        "Barrida péndulo",
+    "Control one arm at the sleeve so they can't post with it." to
+        "Controla un brazo por la manga para que no pueda apoyarse con él.",
+    "Reach your other arm under their opposite leg and hook it." to
+        "Pasa el otro brazo por debajo de su pierna contraria y engánchala.",
+    "Open your guard and swing one leg high like a pendulum." to
+        "Abre la guardia y balancea una pierna alta como un péndulo.",
+    "Chop them over toward the trapped arm and come up in mount." to
+        "Tíralo hacia el lado del brazo atrapado y sube a la montada.",
+    "Armbar from Mount" to
+        "Palanca de brazo desde la montada",
+    "From high mount, trap one arm against your chest with both arms." to
+        "Desde la montada alta, atrapa uno de sus brazos contra tu pecho con los dos brazos.",
+    "Post on their chest and swing your leg over their head, sitting close to the shoulder." to
+        "Apóyate en su pecho y pasa la pierna por encima de su cabeza, sentándote cerca del hombro.",
+    "Knees together, their thumb up, and lie back." to
+        "Rodillas juntas, su pulgar hacia arriba, y túmbate hacia atrás.",
+    "Lift your hips slowly until they tap." to
+        "Sube la cadera despacio hasta que palmee.",
+    "Americana from Side Control" to
+        "Americana desde el control lateral",
+    "Pin their far wrist to the mat beside their head, elbow bent, palm up." to
+        "Fija su muñeca lejana al suelo junto a su cabeza, codo doblado, palma arriba.",
+    "Slide your other hand under their upper arm and grip your own wrist." to
+        "Pasa la otra mano por debajo de su brazo y agarra tu propia muñeca.",
+    "Keep your chest heavy so they can't turn into you." to
+        "Mantén el pecho pesado para que no pueda girarse hacia ti.",
+    "Paint their hand toward their hip and lift the elbow, slowly." to
+        "Desliza su mano por el suelo hacia su cadera y levanta el codo, despacio.",
+    "Side Control: Frame and Shrimp" to
+        "Control lateral: marco y escape de cadera",
+    "Build frames: forearm across their neck, other hand on their near hip." to
+        "Arma los marcos: antebrazo sobre su cuello, la otra mano en su cadera cercana.",
+    "Bridge into them to open a sliver of space." to
+        "Haz el puente contra él para abrir un poco de espacio.",
+    "Shrimp your hips away and bring your near knee into the gap." to
+        "Escapa la cadera hacia fuera y mete la rodilla cercana en el hueco.",
+    "Get the knee shield in and recover your guard." to
+        "Pon el escudo de rodilla y recupera la guardia.",
+    "Bow and Arrow Choke" to
+        "Estrangulación arco y flecha",
+    "From the back, feed your top hand deep into their far collar." to
+        "Desde la espalda, mete la mano de arriba bien profunda en su cuello lejano.",
+    "Let one hook go and grab their near pant leg at the knee." to
+        "Suelta un gancho y agarra su pantalón cercano a la altura de la rodilla.",
+    "Turn onto your side and swing your freed leg over their near hip." to
+        "Gira de lado y pasa la pierna libre por encima de su cadera cercana.",
+    "Pull the collar and the leg in opposite directions to finish." to
+        "Tira del cuello y de la pierna en direcciones opuestas para finalizar.",
+    "Old School Sweep" to
+        "Barrida old school",
+    "Win the deep underhook and come up onto your side." to
+        "Gana el underhook profundo y súbete de lado.",
+    "Reach under and grab the ankle of the leg trapped between yours." to
+        "Pasa por debajo y agarra el tobillo de la pierna atrapada entre las tuyas.",
+    "Drive forward with your underhook and head; they can't post the trapped leg." to
+        "Empuja hacia delante con el underhook y la cabeza; no puede apoyar la pierna atrapada.",
+    "They tip over: come up on top." to
+        "Se cae: sube arriba.",
+    "Close the distance and change levels by bending your knees." to
+        "Acorta la distancia y cambia de nivel doblando las rodillas.",
+    "Take a deep step between their feet, knee down near their front foot." to
+        "Da un paso profundo entre sus pies, rodilla al suelo cerca de su pie adelantado.",
+    "Wrap both legs behind the knees, head tight to their side." to
+        "Rodea las dos piernas por detrás de las rodillas, cabeza pegada a su costado.",
+    "Drive through them, turning the corner, and land on top." to
+        "Empuja a través de él, girando la esquina, y cae arriba.",
+    "Osoto Gari" to
+        "Osoto gari",
+    "Grip sleeve and collar and push their weight back onto one heel." to
+        "Agarra manga y cuello y empuja su peso hacia atrás sobre un talón.",
+    "Step your support foot beside their foot, chest to chest." to
+        "Pon el pie de apoyo junto a su pie, pecho con pecho.",
+    "Swing your leg past theirs and reap it backward, thigh against thigh." to
+        "Pasa la pierna junto a la suya y siégala hacia atrás, muslo contra muslo.",
+    "They fall onto their back; keep your balance and hold the grips." to
+        "Cae de espaldas; mantén el equilibrio y los agarres.",
+    "Tripod Sweep" to
+        "Barrida trípode",
+    "Grab the heel of one of their legs." to
+        "Agarra el talón de una de sus piernas.",
+    "Hook your foot behind that same ankle so it can't step back." to
+        "Engancha el pie detrás de ese mismo tobillo para que no pueda dar un paso atrás.",
+    "Push their other hip with your free foot, straightening your leg." to
+        "Empuja su otra cadera con el pie libre, estirando la pierna.",
+    "As they fall back, come up on top." to
+        "Cuando caiga hacia atrás, sube arriba.",
+    "Grip both their legs at the knees." to
+        "Agarra sus dos piernas por las rodillas.",
+    "Push the legs to one side and pin them to the mat." to
+        "Empuja las piernas hacia un lado y fíjalas al suelo.",
+    "Circle around to the other side, staying low." to
+        "Rodea hacia el otro lado, manteniéndote bajo.",
+    "Settle into side control, chest down, before you let go." to
+        "Asiéntate en el control lateral, pecho abajo, antes de soltar.",
+    "Back Take from Turtle" to
+        "Toma de espalda desde la tortuga",
+    "Chest on their back and take a seatbelt grip." to
+        "Pecho sobre su espalda y toma el agarre de cinturón de seguridad.",
+    "Put in the near-side hook, keeping your chest pressed to them." to
+        "Mete el gancho del lado cercano, manteniendo el pecho pegado a él.",
+    "Roll to your side, pulling them on top of you, and put in the second hook." to
+        "Rueda de lado, tirando de él encima de ti, y mete el segundo gancho.",
+    "Settle into back control with the seatbelt tight." to
+        "Asiéntate en el control de espalda con el cinturón de seguridad apretado.",
+    "Armbar from Knee on Belly" to
+        "Palanca de brazo desde la rodilla en el vientre",
+    "When they push your knee, grab that arm and pull it up." to
+        "Cuando empuje tu rodilla, agarra ese brazo y tira de él hacia arriba.",
+    "Step your far leg around their head." to
+        "Pasa la pierna lejana alrededor de su cabeza.",
+    "Sit down close to their shoulder, knees together, thumb up." to
+        "Siéntate cerca de su hombro, rodillas juntas, pulgar arriba.",
+    "Lie back and lift your hips slowly." to
+        "Túmbate hacia atrás y sube la cadera despacio.",
+    "North-South Choke" to
+        "Estrangulación norte-sur",
+    "Wrap your arm under their neck, their near arm trapped outside." to
+        "Pasa el brazo por debajo de su cuello, con su brazo cercano atrapado por fuera.",
+    "Grip your own wrist, ribs tight against their neck." to
+        "Agarra tu propia muñeca, costillas pegadas a su cuello.",
+    "Sprawl your hips back and drop your chest to close the choke." to
+        "Estira la cadera hacia atrás y baja el pecho para cerrar la estrangulación.",
+    "Hold until they tap; keep your hips heavy." to
+        "Mantén hasta que palmee; deja la cadera pesada.",
+    "Butterfly Hook Sweep" to
+        "Barrida de gancho desde la mariposa",
+    "Win an underhook on one side and control their other arm." to
+        "Gana un underhook de un lado y controla su otro brazo.",
+    "Fall to your side toward the arm you control, pulling them onto you." to
+        "Cae de lado hacia el brazo que controlas, tirando de él encima de ti.",
+    "Lift with the hook, raising their leg as you roll." to
+        "Levanta con el gancho, alzando su pierna mientras ruedas.",
+    "Follow through and land on top in mount." to
+        "Acompaña el movimiento y termina arriba, en la montada.",
 )
 
 private fun contentRu(): Map<String, String> = mapOf(
@@ -1319,6 +1681,187 @@ private fun contentRu(): Map<String, String> = mapOf(
         "Отставьте другую ногу назад и широко для опоры, вес на колене и груди.",
     "Cut all the way through, clear your trailing leg, and settle into side control." to
         "Прорежьте до конца, освободите заднюю ногу и закрепитесь в боковом контроле.",
+    // Drills added with every position animated.
+    "On your back, feet on their hips and grips on their sleeves. Keep your knees between you and them." to
+        "На спине, стопы на его бёдрах, захваты за рукава. Держите колени между собой и соперником.",
+    "Butterfly Guard" to
+        "Баттерфляй-гард",
+    "Seated, both feet hooked inside their thighs, chest up. Underhook, then lift with a hook." to
+        "Сидя, обе стопы зацеплены изнутри за его бёдра, грудь вверх. Возьмите андерхук и поднимайте крюком.",
+    "De La Riva" to
+        "Де Ла Рива",
+    "Your leg hooks around their lead leg from outside, the other foot on their hip. Grip the ankle and a sleeve." to
+        "Ваша нога обвивает его переднюю ногу снаружи, другая стопа на его бедре. Захватите лодыжку и рукав.",
+    "Knee on Belly" to
+        "Колено на животе",
+    "Shin across their stomach, far leg posted wide, hips up. Grip the collar and the far hip." to
+        "Голень поперёк его живота, дальняя нога широко в упоре, таз высоко. Захватите воротник и дальнее бедро.",
+    "North-South" to
+        "Север-юг",
+    "Chest on their chest, head to their hips, your knees down by their head. Arms in, hips low." to
+        "Грудь на его груди, голова к его бёдрам, колени на ковре у его головы. Руки внутри, таз низко.",
+    "Turtle" to
+        "Черепаха",
+    "They are on knees and elbows; you are on their back, chest down, arms around them. Get the seatbelt first." to
+        "Он на коленях и локтях; вы на его спине, грудью вниз, руки вокруг него. Сначала возьмите захват «ремень безопасности».",
+    "Both standing in a collar tie, knees bent, heads up. Hand fight for inside position before you shoot." to
+        "Оба стоят в захвате за шею, колени согнуты, головы подняты. Боритесь за внутреннюю позицию рук, прежде чем проходить.",
+    "Kimura from Closed Guard" to
+        "Кимура из закрытого гарда",
+    "When they post a hand on the mat, grab that wrist with your same-side hand." to
+        "Когда он упирается рукой в ковёр, захватите это запястье одноимённой рукой.",
+    "Sit up, reach over their shoulder and grab your own wrist: the figure-four." to
+        "Сядьте, заведите руку через его плечо и захватите своё запястье: «четвёрка».",
+    "Fall back to your side, open your guard and shrimp out for an angle." to
+        "Откиньтесь на бок, раскройте гард и сделайте выход бедром, чтобы получить угол.",
+    "Rotate their hand behind their back, slowly, until they tap." to
+        "Медленно заводите его кисть за спину, пока он не сдастся.",
+    "Guillotine from Closed Guard" to
+        "Гильотина из закрытого гарда",
+    "When their head drops forward, wrap your arm around the neck, forearm under the throat." to
+        "Когда его голова опускается вперёд, обхватите шею рукой, предплечье под горлом.",
+    "Grip your own wrist and keep their head tight to your chest." to
+        "Захватите своё запястье и плотно прижмите его голову к груди.",
+    "Close your guard high on their back." to
+        "Закройте гард высоко у него на спине.",
+    "Arch back and pull your forearm up into their neck." to
+        "Прогнитесь назад и тяните предплечье вверх в его шею.",
+    "Flower Sweep" to
+        "Свип маятником",
+    "Control one arm at the sleeve so they can't post with it." to
+        "Контролируйте одну руку за рукав, чтобы он не мог на неё опереться.",
+    "Reach your other arm under their opposite leg and hook it." to
+        "Заведите другую руку под его противоположную ногу и зацепите её.",
+    "Open your guard and swing one leg high like a pendulum." to
+        "Раскройте гард и махните одной ногой высоко, как маятником.",
+    "Chop them over toward the trapped arm and come up in mount." to
+        "Опрокиньте его в сторону захваченной руки и выйдите в маунт.",
+    "Armbar from Mount" to
+        "Рычаг локтя из маунта",
+    "From high mount, trap one arm against your chest with both arms." to
+        "Из высокого маунта прижмите одну его руку к груди обеими руками.",
+    "Post on their chest and swing your leg over their head, sitting close to the shoulder." to
+        "Обопритесь на его грудь и перенесите ногу через голову, садясь вплотную к плечу.",
+    "Knees together, their thumb up, and lie back." to
+        "Колени вместе, его большой палец вверх, и ложитесь на спину.",
+    "Lift your hips slowly until they tap." to
+        "Медленно поднимайте таз, пока он не сдастся.",
+    "Americana from Side Control" to
+        "Американа из бокового контроля",
+    "Pin their far wrist to the mat beside their head, elbow bent, palm up." to
+        "Прижмите его дальнее запястье к ковру у головы, локоть согнут, ладонь вверх.",
+    "Slide your other hand under their upper arm and grip your own wrist." to
+        "Проведите другую руку под его плечо и захватите своё запястье.",
+    "Keep your chest heavy so they can't turn into you." to
+        "Давите грудью, чтобы он не мог развернуться к вам.",
+    "Paint their hand toward their hip and lift the elbow, slowly." to
+        "Ведите его кисть по ковру к бедру и медленно поднимайте локоть.",
+    "Side Control: Frame and Shrimp" to
+        "Боковой контроль: рамка и выход бедром",
+    "Build frames: forearm across their neck, other hand on their near hip." to
+        "Постройте рамки: предплечье поперёк его шеи, другая рука на ближнем бедре.",
+    "Bridge into them to open a sliver of space." to
+        "Сделайте мост в него, чтобы открыть немного пространства.",
+    "Shrimp your hips away and bring your near knee into the gap." to
+        "Уведите таз выходом бедром и заведите ближнее колено в зазор.",
+    "Get the knee shield in and recover your guard." to
+        "Поставьте колено щитом и восстановите гард.",
+    "Bow and Arrow Choke" to
+        "Удушение «лук и стрела»",
+    "From the back, feed your top hand deep into their far collar." to
+        "Со спины глубоко заведите верхнюю руку в его дальний воротник.",
+    "Let one hook go and grab their near pant leg at the knee." to
+        "Снимите один крюк и захватите его ближнюю штанину у колена.",
+    "Turn onto your side and swing your freed leg over their near hip." to
+        "Повернитесь на бок и перенесите освободившуюся ногу через его ближнее бедро.",
+    "Pull the collar and the leg in opposite directions to finish." to
+        "Тяните воротник и ногу в противоположные стороны, чтобы завершить.",
+    "Old School Sweep" to
+        "Свип «старая школа»",
+    "Win the deep underhook and come up onto your side." to
+        "Выиграйте глубокий андерхук и поднимитесь на бок.",
+    "Reach under and grab the ankle of the leg trapped between yours." to
+        "Заведите руку снизу и захватите лодыжку ноги, зажатой между вашими.",
+    "Drive forward with your underhook and head; they can't post the trapped leg." to
+        "Давите вперёд андерхуком и головой: на захваченную ногу он опереться не может.",
+    "They tip over: come up on top." to
+        "Он падает: выходите наверх.",
+    "Close the distance and change levels by bending your knees." to
+        "Сократите дистанцию и смените уровень, согнув колени.",
+    "Take a deep step between their feet, knee down near their front foot." to
+        "Сделайте глубокий шаг между его стоп, колено на ковёр у его передней ноги.",
+    "Wrap both legs behind the knees, head tight to their side." to
+        "Обхватите обе ноги под коленями, голова плотно сбоку у его корпуса.",
+    "Drive through them, turning the corner, and land on top." to
+        "Продавите его, уходя в сторону, и приземлитесь сверху.",
+    "Osoto Gari" to
+        "О-сото-гари",
+    "Grip sleeve and collar and push their weight back onto one heel." to
+        "Захватите рукав и воротник и перенесите его вес назад на одну пятку.",
+    "Step your support foot beside their foot, chest to chest." to
+        "Поставьте опорную ногу рядом с его стопой, грудь к груди.",
+    "Swing your leg past theirs and reap it backward, thigh against thigh." to
+        "Пронесите ногу мимо его ноги и подсеките её назад, бедро к бедру.",
+    "They fall onto their back; keep your balance and hold the grips." to
+        "Он падает на спину; сохраните равновесие и удержите захваты.",
+    "Tripod Sweep" to
+        "Свип «тренога»",
+    "Grab the heel of one of their legs." to
+        "Захватите пятку одной из его ног.",
+    "Hook your foot behind that same ankle so it can't step back." to
+        "Зацепите стопой эту же лодыжку сзади, чтобы он не смог отступить.",
+    "Push their other hip with your free foot, straightening your leg." to
+        "Толкните свободной стопой его другое бедро, выпрямляя ногу.",
+    "As they fall back, come up on top." to
+        "Когда он падает назад, выходите наверх.",
+    "Grip both their legs at the knees." to
+        "Захватите обе его ноги у коленей.",
+    "Push the legs to one side and pin them to the mat." to
+        "Отведите ноги в одну сторону и прижмите их к ковру.",
+    "Circle around to the other side, staying low." to
+        "Обойдите на другую сторону, оставаясь низко.",
+    "Settle into side control, chest down, before you let go." to
+        "Закрепитесь в боковом контроле, грудью вниз, прежде чем отпустить.",
+    "Back Take from Turtle" to
+        "Взятие спины из черепахи",
+    "Chest on their back and take a seatbelt grip." to
+        "Грудь на его спине, возьмите захват «ремень безопасности».",
+    "Put in the near-side hook, keeping your chest pressed to them." to
+        "Поставьте ближний крюк, держа грудь прижатой к нему.",
+    "Roll to your side, pulling them on top of you, and put in the second hook." to
+        "Перекатитесь на бок, затягивая его на себя, и поставьте второй крюк.",
+    "Settle into back control with the seatbelt tight." to
+        "Закрепитесь в контроле спины с плотным «ремнём безопасности».",
+    "Armbar from Knee on Belly" to
+        "Рычаг локтя из положения колено на животе",
+    "When they push your knee, grab that arm and pull it up." to
+        "Когда он толкает ваше колено, захватите эту руку и потяните вверх.",
+    "Step your far leg around their head." to
+        "Перешагните дальней ногой вокруг его головы.",
+    "Sit down close to their shoulder, knees together, thumb up." to
+        "Сядьте вплотную к его плечу, колени вместе, большой палец вверх.",
+    "Lie back and lift your hips slowly." to
+        "Ложитесь на спину и медленно поднимайте таз.",
+    "North-South Choke" to
+        "Удушение север-юг",
+    "Wrap your arm under their neck, their near arm trapped outside." to
+        "Заведите руку под его шею, его ближняя рука зажата снаружи.",
+    "Grip your own wrist, ribs tight against their neck." to
+        "Захватите своё запястье, рёбра плотно к его шее.",
+    "Sprawl your hips back and drop your chest to close the choke." to
+        "Отведите таз назад в справл и опустите грудь, чтобы затянуть удушение.",
+    "Hold until they tap; keep your hips heavy." to
+        "Держите, пока он не сдастся; таз тяжёлый.",
+    "Butterfly Hook Sweep" to
+        "Свип крюком из баттерфляя",
+    "Win an underhook on one side and control their other arm." to
+        "Выиграйте андерхук с одной стороны и контролируйте его другую руку.",
+    "Fall to your side toward the arm you control, pulling them onto you." to
+        "Падайте на бок в сторону контролируемой руки, затягивая его на себя.",
+    "Lift with the hook, raising their leg as you roll." to
+        "Поднимайте крюком его ногу, перекатываясь.",
+    "Follow through and land on top in mount." to
+        "Доведите движение и окажитесь сверху в маунте.",
 )
 
 private fun contentHe(): Map<String, String> = mapOf(
@@ -1748,4 +2291,185 @@ private fun contentHe(): Map<String, String> = mapOf(
         "השאירו את הרגל השנייה אחורה ורחבה לבסיס, עם המשקל על הברך והחזה.",
     "Cut all the way through, clear your trailing leg, and settle into side control." to
         "חתכו עד הסוף, שחררו את הרגל האחורית והתמקמו בשליטת צד.",
+    // Drills added with every position animated.
+    "On your back, feet on their hips and grips on their sleeves. Keep your knees between you and them." to
+        "על הגב, כפות הרגליים על האגן שלו ואחיזות בשרוולים. שמרו את הברכיים ביניכם לבינו.",
+    "Butterfly Guard" to
+        "גארד פרפר",
+    "Seated, both feet hooked inside their thighs, chest up. Underhook, then lift with a hook." to
+        "בישיבה, שתי כפות הרגליים משולבות כווים בצד הפנימי של הירכיים שלו, החזה למעלה. קחו אנדרהוק והרימו עם הוו.",
+    "De La Riva" to
+        "דה לה ריבה",
+    "Your leg hooks around their lead leg from outside, the other foot on their hip. Grip the ankle and a sleeve." to
+        "הרגל שלכם נכרכת סביב הרגל הקדמית שלו מבחוץ, כף הרגל השנייה על האגן שלו. אחזו בקרסול ובשרוול.",
+    "Knee on Belly" to
+        "ברך על הבטן",
+    "Shin across their stomach, far leg posted wide, hips up. Grip the collar and the far hip." to
+        "השוק לרוחב הבטן שלו, הרגל הרחוקה פתוחה ונשענת, האגן למעלה. אחזו בצווארון ובאגן הרחוק.",
+    "North-South" to
+        "צפון-דרום",
+    "Chest on their chest, head to their hips, your knees down by their head. Arms in, hips low." to
+        "חזה על החזה שלו, הראש לכיוון האגן שלו, הברכיים על המזרן ליד הראש שלו. ידיים פנימה, אגן נמוך.",
+    "Turtle" to
+        "צב",
+    "They are on knees and elbows; you are on their back, chest down, arms around them. Get the seatbelt first." to
+        "הוא על הברכיים והמרפקים; אתם על הגב שלו, החזה למטה, הידיים סביבו. קחו קודם אחיזת חגורת בטיחות.",
+    "Both standing in a collar tie, knees bent, heads up. Hand fight for inside position before you shoot." to
+        "שניכם עומדים באחיזת עורף, ברכיים כפופות, ראש למעלה. היאבקו על המיקום הפנימי של הידיים לפני שאתם נכנסים.",
+    "Kimura from Closed Guard" to
+        "קימורה מגארד סגור",
+    "When they post a hand on the mat, grab that wrist with your same-side hand." to
+        "כשהוא נשען ביד על המזרן, תפסו את פרק היד הזה ביד מאותו צד.",
+    "Sit up, reach over their shoulder and grab your own wrist: the figure-four." to
+        "התיישבו, העבירו יד מעל הכתף שלו ותפסו את פרק היד שלכם: אחיזת ארבע.",
+    "Fall back to your side, open your guard and shrimp out for an angle." to
+        "היפלו לצד, פתחו את הגארד ועשו שרימפ כדי לקבל זווית.",
+    "Rotate their hand behind their back, slowly, until they tap." to
+        "סובבו את היד שלו אל מאחורי הגב, לאט, עד שהוא מקיש.",
+    "Guillotine from Closed Guard" to
+        "גיליוטינה מגארד סגור",
+    "When their head drops forward, wrap your arm around the neck, forearm under the throat." to
+        "כשהראש שלו נופל קדימה, כרכו את הזרוע סביב הצוואר, האמה מתחת לגרון.",
+    "Grip your own wrist and keep their head tight to your chest." to
+        "תפסו את פרק היד שלכם והצמידו את הראש שלו לחזה שלכם.",
+    "Close your guard high on their back." to
+        "סגרו את הגארד גבוה על הגב שלו.",
+    "Arch back and pull your forearm up into their neck." to
+        "קשתו את הגב ומשכו את האמה למעלה אל הצוואר שלו.",
+    "Flower Sweep" to
+        "סוויפ מטוטלת",
+    "Control one arm at the sleeve so they can't post with it." to
+        "שלטו ביד אחת דרך השרוול כדי שלא יוכל להישען עליה.",
+    "Reach your other arm under their opposite leg and hook it." to
+        "העבירו את היד השנייה מתחת לרגל הנגדית שלו ותפסו אותה.",
+    "Open your guard and swing one leg high like a pendulum." to
+        "פתחו את הגארד והניפו רגל אחת גבוה כמו מטוטלת.",
+    "Chop them over toward the trapped arm and come up in mount." to
+        "הפילו אותו לצד היד הלכודה ועלו למאונט.",
+    "Armbar from Mount" to
+        "בריח מרפק ממאונט",
+    "From high mount, trap one arm against your chest with both arms." to
+        "ממאונט גבוה, לכדו יד אחת שלו אל החזה שלכם בשתי הידיים.",
+    "Post on their chest and swing your leg over their head, sitting close to the shoulder." to
+        "היתמכו על החזה שלו והעבירו רגל מעל הראש שלו, בישיבה צמודה לכתף.",
+    "Knees together, their thumb up, and lie back." to
+        "ברכיים צמודות, האגודל שלו למעלה, ושכבו לאחור.",
+    "Lift your hips slowly until they tap." to
+        "הרימו את האגן לאט עד שהוא מקיש.",
+    "Americana from Side Control" to
+        "אמריקנה משליטת צד",
+    "Pin their far wrist to the mat beside their head, elbow bent, palm up." to
+        "הצמידו את פרק היד הרחוק שלו למזרן ליד הראש, מרפק כפוף, כף היד למעלה.",
+    "Slide your other hand under their upper arm and grip your own wrist." to
+        "העבירו את היד השנייה מתחת לזרוע שלו ותפסו את פרק היד שלכם.",
+    "Keep your chest heavy so they can't turn into you." to
+        "שמרו על חזה כבד כדי שלא יוכל להסתובב אליכם.",
+    "Paint their hand toward their hip and lift the elbow, slowly." to
+        "החליקו את היד שלו על המזרן לכיוון האגן והרימו את המרפק, לאט.",
+    "Side Control: Frame and Shrimp" to
+        "שליטת צד: מסגרת ושרימפ",
+    "Build frames: forearm across their neck, other hand on their near hip." to
+        "בנו מסגרות: האמה לרוחב הצוואר שלו, היד השנייה על האגן הקרוב.",
+    "Bridge into them to open a sliver of space." to
+        "עשו גשר לתוכו כדי לפתוח מעט מרווח.",
+    "Shrimp your hips away and bring your near knee into the gap." to
+        "עשו שרימפ עם האגן הרחק ממנו והכניסו את הברך הקרובה למרווח.",
+    "Get the knee shield in and recover your guard." to
+        "הכניסו מגן ברך והחזירו את הגארד.",
+    "Bow and Arrow Choke" to
+        "חנק קשת וחץ",
+    "From the back, feed your top hand deep into their far collar." to
+        "מהגב, הכניסו את היד העליונה עמוק לצווארון הרחוק שלו.",
+    "Let one hook go and grab their near pant leg at the knee." to
+        "שחררו וו אחד ותפסו את המכנס הקרוב שלו בגובה הברך.",
+    "Turn onto your side and swing your freed leg over their near hip." to
+        "הסתובבו לצד והעבירו את הרגל המשוחררת מעל האגן הקרוב שלו.",
+    "Pull the collar and the leg in opposite directions to finish." to
+        "משכו את הצווארון ואת הרגל לכיוונים מנוגדים כדי לסיים.",
+    "Old School Sweep" to
+        "סוויפ אולד סקול",
+    "Win the deep underhook and come up onto your side." to
+        "נצחו באנדרהוק עמוק ועלו על הצד.",
+    "Reach under and grab the ankle of the leg trapped between yours." to
+        "הגיעו מלמטה ותפסו את הקרסול של הרגל הלכודה בין הרגליים שלכם.",
+    "Drive forward with your underhook and head; they can't post the trapped leg." to
+        "דחפו קדימה עם האנדרהוק והראש; הוא לא יכול להישען על הרגל הלכודה.",
+    "They tip over: come up on top." to
+        "הוא נופל: עלו למעלה.",
+    "Close the distance and change levels by bending your knees." to
+        "סגרו מרחק ושנו גובה בכיפוף הברכיים.",
+    "Take a deep step between their feet, knee down near their front foot." to
+        "עשו צעד עמוק בין כפות הרגליים שלו, ברך על המזרן ליד כף הרגל הקדמית שלו.",
+    "Wrap both legs behind the knees, head tight to their side." to
+        "כרכו את שתי הרגליים מאחורי הברכיים, הראש צמוד לצד שלו.",
+    "Drive through them, turning the corner, and land on top." to
+        "דחפו דרכו, תוך פנייה הצידה, ונחתו למעלה.",
+    "Osoto Gari" to
+        "אוסוטו גארי",
+    "Grip sleeve and collar and push their weight back onto one heel." to
+        "אחזו בשרוול ובצווארון ודחפו את המשקל שלו לאחור על עקב אחד.",
+    "Step your support foot beside their foot, chest to chest." to
+        "הציבו את רגל התמיכה ליד כף הרגל שלו, חזה אל חזה.",
+    "Swing your leg past theirs and reap it backward, thigh against thigh." to
+        "הניפו את הרגל ליד שלו וקצרו אותה לאחור, ירך אל ירך.",
+    "They fall onto their back; keep your balance and hold the grips." to
+        "הוא נופל על הגב; שמרו על שיווי משקל ועל האחיזות.",
+    "Tripod Sweep" to
+        "סוויפ חצובה",
+    "Grab the heel of one of their legs." to
+        "תפסו את העקב של אחת הרגליים שלו.",
+    "Hook your foot behind that same ankle so it can't step back." to
+        "הוו את כף הרגל מאחורי אותו קרסול כדי שלא יוכל לצעוד אחורה.",
+    "Push their other hip with your free foot, straightening your leg." to
+        "דחפו את האגן השני שלו בכף הרגל החופשית, תוך יישור הרגל.",
+    "As they fall back, come up on top." to
+        "כשהוא נופל לאחור, עלו למעלה.",
+    "Grip both their legs at the knees." to
+        "אחזו בשתי הרגליים שלו בברכיים.",
+    "Push the legs to one side and pin them to the mat." to
+        "דחפו את הרגליים לצד אחד והצמידו אותן למזרן.",
+    "Circle around to the other side, staying low." to
+        "הקיפו לצד השני, תוך שמירה על גובה נמוך.",
+    "Settle into side control, chest down, before you let go." to
+        "התייצבו בשליטת צד, החזה למטה, לפני שאתם משחררים.",
+    "Back Take from Turtle" to
+        "לקיחת גב מצב",
+    "Chest on their back and take a seatbelt grip." to
+        "חזה על הגב שלו וקחו אחיזת חגורת בטיחות.",
+    "Put in the near-side hook, keeping your chest pressed to them." to
+        "הכניסו את הוו בצד הקרוב, והחזה נשאר צמוד אליו.",
+    "Roll to your side, pulling them on top of you, and put in the second hook." to
+        "התגלגלו לצד, משכו אותו מעליכם, והכניסו את הוו השני.",
+    "Settle into back control with the seatbelt tight." to
+        "התייצבו בשליטה בגב עם חגורת בטיחות הדוקה.",
+    "Armbar from Knee on Belly" to
+        "בריח מרפק מברך על הבטן",
+    "When they push your knee, grab that arm and pull it up." to
+        "כשהוא דוחף את הברך שלכם, תפסו את היד הזו ומשכו אותה למעלה.",
+    "Step your far leg around their head." to
+        "העבירו את הרגל הרחוקה סביב הראש שלו.",
+    "Sit down close to their shoulder, knees together, thumb up." to
+        "שבו צמוד לכתף שלו, ברכיים צמודות, אגודל למעלה.",
+    "Lie back and lift your hips slowly." to
+        "שכבו לאחור והרימו את האגן לאט.",
+    "North-South Choke" to
+        "חנק צפון-דרום",
+    "Wrap your arm under their neck, their near arm trapped outside." to
+        "כרכו את הזרוע מתחת לצוואר שלו, כשהיד הקרובה שלו לכודה בחוץ.",
+    "Grip your own wrist, ribs tight against their neck." to
+        "תפסו את פרק היד שלכם, הצלעות צמודות לצוואר שלו.",
+    "Sprawl your hips back and drop your chest to close the choke." to
+        "מתחו את האגן לאחור והורידו את החזה כדי לסגור את החנק.",
+    "Hold until they tap; keep your hips heavy." to
+        "החזיקו עד שהוא מקיש; שמרו על אגן כבד.",
+    "Butterfly Hook Sweep" to
+        "סוויפ וו מגארד פרפר",
+    "Win an underhook on one side and control their other arm." to
+        "נצחו באנדרהוק בצד אחד ושלטו ביד השנייה שלו.",
+    "Fall to your side toward the arm you control, pulling them onto you." to
+        "היפלו לצד לכיוון היד שאתם שולטים בה, ומשכו אותו עליכם.",
+    "Lift with the hook, raising their leg as you roll." to
+        "הרימו עם הוו את הרגל שלו תוך כדי גלגול.",
+    "Follow through and land on top in mount." to
+        "המשיכו את התנועה ונחתו למעלה במאונט.",
 )

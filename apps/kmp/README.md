@@ -85,7 +85,7 @@ opening straight into the demo as admin, with every technique, program and early
 unlocked. It has its own application ID, so it installs next to the normal app. CI builds it on
 every push and puts it on the *Android preview* release as `bjj-drills-all-access.apk`.
 
-The demo (in both builds) carries the whole curriculum: all 600 techniques from
+The demo (in both builds) carries the whole curriculum: all 675 techniques from
 `docs/curriculum`, with their positions, steps and golden rules, exported into
 `shared/.../data/CurriculumData.kt` by `pnpm --filter @bjj/api curriculum:export`.
 

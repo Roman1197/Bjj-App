@@ -1,92 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { DrillPose, DrillStep } from '@bjj/shared';
 import {
-  BONES,
+  MAT,
   frameFor,
-  joints,
   resolveStep,
   validatePose,
   type Figure,
   type Point,
   type ResolvedPose,
 } from '../../../kmp/drills/pose.mjs';
+import { SCENE, sceneShapes } from '../../../kmp/drills/figure.mjs';
 
 /*
- * The drill as the app draws it: the same pose model (apps/kmp/drills/pose.mjs), the same
- * colours and layering as the phone's DrillPlayer. What the admin sees here is what ships.
+ * The drill as the app draws it: the same pose model (apps/kmp/drills/pose.mjs) and the same
+ * people in gi (figure.mjs) as the phone's DrillPlayer. What the admin sees here is what ships.
  */
 
-const LOOK = {
-  a: { gi: '#1F6FEB', edge: '#0B3C8C', far: '#4A8CF0', skin: '#EDB892' },
-  b: { gi: '#FFFFFF', edge: '#8D97A8', far: '#D3D9E3', skin: '#C9926E' },
-};
-
-function path(points: Point[]): string {
-  return points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+function path(points: Point[], open?: boolean): string {
+  return points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)},${y.toFixed(2)}`).join('') + (open ? '' : 'Z');
 }
 
-function Bones({ points, color, width }: { points: Point[]; color: string; width: number }) {
-  return (
-    <path
-      d={path(points)}
-      stroke={color}
-      strokeWidth={width}
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  );
-}
-
-function Part({
-  figure,
-  who,
-  part,
-}: {
-  figure: Figure;
-  who: 'a' | 'b';
-  part: 'far' | 'body' | 'nearLeg' | 'nearArm';
-}) {
-  const j = joints(figure);
-  const s = LOOK[who];
-  switch (part) {
-    case 'far':
-      return (
-        <>
-          <Bones points={j.legF} color={s.edge} width={8.5} />
-          <Bones points={j.legF} color={s.far} width={6.5} />
-          <Bones points={j.armF} color={s.edge} width={7} />
-          <Bones points={j.armF} color={s.far} width={5} />
-        </>
-      );
-    case 'body':
-      return (
-        <>
-          <Bones points={[j.hip, j.neck]} color={s.edge} width={13} />
-          <Bones points={[j.hip, j.neck]} color={s.gi} width={11} />
-          <circle cx={j.head[0]} cy={j.head[1]} r={BONES.head + 1} fill={s.edge} />
-          <circle cx={j.head[0]} cy={j.head[1]} r={BONES.head} fill={s.skin} />
-          <circle cx={j.hip[0]} cy={j.hip[1]} r={5} fill="#222" />
-        </>
-      );
-    case 'nearLeg':
-      return (
-        <>
-          <Bones points={j.legN} color={s.edge} width={9} />
-          <Bones points={j.legN} color={s.gi} width={7} />
-        </>
-      );
-    default:
-      return (
-        <>
-          <Bones points={j.armN} color={s.edge} width={7.5} />
-          <Bones points={j.armN} color={s.gi} width={5.5} />
-        </>
-      );
-  }
-}
-
-/** Back to front: both far sides, both bodies, then near legs and arms. */
+/** One moment: the wall, the mat, both people (back to front) and the step's arrows. */
 export function PoseSvg({
   pose,
   arrows,
@@ -99,30 +33,27 @@ export function PoseSvg({
   label: string;
 }) {
   const [x, y, w, h] = frame;
-  const [back, front] = pose.front === 'b' ? (['a', 'b'] as const) : (['b', 'a'] as const);
-  const order: Array<['a' | 'b', 'far' | 'body' | 'nearLeg' | 'nearArm']> = [
-    [back, 'far'],
-    [front, 'far'],
-    [back, 'body'],
-    [front, 'body'],
-    [back, 'nearLeg'],
-    [back, 'nearArm'],
-    [front, 'nearLeg'],
-    [front, 'nearArm'],
-  ];
   const marker = `head-${label.replace(/\W/g, '')}`;
   return (
     <svg viewBox={`${x} ${y} ${w} ${h}`} role="img" aria-label={label}>
       <defs>
         <marker id={marker} markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
-          <path d="M0,0 L6,3 L0,6 z" fill="#FF5A36" />
+          <path d="M0,0 L6,3 L0,6 z" fill={SCENE.arrow} />
         </marker>
       </defs>
-      <rect x={x} y={y} width={w} height={h} fill="#FFFFFF" />
-      <rect x={x} y={105} width={w} height={h} fill="#DCEBFF" />
-      <line x1={x} y1={105} x2={x + w} y2={105} stroke="#B5D3FA" />
-      {order.map(([who, part], i) => (
-        <Part key={i} figure={pose[who]} who={who} part={part} />
+      <rect x={x} y={y} width={w} height={h} fill={SCENE.wall} />
+      <rect x={x} y={MAT} width={w} height={h} fill={SCENE.mat} />
+      <line x1={x} y1={MAT} x2={x + w} y2={MAT} stroke={SCENE.matTop} strokeWidth={1.2} />
+      {sceneShapes(pose).map((s, i) => (
+        <path
+          key={i}
+          d={path(s.pts, s.open)}
+          fill={s.fill ?? 'none'}
+          stroke={s.edge}
+          strokeWidth={s.width}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
       ))}
       {arrows?.map(([x1, y1, x2, y2], i) => (
         <line
@@ -131,7 +62,7 @@ export function PoseSvg({
           y1={y1}
           x2={x2}
           y2={y2}
-          stroke="#FF5A36"
+          stroke={SCENE.arrow}
           strokeWidth={2.5}
           markerEnd={`url(#${marker})`}
         />

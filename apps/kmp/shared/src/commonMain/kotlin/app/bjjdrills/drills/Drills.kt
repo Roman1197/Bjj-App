@@ -132,6 +132,51 @@ fun Figure.lerp(o: Figure, t: Float) = Figure(
 /** Both people at one moment. [front] is whose body is drawn nearer the viewer. */
 data class Pose(val a: Figure, val b: Figure, val front: Char) {
     fun lerp(o: Pose, t: Float) = Pose(a.lerp(o.a, t), b.lerp(o.b, t), if (t < 0.5f) front else o.front)
+
+    /**
+     * On the way to [o] at time [t] (0 to 1), the way a body moves: the hips and torso lead,
+     * arms and legs follow a beat later, and the head settles last. Each part eases in and out.
+     */
+    fun move(o: Pose, t: Float): Pose {
+        val tBody = ease(t, 0f, 0.85f)
+        val tLimbs = ease(t, 0.08f, 1f)
+        val tHead = ease(t, 0.15f, 1f)
+        fun Figure.toward(to: Figure) = Figure(
+            hip = Pt(hip.x + (to.hip.x - hip.x) * tBody, hip.y + (to.hip.y - hip.y) * tBody),
+            torso = lerpAngle(torso, to.torso, tBody),
+            head = lerpAngle(head, to.head, tHead),
+            armN = armN.lerp(to.armN, tLimbs),
+            armF = armF.lerp(to.armF, tLimbs),
+            legN = legN.lerp(to.legN, tLimbs),
+            legF = legF.lerp(to.legF, tLimbs),
+        )
+        return Pose(a.toward(o.a), b.toward(o.b), if (t < 0.5f) front else o.front)
+    }
+
+    /** A slow breath at [phase] (0 to 1 round the cycle): chests rise and heads follow a little. */
+    fun breathe(phase: Float): Pose {
+        fun Figure.breath(shift: Float): Figure {
+            val w = 2f * PI.toFloat() * (phase + shift)
+            return copy(torso = torso + 1.0f * sin(w), head = head + 1.6f * sin(w - 0.9f))
+        }
+        return copy(a = a.breath(0f), b = b.breath(0.37f))
+    }
+}
+
+/** Smoothstep over the part of 0..1 between [start] and [end]. */
+private fun ease(t: Float, start: Float, end: Float): Float {
+    val x = ((t - start) / (end - start)).coerceIn(0f, 1f)
+    return x * x * (3f - 2f * x)
+}
+
+/** How long a move takes: a small adjustment is quick, a roll across the mat takes longer. */
+fun moveMillis(from: Pose, to: Pose): Int {
+    fun points(p: Pose) = listOf(p.a, p.b).flatMap { f ->
+        val j = f.joints()
+        listOf(j.hip, j.neck, j.head) + j.armN + j.armF + j.legN + j.legF
+    }
+    val farthest = points(from).zip(points(to)).maxOf { (p, q) -> hypot(p.x - q.x, p.y - q.y) }
+    return (450 + 12 * farthest).toInt().coerceIn(600, 1400)
 }
 
 data class Arrow(val from: Pt, val to: Pt)
